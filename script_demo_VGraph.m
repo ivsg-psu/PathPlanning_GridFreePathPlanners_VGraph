@@ -105,28 +105,6 @@
 %   % * Classes would be: plot, cost, visibility, modify, support?
 %   % * modify(VisibilityObstacleAdd)
 
-%% Check which files contain key strings?
-if 1==1
-    clc
-    functionsDirectoryQuery = fullfile(pwd,'Functions','*.*');
-    % Use the following instead, if wish to do subdirectories
-    % directoryQuery = fullfile(pwd,'Functions','**','*.*');
-
-    fileListFunctionsFolder = dir(functionsDirectoryQuery); %cat(2,'.',filesep,filesep,'script_test_fcn_*.m'));
-
-    % Filter out directories from the list
-    fileListFunctionsFolderNoDirectories = fileListFunctionsFolder(~[fileListFunctionsFolder.isdir]);
-
-    % Make sure there's not fig_num
-    queryString = '% --';
-    flagsStringWasFoundInFilesRaw = fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, (-1));
-    % flagsStringWasFoundInFiles = fcn_INTERNAL_removeFromList(flagsStringWasFoundInFilesRaw, fileListFunctionsFolderNoDirectories,'script_test_all_functions');
-    if sum(flagsStringWasFoundInFilesRaw)>0
-        fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, 1);
-        error('A "%s" was found in one of the functions - see listing above.', queryString);
-    end
-end
-
 %% Make sure we are running out of root directory
 st = dbstack; 
 thisFile = which(st(1).file);
@@ -139,6 +117,10 @@ if 1==1
 end
 if 1==0
     fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+end
+if 1==0
+    % Resets all paths to factory default
+    restoredefaultpath;
 end
 
 %% Install dependencies
