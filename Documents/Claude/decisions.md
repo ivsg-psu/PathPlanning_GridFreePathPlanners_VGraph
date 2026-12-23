@@ -16,3 +16,13 @@ Affects: <W-IDs, files, skills>
 Set up this repo from Claude_BrennanStarterKit with profiles core, matlab.
 Why: uniform behavior across projects.
 Affects: CLAUDE.md, .claude/, Documents/Claude/.
+
+## D002 · 2026-12-23 about 12:43 AM ET · Sean Brennan, clicked in the Kit's chat (its Q299 A) and passed on by the Kit's session
+"Test, then fix": VGraph may test, and then fix, the suspected bugs W001, W002 and W003.
+Why: not stated in the message.
+Affects: W001, W002, W003.
+
+## D003 · 2026-12-23 about 12:43 AM ET · Sean Brennan, passed on by the Kit's session with D002
+Both draft goals (G1 correct graphs, G2 demos and README that work for a new user) are accepted.  ← Q002
+Why: not stated in the message.
+Affects: the goals in work_queue.md.

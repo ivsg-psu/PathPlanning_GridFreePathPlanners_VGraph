@@ -128,6 +128,11 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 %   % vis+ibilityMatrix to vGraph
 %   % newVi+sibilityMatrix to newVGraph
 %   % vgra+ph to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed bug where points were chosen by x and by y separately, which
+%   % missed some points of the removed obstacle, or removed points of
+%   % another obstacle with the same x or y
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -228,8 +233,6 @@ newPointsWithData = pointsWithData;
 newStartPointData = startPointData;
 newFinishPointData = finishPointData;
 
-NtoDelete = length(find(pointsWithData(:,4)==indexOfPolytopeForRemoval));
-
 %% remove polytope from vGraph and pointsWithData
 polytope_of_interest = polytopes(indexOfPolytopeForRemoval); % get polytope for removal
 % get AABB of polytope for removal
@@ -240,9 +243,14 @@ polytope_vertices = [[polytope_of_interest.xv]',[polytope_of_interest.yv]'];
 newPolytopes = polytopes;
 newPolytopes(indexOfPolytopeForRemoval) = [];
 % find the verts of that polytope in pointsWithData table
-[~, xloc] = ismember(polytope_vertices(:,1), pointsWithData(:,1));
-[~, yloc] = ismember(polytope_vertices(:,2), pointsWithData(:,2));
-idx_of_points_on_polytope = union(xloc,yloc);
+% A point matches only if its x and y both match the same vertex. Another
+% obstacle can touch this one and share some vertices, so the obstacle ID
+% with the most matches is the one to remove. (The index of the polytope is
+% not used as the ID: after an earlier removal the two can differ.)
+isMatchingPoint = ismember(pointsWithData(:,1:2), polytope_vertices, 'rows') & pointsWithData(:,4)>0;
+obstacleIDForRemoval = mode(pointsWithData(isMatchingPoint,4));
+idx_of_points_on_polytope = find(pointsWithData(:,4)==obstacleIDForRemoval);
+NtoDelete = length(idx_of_points_on_polytope);
 % vGraph edges that start or end on this obstacle should be removed
 newVGraph(idx_of_points_on_polytope,:) = [];
 newVGraph(:,idx_of_points_on_polytope) = [];

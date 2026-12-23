@@ -25,7 +25,7 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-None of these has been run by Claude yet. All three change files in the repo: read Gotchas first.
+All three change files in the repo: read Gotchas first. Claude has run only the BUG cases of three test scripts so far (2026-12-23); they need no library when the input checks are turned off.
 - Demo: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session. (from script_demo_VGraph.m:109-173)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`, also from the repo root. (from README.md; Functions/script_test_fcn_VGraph_addObstacle.m:59)
@@ -72,7 +72,8 @@ Running changes tracked files (check `git status` afterwards):
 - The suite appends to the tracked log `script_test_fcn_VGraph_all_stdout.txt` (Functions/script_test_all_functions.m:47). Its tests rewrite `ThreePolytopesMECC.gif` and `dilationAnimation.gif` in the current folder (Functions/script_test_fcn_VGraph_generateDilationRobustnessMatrix.m:86,209), two gifs in `Images/` (script_test_fcn_VGraph_clearAndBlockedPointsGlobal.m:233, script_test_fcn_VGraph_plotVGraph.m:287), and the findEdgeWeights `.mat` (script_test_fcn_VGraph_findEdgeWeights.m:85,134).
 
 Reading the code (none of this has been run):
-- A passing suite says little about the visibility values: the tests check types and sizes (W004).
-- `isConcave`: any nonzero value turns concave mode on, not only 1 as the README says; `fcn_VGraph_findEdgeWeights` passes -1 there, probably meant as `figNum`. (from Functions/fcn_VGraph_clearAndBlockedPoints.m:562, fcn_VGraph_findEdgeWeights.m:199)
-- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their lines 339 and 274)
+- A passing suite says little about the visibility values: outside the BUG cases (added 2026-12-23), the tests check types and sizes (W004).
+- `isConcave`: any nonzero value turns concave mode on, not only 1 as the README says; `fcn_VGraph_findEdgeWeights` passes -1 there, probably meant as `figNum`. (from Functions/fcn_VGraph_clearAndBlockedPoints.m:566, fcn_VGraph_findEdgeWeights.m:199)
+- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their lines 358 and 282)
+- After an add or a removal, the obstacle ID column of the points table can differ from the polytopes' index (W011).
 - `fcn_VGraph_findEdgeWeights` is unfinished, by its own TO-DO. (from its lines 105-107)
