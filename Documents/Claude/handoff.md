@@ -1,10 +1,10 @@
 # Handoff — 2026-12-23
-Was doing: W008 (points-in-obstacles check), confirmed by failing tests, then fixed. The suite (14 scripts, 218 cases), its repo checks and the main demo pass in scratch copies. Branch `claude/2026-12-23-points-in-polytopes`, stacked on `claude/2026-12-23-obstacle-ids` (W011), since that one was not merged yet: merging the newer one brings both. Merge request MRG3 posted in the chat; it replaces MRG2.
-Files touched (uncommitted): none after the fix commit.
+Was doing: W017, the move to the Templates layout v1.7 (demo menu, nine demos with explanation files, own input checks, README, release notes), unattended after Sean's answers (D006 to D010). Finished on branch `claude/2026-12-23-demo-menu`; merge request MRG4 posted in the chat.
+Files touched (uncommitted): four files that are NOT Claude's, changed by the old main demo: `Data/DATA_testing_fcn_VGraph_findEdgeWeights.mat`, `Images/fcn_VGraph_costCalculate.fig` and `.png`, `Images/fcn_VGraph_plotVGraph.gif`. Sean discards them in GitHub Desktop; never stage or restore them.
 Running now: nothing
-Next step: after Sean's merge, fetch and start a new branch from origin/main for W005 (the add/remove demo), then W004.
-Open questions: Q001 (units), Q003 (which repos call this one), Q004 (Laps leftovers), Q005 (drop the two deprecated functions); full text in work_queue.md.
-Waiting on the user: the merge (W011 and W008), then the release VGraph_v2026_12_23 (W015; BoundedAStar's joint check passed, so D005's condition is met; notes posted in the chat and in `Project_VGraph\scratch\release_notes_VGraph_DRAFT.md`), Q001, Q003, Q004, Q005. After the release: add `Done: <release name>` to RCPT_VGraph_for_BoundedAStar_W010 in BoundedAStar's mailbox. Waiting on BoundedAStar: question (a) of REQ_VGraph_W016.
-Gotchas found this session: the demo and the test suite rewrite tracked files (list in CLAUDE.md, Gotchas), so they run in scratch copies: `claudeRun_suiteWorker(1)` to `(4)` side by side; each takes the repo's present code. In hidden runs, "current figure" and "current axes" checks fail now and then; the copies check that the figure or axes exists instead (81 lines, scratch copies only).
+Next step: after Sean's merge, fetch and start a new branch from origin/main for W004 (values in the core tests), then W019.
+Open questions: Q021 (two old animations at the repo root); full text in work_queue.md.
+Waiting on the user: the merge of W017, T001 (look at the demos), Q021. Then a release: move the entry in progress from the main demo's header into `Documents/Documentation_VGraph_ReleaseNotes.md`. Waiting on RepoCensus: REQ_VGraph_W018.
+Gotchas found this session: tests run in scratch copies with `claudeRun_parallel({'claudeRun_suite2(1)', ...})` in `Project_VGraph\scratch\` (parts 1, 7, 8: demos through the menu; 2, 3, 4, 6: tests; 5: install from an empty folder). The demo scripts are generated from `Project_VGraph\scratch\demos\` by `claudeRun_makeDemos`; edit the sources there, or stop generating and edit the scripts.
 Commit message ready: none
 Context not carried over: none

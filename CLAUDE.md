@@ -25,55 +25,57 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-All three change files in the repo: read Gotchas first. Claude runs them in a scratch copy: `claudeRun_suiteInstall`, then `claudeRun_suiteWorker(1)` to `(4)` side by side, in `Project_VGraph\scratch\` (first full pass 2026-12-23). The tests find `Data` and `Images` through `pwd`, so start them by name from the repo root, not by full path.
-- Demo: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session. (from script_demo_VGraph.m:109-173)
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last full pass 2026-12-23, 324 of 324 cases).
+- Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
-- One function: its own script, such as `script_test_fcn_VGraph_addObstacle`, also from the repo root. (from README.md; Functions/script_test_fcn_VGraph_addObstacle.m:59)
+- One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
 
-## Layout (only what differs from the profile's standard)
-- `Functions/Demos/`: one extra demo, which the test suite does not run. (from Functions/script_test_all_functions.m:149)
-- `Functions/DEPRECATED/`: two old BoundedAStar functions and their tests; not run by the suite. (from the file list)
-- `Images/`: the README's figures; the demo and some tests write into it. (from script_demo_VGraph.m:986)
-- `Releases/` and `Documents/LapsLibrary.pptx`: by their names, left over from the Laps library; not opened. Waiting on Sean (Q004). (from the file list)
+## Layout (IVSG template release v1.7)
+- `DemoScripts/`: the nine demos of the menu, one script each; each has `Documents/Documentation_VGraph_DemoExplanation_<topic>.md` and a last-panel picture in `Images/`. Rules: the Templates repo's `Documentation_Templates_DemoScripts.md`.
+- `Documents/Documentation_VGraph_ReleaseNotes.md`: notes of past releases; the one in progress is in the header of `script_demo_VGraph.m`.
 
 ## Single sources ("one list in one place")
-- Dependencies and the subfolders put on the path: the `dependencyURLs` block. README.md repeats the list and lacks GeomClassLibrary. (from script_demo_VGraph.m:130-147)
+- Dependencies and their subfolders put on the path: `dependencies.json`. README.md explains the same list.
+- The demos: `demoList` in `script_demo_VGraph.m`. README.md repeats it as a table.
 - Coding of the 5-column points table: `fcn_VGraph_polytopesGenerateAllPtsTable`; several scripts still build the table by hand with an older coding (Glossary). (from its lines 261-298)
 
 ## Conventions for this repo
-- Units: UNCONFIRMED, waiting on Sean (Q001). The code only does geometry, so any one unit works, but plots are labelled `[km]` in three functions (addObstacle, removeObstacle, clearAndBlockedPointsGlobal) and `[m]` in four others and the demo. (from Functions/fcn_VGraph_addObstacle.m:372, script_demo_VGraph.m:1239)
+- Units: any one unit of length per map; plot labels name none (Sean Brennan, D008).
+- Input checks: MATLAB's own functions, each error with its own ID, `VGraph:<function>:<what>`; never `fcn_DebugTools_checkInputsToFunctions` (D008).
+- Tests write only into `tempdir`, and find data by name through the path (D008).
 - Axes: UNCONFIRMED; x and y in a plane, with no compass direction stated. (from README.md)
 - `vGraph(i,j)` is 1 when point j is visible from point i: rows are "from", columns are "to". (from Functions/fcn_VGraph_plotVGraph.m, README.md)
 - Start and finish, when given, are the last two rows of the points table, with obstacle ID -1. (from Functions/fcn_VGraph_polytopesGenerateAllPtsTable.m:286-298)
 - The last input is `figNum`; -1 turns off input checks and plots, and counts only when every optional input before it is given too. (from Functions/fcn_VGraph_findEdgeWeights.m:113-129)
-- Input checks and debug mode are set by `MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS` and `MATLABFLAG_VGRAPH_FLAG_DO_DEBUG`. (from script_demo_VGraph.m:177-178)
+- Input checks and debug mode are set by `MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS` and `MATLABFLAG_VGRAPH_FLAG_DO_DEBUG`. (from script_demo_VGraph.m:81-88)
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- None of these is approved in `CLAUDE.local.md` yet, so their code was not read.
-- Errata_Tutorials_DebugTools: installer, path setup, input checks. (from Installer/fcn_DebugTools_autoInstallRepos.m)
-- PathPlanning_MapTools_MapGenClassLibrary: makes and plots the polytopes; used by nearly every function and test. (from script_demo_VGraph.m:134)
+- Errata_MATLAB_Templates: the layout, the setup block, the demo menu and panels, copied and renamed. Read only (D006).
+- Errata_Tutorials_DebugTools: installer, path setup, the test runner; no function here calls it. (from Installer/fcn_DebugTools_autoInstallRepos.m)
+- PathPlanning_MapTools_MapGenClassLibrary: makes and plots the polytopes; used by nearly every function and test.
 - FieldDataCollection_VisualizingFieldData_PlotRoad: color maps. (from Functions/fcn_VGraph_costCalculate.m:285)
 - PathPlanning_GeomTools_GeomClassLibrary: polytope orientation. (from Functions/fcn_VGraph_generateDilationRobustnessMatrix.m:1346)
-- PathPlanning_PathTools_PathClassLibrary: installed, but no code in this repo calls it directly. (from script_demo_VGraph.m:138 and a search for `fcn_Path`)
-- Which repos call this one: waiting on Sean (Q003).
+- PathPlanning_PathTools_PathClassLibrary: installed because MapGen's release lists no dependencies of its own; no code in this repo calls it directly. (from a search for `fcn_Path`)
+- Which repos call this one: BoundedAStar; others are asked of RepoCensus (W018, D010).
 
 ## Glossary
 - polytope: one obstacle; a struct with `vertices` (first row repeated at the end), `xv`, `yv` and others, filled in by MapGen. (from README.md)
 - pointsWithData: the points table, one row per point: x, y, point ID, obstacle ID, begin/end code. (from README.md)
-- begin/end code: 1 for an obstacle's first vertex or the start, 2 for its last vertex or the finish, 0 otherwise. Tables built by hand in the demo and tests use 1 for both ends. (from Functions/fcn_VGraph_polytopesGenerateAllPtsTable.m:269-271, script_demo_VGraph.m:1283)
+- begin/end code: 1 for an obstacle's first vertex or the start, 2 for its last vertex or the finish, 0 otherwise. Tables built by hand in some tests use 1 for both ends. (from Functions/fcn_VGraph_polytopesGenerateAllPtsTable.m)
 - vGraph / cGraph: visibility graph / cost graph; in cGraph, `Inf` means no edge. (from Functions/fcn_VGraph_costCalculate.m:238)
 - dilation robustness: for each edge, how far the obstacles could grow, to its left and right, before blocking it. (from README.md)
 
 ## Gotchas
-Running changes tracked files (check `git status` afterwards):
-- The demo rewrites `Images/fcn_VGraph_plotVGraph.gif` (script_demo_VGraph.m:421), the `.png` and `.fig` of costCalculate and helperFillPolytopesFromPointData (:986-989, :1040-1043), and, always, `Data/DATA_testing_fcn_VGraph_findEdgeWeights.mat` (:540, :585).
+Running (checked 2026-12-23: neither the demos nor the tests change a tracked file, but for the installer):
 - The first install in a session overwrites `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest copy, and deletes older library versions in `Utilities/`. (from Installer/fcn_DebugTools_autoInstallRepos.m:332,401)
-- The suite appends to the tracked log `script_test_fcn_VGraph_all_stdout.txt` (Functions/script_test_all_functions.m:47). Its tests rewrite `ThreePolytopesMECC.gif` and `dilationAnimation.gif` in the current folder (Functions/script_test_fcn_VGraph_generateDilationRobustnessMatrix.m:86,209), two gifs in `Images/` (script_test_fcn_VGraph_clearAndBlockedPointsGlobal.m:233, script_test_fcn_VGraph_plotVGraph.m:287), and the findEdgeWeights `.mat` (script_test_fcn_VGraph_findEdgeWeights.m:85,134).
+- The suite appends to `script_test_fcn_VGraph_all_stdout.txt`, which git ignores. (Functions/script_test_all_functions.m:47)
+- MapGen refuses a concave polytope unless its non-convex input is set: `fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, 1)`.
+- In concave mode, `fcn_VGraph_clearAndBlockedPoints` calls lines inside an obstacle clear; only the whole-graph function removes them (W019).
 
-Reading the code (none of this has been run):
+Reading the code:
 - A passing suite says little about the visibility values: outside the BUG cases (added 2026-12-23), the tests check types and sizes (W004).
-- `isConcave`: any nonzero value turns concave mode on, not only 1 as the README says; `fcn_VGraph_findEdgeWeights` passes -1 there, probably meant as `figNum`. (from Functions/fcn_VGraph_clearAndBlockedPoints.m:566, fcn_VGraph_findEdgeWeights.m:199)
+- `isConcave`: any nonzero value turns concave mode on, not only 1; `fcn_VGraph_findEdgeWeights` passes -1 there, probably meant as `figNum` (W020).
 - `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their calls to `fcn_VGraph_clearAndBlockedPoints`)
 - A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` rely on it, and a removal renumbers the IDs (W011).
 - `fcn_VGraph_addObstacle` gives an added obstacle's last vertex begin/end code 1, as its header says, where the table builder gives 2. No function here was found to depend on the difference.

@@ -30,9 +30,9 @@ Search for this, and you will find!
     <!-- a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/tree/main/Documents">View Demo</a>
-    <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/issues">Report Bug</a>
-    <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/issues">Request Feature</a -->
+    <a href="#demos">View Demos</a>
+    <a href="https://github.com/ivsg-psu/PathPlanning_GridFreePathPlanners_VGraph/issues">Report Bug</a>
+    <a href="https://github.com/ivsg-psu/PathPlanning_GridFreePathPlanners_VGraph/issues">Request Feature</a>
   </p>
 </p>
 
@@ -51,7 +51,7 @@ Search for this, and you will find!
         <li><a href="#installation">Installation</a></li>
       </ul>
     </li>
-    <li><a href="structure">Repo Structure</a>
+    <li><a href="#directories">Repo Structure</a>
       <ul>
         <li><a href="#directories">Top-Level Directories</li>
         <li><a href="#dependencies">Dependencies</li>
@@ -75,7 +75,7 @@ Search for this, and you will find!
           <li><a href="#fcn_vgraph_clearandblockedpointsglobal">fcn_VGraph_clearAndBlockedPointsGlobal - Given a list of all start/end points within a map, calculates visibility matrix by calling fcn_VGraph_clearAndBlockedPoints repeatedly</li>
           <li><a href="#fcn_vgraph_addobstacle">fcn_VGraph_addObstacle - Calculates visibility graph update if an obstacle is added</li>
           <li><a href="#fcn_vgraph_removeobstacle">fcn_VGraph_removeObstacle  - Calculates visibility graph update if an obstacle is removed</li>
-          <li><a href="#fcn_vgraph_generatedilationrobustnessmatrix">fcn_VGraph_generateDilationRobustnessMatrix  - Estimates edge clearances around each edge in a visibility matrix/li>
+          <li><a href="#fcn_vgraph_generatedilationrobustnessmatrix">fcn_VGraph_generateDilationRobustnessMatrix  - Estimates edge clearances around each edge in a visibility matrix</li>
         </ul>
         <li><a href="#cost-functions">Cost Functions</li>
         <ul>
@@ -89,9 +89,11 @@ Search for this, and you will find!
     <li><a href="#usage">Usage</a></li>
      <ul>
      <li><a href="#general-usage">General Usage</li>
+     <li><a href="#demos">Demos</li>
      <li><a href="#examples">Examples</li>
      </ul>
     <li><a href="#license">License</a></li>
+    <li><a href="#major-release-versions">Release Notes</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -111,6 +113,8 @@ The purpose of the Visibility Graph repo is to calculate the visbility of one po
 * Outputs
   * the visibility graph matrix, which represents the from (rows) and to (columns) with a value of 0 meaning not visible, 1 being visible
 
+Units: the functions do geometry only, so a map may use any one unit of length (meters or kilometers, for example), as long as every point uses the same one. Costs and distances come out in that unit.
+
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
 ***
@@ -122,7 +126,7 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Make sure to run MATLAB 2020b or higher. Why? The "digitspattern" command used in the DebugTools utilities was released late 2020 and this is used heavily in the Debug routines. If debugging is shut off, then earlier MATLAB versions will likely work, and this has been tested back to 2018 releases.
+1. Use MATLAB R2025b, the release this code is tested on. Other releases have not been tested. Older ones may lack commands this code uses, such as "combinations" in fcn_VGraph_addObstacle. The two unfinished functions, fcn_VGraph_findEdgeWeights and fcn_VGraph_convertPolytopetoDedupedPoints, need the Mapping Toolbox ("extractfield").
 
 2. Clone the repo. The easiest way to do this is to use the GitHub desktop application. The direct git command is:
 
@@ -130,8 +134,8 @@ To get a local copy up and running follow these simple steps.
    git clone https://github.com/ivsg-psu/PathPlanning_GridFreePathPlanners_VGraph
    ```
 
-3. Run the main code in the root of the folder (script_demo_VGraph.m), this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. This install process will only occur the first time. Note: to force the install to occur again, there is a "flag" section near the top of the script that uses a 1==0 or 1==1 to deactivate or activate a fresh install. 
-4. Confirm it works! Run script_demo_VGraph. If the code works, the script should run without errors. This script produces numerous example images such as those in this README file.
+3. Run the main code in the root of the folder (script_demo_VGraph.m). It downloads the libraries listed in dependencies.json into a Utilities folder (.\Utilities), and updates the MATLAB path to include them. Each time it runs, it looks for newer releases of these libraries and installs them, so it needs an internet connection. Note: to force a fresh install, there is a "flag" section in the script that uses a 1==0 or 1==1 to deactivate or activate it.
+4. Confirm it works! When the install is done, script_demo_VGraph opens a menu of <a href="#demos">demos</a>. If the code works, each demo plays without errors.
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
@@ -143,9 +147,12 @@ To get a local copy up and running follow these simple steps.
 The following are the top level directories within the repository:
 <ul>
  <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository.</li>
- <li>/Functions folder: The majority of the code for the point and patch association functionalities are implemented in this directory. All functions as well as test scripts are provided.</li>
+ <li>/Functions folder: All functions of this library, each with its test script.</li>
+ <li>/DemoScripts folder: The demos that the menu of script_demo_VGraph opens, one script each.</li>
  <li>/Data folder: This is the location where example data is stored.</li>
- <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often folders containing other cloned repositories.</li>
+ <li>/Images folder: The images of this README and of the files in /Documents.</li>
+ <li>/Installer folder: The DebugTools function that installs the other libraries. It updates itself.</li>
+ <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed here by script_demo_VGraph. Git ignores this folder.</li>
 </ul>
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
@@ -154,15 +161,19 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
+The list that the installer reads is in dependencies.json, at the root of this repo.
+
+* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the automated installation of the other libraries, and by script_test_all_functions. The functions of this library do not call it. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
 
 * [PathPlanning_MapTools_MapGenClassLibrary](https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary) - The MapGenClass repo is used to create polytope-defined maps representing open space and keep-out areas. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary>
 
-* [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - the PathClassLibrary contains tools used to find intersections of visibility lines with polytope edges. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary>
+* [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - no function of this library calls it directly; it is installed because the MapGenClass repo does not list its own dependencies yet. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary>
 
 * [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - the PlotRoad library contains advanced plotting tools such as color layering. The repo can be found at: <https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad>
 
-Note that the main demo script uses an Installer function that automatically updates the codes for each dependency above to their respective latest versions.
+* [PathPlanning_GeomTools_GeomClassLibrary](https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary) - the GeomClassLibrary is used by fcn_VGraph_generateDilationRobustnessMatrix. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary>
+
+Note that the main demo script uses an Installer function that automatically updates the codes for each dependency above to their respective latest versions. It also installs libraries that these need, such as GPSClass for PlotRoad.
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
@@ -184,7 +195,7 @@ of the vertices to plot. It also includes an animation option to show the VGraph
 ```Matlab
 % FORMAT:
 %
-% fcn_VGraph_plotVGraph(vGraph, pointsWithData,  styleString, (selectedFromToIndices), (figNum))
+% fcn_VGraph_plotVGraph(vGraph, pointsWithData,  styleString, (selectedFromToIndices), (saveFile), (figNum))
 %
 % INPUTS:
 %
@@ -403,7 +414,7 @@ each point has an associated list of polytopes to which it belongs
 ```Matlab
 % FORMAT:
 %
-% unique_deduped_points_struct = fcn_BoundedAStar_convertPolytopetoDedupedPoints(pointsWithData, (fig_num))
+% unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData, (figNum))
 %
 % INPUTS:
 % pointsWithData: a-by-5 matrix of all map points, where a = number of map
@@ -675,13 +686,11 @@ The function fcn_VGraph_clearAndBlockedPoints is the core function for this repo
 %   (optional inputs)
 %
 %   isConcave: set a 1 to allow for concave (i.e. non-convex) obstacles. If
-%   this is left
-%       blank or set to anyting other than 1, the function defaults to the
+%       this is left blank or set to 0, the function defaults to the
 %       convex behavior which is more conservative (i.e. setting the flag
 %       wrong incorrectly may result in suboptimal paths but not
-%       collisions). For background on what this flag does, see slides 9-14
-%       here (for IVSG members):
-%       //IVSG/Theses/2025_Harnett_PhD/Weekly%20Updates/HARNETT_WEEKLY_UPDATE_JAN08_2024.pptx
+%       collisions). For what this flag does, see the demo
+%       script_demo_VGraph_concaveObstacle
 %
 %   figNum: a figure number to plot results. If set to -1, skips any
 %       input checking or debugging, no figures will be generated, and sets
@@ -806,10 +815,10 @@ rather than local intersection truth tables.
 %     (optional inputs)
 %
 %      isConcave: set a 1 to allow for concave (i.e. non-convex) obstacles.  If this is left
-%         blank or set to anyting other than 1, the function defaults to the convex behavior
+%         blank or set to 0, the function defaults to the convex behavior
 %         which is more conservative (i.e. setting the flag wrong incorrectly may result in
-%         suboptimal paths but not collisions). For background on what this flag does, see slides
-%         in `concave_vgraph` section of Documentation/bounded_astar_documentation.pptx
+%         suboptimal paths but not collisions). For what this flag does, see the demo
+%         script_demo_VGraph_concaveObstacle
 %
 %      figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -840,9 +849,7 @@ recalculating the entire visibility graph.  This is accomplished using
 an AABB check as a coarse check. This function also recalculates the
 pointsWithData, startPointData, finishPointData, and polytopes data
 structures as these are also affected by the addition of an obstacle.
-See vgraph_modification section of
-Documentation/bounded_astar_documentation.pptx for pseudocode and
-algorithm description
+See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 
 <pre align="center">
   <img src=".\Images\fcn_VGraph_addObstacle.png" alt="fcn_VGraph_addObstacle picture" width="400" height="300">
@@ -919,9 +926,7 @@ algorithm description
   pointsWithData, startPointData, finishPointData, and polytopes data
   structures as these are also affected by the removal of an obstacle.
 
-  See vgraph_modification section of
-  Documentation/bounded_astar_documentation.pptx for pseudocode and
-  algorithm description
+  See the demo script_demo_VGraph_removeObstacle for what changes in the graph.
 
 <pre align="center">
   <img src=".\Images\fcn_VGraph_removeObstacle.png" alt="fcn_VGraph_removeObstacle picture" width="400" height="300">
@@ -1001,9 +1006,7 @@ side independently meaning it is more accurate to think of it as the
 lateral distance from the vgraph edge to the nearest polytope, rather
 than thinking of it as the width of the corridors between polytopes.  For
 a better approximate of corridor width please see the medial axis graph
-structure. see dilation_robustness section of
-Documentation/bounded_astar_documentation.pptx for pseudocode and
-algorithm description
+structure. See the demo script_demo_VGraph_roomToGrow for what the numbers mean.
 
 <pre align="center">
   <img src=".\Images\fcn_VGraph_generateDilationRobustnessMatrix.png" alt="fcn_VGraph_generateDilationRobustnessMatrix picture" width="400" height="300">
@@ -1059,7 +1062,7 @@ algorithm description
 %          plottingOptions.selectedFromToToPlot: the [from to] edge to plot
 %          plottingOptions.maxScalingValue: the normalization value
 %
-%      fig_num: a figure number to plot results. If set to -1, skips any
+%      figNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
 %      up code to maximize speed.
 %
@@ -1218,15 +1221,15 @@ also link to more resources. -->
 Each of the functions has an associated test script, using the convention
 
 ```sh
-script_test_fcn_fcnname
+script_test_fcn_VGraph_fcnname
 ```
 
-where fcnname is the function name as listed above.
+where fcnname is the last part of the function name as listed above.
 
 As well, each of the functions includes a well-documented header that explains inputs and outputs. These are supported by MATLAB's help style so that one can type:
 
 ```sh
-help fcn_fcnname
+help fcn_VGraph_fcnname
 ```
 
 for any function to view function details.
@@ -1235,15 +1238,37 @@ for any function to view function details.
 
 ***
 
+### Demos
+
+Running script_demo_VGraph opens a menu of nine demos. Each plays as a few panels in one figure: the arrow keys step through them, and q ends the demo. Click a demo in the menu, type its number, or press Enter for the next one not yet shown.
+
+| # | Demo | Script | Explained in |
+|---|---|---|---|
+| 1 | See which points are visible from one point | script_demo_VGraph_seeFromPoint | [seeFromPoint](Documents/Documentation_VGraph_DemoExplanation_seeFromPoint.md) |
+| 2 | Build the visibility graph of a map, point by point | script_demo_VGraph_buildGraph | [buildGraph](Documents/Documentation_VGraph_DemoExplanation_buildGraph.md) |
+| 3 | Use concave mode for an obstacle with a notch | script_demo_VGraph_concaveObstacle | [concaveObstacle](Documents/Documentation_VGraph_DemoExplanation_concaveObstacle.md) |
+| 4 | Read the points table that every function uses | script_demo_VGraph_pointsTable | [pointsTable](Documents/Documentation_VGraph_DemoExplanation_pointsTable.md) |
+| 5 | Add an obstacle, and update the graph | script_demo_VGraph_addObstacle | [addObstacle](Documents/Documentation_VGraph_DemoExplanation_addObstacle.md) |
+| 6 | Remove an obstacle, and update the graph | script_demo_VGraph_removeObstacle | [removeObstacle](Documents/Documentation_VGraph_DemoExplanation_removeObstacle.md) |
+| 7 | Turn the graph into costs for a path planner | script_demo_VGraph_edgeCosts | [edgeCosts](Documents/Documentation_VGraph_DemoExplanation_edgeCosts.md) |
+| 8 | Find how far obstacles can grow before an edge is blocked | script_demo_VGraph_roomToGrow | [roomToGrow](Documents/Documentation_VGraph_DemoExplanation_roomToGrow.md) |
+| 9 | Check points inside, on and outside an obstacle | script_demo_VGraph_pointsInObstacles | [pointsInObstacles](Documents/Documentation_VGraph_DemoExplanation_pointsInObstacles.md) |
+
+Once script_demo_VGraph has run, each demo can also be started by its name.
+
+<a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
+
+***
+
 ### Examples
 
-1. Run the main script to set up the workspace and demonstrate main outputs, including the figures included here:
+1. Run the main script to set up the workspace and open the menu of demos:
 
    ```sh
    script_demo_VGraph
    ```
 
-    This demonstrates the main functionaliteis of this repo
+    This demonstrates the main functionalities of this repo
 
 2. After running the main script to define the included directories for utility functions, one can then navigate to the Functions directory and run any of the functions or scripts there as well. All functions for this library are found in the Functions sub-folder, and each has an associated test script. Run any of the various test scripts - each should run as stand-alone scripts.
 
@@ -1262,6 +1287,8 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing)
+
+What changed in each release: [Documentation_VGraph_ReleaseNotes.md](Documents/Documentation_VGraph_ReleaseNotes.md)
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
