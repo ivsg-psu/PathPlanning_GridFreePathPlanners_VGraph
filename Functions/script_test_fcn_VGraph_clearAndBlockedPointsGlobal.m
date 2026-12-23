@@ -46,6 +46,11 @@
 % - Updated formatting to Markdown on Rev history
 % - Cleaned up variable naming in all functions
 %   % vis+ibilityMatrix to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
+% - Writes its animations into the temporary folder, not into the repo
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -108,7 +113,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: clear and blocked edges of two convex polytopes
 figNum = 10002;
@@ -147,7 +152,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check this manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: clear and blocked edges of concave polytope
 figNum = 10002;
@@ -185,7 +190,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check this manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: compute a complex visibility graph
 figNum = 10003;
@@ -215,8 +220,8 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [km]')
-ylabel('y [km]')
+xlabel('x')
+ylabel('y')
 
 
 % generate pointsWithData table
@@ -230,7 +235,7 @@ isConcave = [];
 [vGraph, visibilityDetailsEachFromPoint] = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData,(isConcave),(-1));
 
 % Specify the output file name and animated GIF parameters
-filename = fullfile(pwd,'Images','fcn_VGraph_clearAndBlockedPointsGlobal_vGraphAnimation.gif'); 
+filename = fullfile(tempdir,'fcn_VGraph_clearAndBlockedPointsGlobal_vGraphAnimation.gif'); 
 delayTime = 0.1; % Delay between frames in seconds
 loopCount = Inf; % Loop indefinitely (0 for no loop)
 
@@ -292,7 +297,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check this manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -358,7 +363,7 @@ sgtitle(titleString, 'Interpreter','none');
 assert(~isequal(vGraphNoGaps, vGraphWithGaps))
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% TEST case: zero gap between polytopes, make sure visibility is same as very small gap
 figNum = 20002;
@@ -395,8 +400,8 @@ if flag_do_plot
     box on
     axis square
     axis(axes_limits);
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
 
     plotFormat.Color = [1 0 0]; % edge line plotting
     plotFormat.LineStyle = '-';
@@ -451,7 +456,7 @@ assert(isnumeric(vGraphWithGaps));
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -649,8 +654,8 @@ if 1==0
         fcn_MapGen_plotPolytopes(polytopes,fig,line_spec,line_width,axes_limits,axis_style);
         hold on
         box on
-        xlabel('x [km]')
-        ylabel('y [km]')
+        xlabel('x')
+        ylabel('y')
     end
 
     % generate pointsWithData table

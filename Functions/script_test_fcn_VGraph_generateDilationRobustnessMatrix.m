@@ -42,6 +42,11 @@
 %   % fig+_num to figNum
 %   % vis+ibilityMatrix to vGraph
 %   % all_+pts to pointsWithData
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
+% - Writes its animations into the temporary folder, not into the repo
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -83,7 +88,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 mode = '2d';
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -111,7 +116,7 @@ roundedValueToTest = round(valueToTest,2);
 assert(isequal(roundedValueToTest,0.97));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Two polytopes with clear space right down middle, all edges
 figNum = 10002;
@@ -150,7 +155,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % Nothing to check
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three polytopes with clear space right down middle, all edges
 figNum = 10003;
@@ -190,7 +195,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % Nothing to check
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three polytopes, MECC paper
 figNum = 10004;
@@ -206,7 +211,7 @@ dataSetNumber = 3; % Three polytopes, MECC paper
 mode = '2d';
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [11 2];
-plottingOptions.filename = 'ThreePolytopesMECC.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'ThreePolytopesMECC.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -234,7 +239,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % assert(isequal(roundedValueToTest,0.97));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three rectangles, MECC paper
 figNum = 10005;
@@ -278,7 +283,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % assert(isequal(roundedValueToTest,0.97));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 
@@ -316,7 +321,7 @@ mode = '2d';
 
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [5 8];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -345,7 +350,7 @@ roundedValueToTest = round(valueToTest,2);
 assert(isinf(roundedValueToTest));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -378,7 +383,7 @@ mode = '2d';
 
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -420,7 +425,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 mode = '2d';
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -464,7 +469,7 @@ mode = '2d';
 
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
  
 Niterations = 1;
@@ -789,6 +794,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes

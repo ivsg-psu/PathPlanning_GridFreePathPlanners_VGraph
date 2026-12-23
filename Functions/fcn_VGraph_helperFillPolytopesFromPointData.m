@@ -38,7 +38,6 @@ function polytopes = fcn_VGraph_helperFillPolytopesFromPointData(pointsWithData,
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_MapGen_plotPolytopes
 %
 % EXAMPLES:
@@ -55,7 +54,11 @@ function polytopes = fcn_VGraph_helperFillPolytopesFromPointData(pointsWithData,
 % 
 % 2025_11_18 by Sean Brennan, sbrennan@psu.edu
 % - First write of function using fcn_VGraph_co+stCalculate as template
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
+% - Plot labels no longer name a unit: maps may use any one unit
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -114,7 +117,9 @@ if (0==flag_max_speed)
 
         % Check the pointsWithData input. It should have 5 columns,
         % 3+ rows
-        fcn_DebugTools_checkInputsToFunctions(pointsWithData, '5column_of_numbers', [3 4]);
+        if ~isnumeric(pointsWithData) || ~ismatrix(pointsWithData) || isempty(pointsWithData) || size(pointsWithData,2)~=5 || size(pointsWithData,1)<3 || any(isnan(pointsWithData),'all')
+            error('VGraph:helperFillPolytopesFromPointData:badPointsWithData', 'pointsWithData must be an N x 5 matrix of numbers, with 3 rows or more, without NaN.');
+        end
 
     end
 end
@@ -245,6 +250,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes

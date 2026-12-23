@@ -11,6 +11,11 @@
 % - Cleaned up variable naming in all functions
 %   % fig+_num to figNum
 %   % vis+ibilityMatrix to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST case 20901: inputs of the wrong kind are rejected
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
 
 % TO-DO:
 % - set up fast mode tests
@@ -74,7 +79,7 @@ assert(round(max(cGraph(~isinf(cGraph)),[],'all'))==8);
 assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==0); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 
@@ -115,7 +120,7 @@ assert(round(max(cGraph(~isinf(cGraph)),[],'all'))==8);
 assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==0); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three polytopes, cost calculation based on "distance to finish"
 figNum = 10003;
@@ -154,7 +159,7 @@ assert(size(cGraph,1)==Npoints);
 % assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==0); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -213,7 +218,7 @@ assert(round(max(cGraph(~isinf(cGraph)),[],'all'))==8);
 assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==1); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -387,6 +392,48 @@ assert(~any(figHandles==figNum));
 % close all;
 
 %% BUG 
+
+%% TEST case: inputs of the wrong kind give this function's own error
+figNum = 20901;
+fprintf(1,'Figure: %.0f: TEST case, inputs of the wrong kind\n',figNum);
+
+square.vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+square.xv = [0 1 1 0];
+square.yv = [0 0 1 1];
+square.cost = 0.4;
+goodPoints = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2]; % [x y point_id obs_id beg_end]
+
+% Each row: bad inputs, a call that uses one of them, and the error it must give
+cases = {...
+    {ones(4,2), nan(4), {1, 2, 3}, true(4), 'text'}, ...
+    @(badInput) fcn_VGraph_costCalculate(badInput, goodPoints), ...
+    'VGraph:costCalculate:badVGraph';...
+    {goodPoints(:,1:4), [goodPoints goodPoints(:,1)], nan(4,5), zeros(0,5), num2cell(goodPoints), goodPoints>0, 'text', goodPoints(1:3,:)}, ...
+    @(badInput) fcn_VGraph_costCalculate(ones(4), badInput), ...
+    'VGraph:costCalculate:badPointsWithData'};
+
+% For automatic testing only: turn the input checks on, and put the setting back afterward
+oldCheckFlag = getenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS');
+oldDebugFlag = getenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG');
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS','1');
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG','0');
+errorIDs = {};
+expectedIDs = {};
+for ith_case = 1:size(cases,1)
+    for ith_bad = 1:length(cases{ith_case,1})
+        thisID = '(no error)';
+        try
+            cases{ith_case,2}(cases{ith_case,1}{ith_bad});
+        catch ME
+            thisID = ME.identifier;
+        end
+        errorIDs{end+1} = thisID; %#ok<SAGROW>
+        expectedIDs{end+1} = cases{ith_case,3}; %#ok<SAGROW>
+    end
+end
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
+assert(isequal(errorIDs, expectedIDs));
 
 %% Fail conditions
 if 1==0
@@ -651,6 +698,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes

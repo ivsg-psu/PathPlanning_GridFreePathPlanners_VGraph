@@ -50,7 +50,7 @@ function h_plot = fcn_VGraph_plotVGraph(vGraph, pointsWithData,  styleString, va
 %
 % DEPENDENCIES:
 %
-% fcn_DebugTools_checkInputsToFunctions
+% (none)
 %
 % EXAMPLES:
 %
@@ -99,7 +99,9 @@ function h_plot = fcn_VGraph_plotVGraph(vGraph, pointsWithData,  styleString, va
 % - In fcn_VGraph_plotVGraph
 %   % * Updated rescaling on plotting to use userdata rather than children
 %   % * Updated auto axes to use padding methods from MATLAB
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Took out an input check that was commented out
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -155,9 +157,6 @@ if 0==flag_max_speed
         % Are there the right number of inputs?
         narginchk(3,MAX_NARGIN);
 
-        % Check the pointsWithData input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     pointsWithData, '5column_of_numbers');
 
         % Check that pointsWithData is same size as visibility
         assert(length(pointsWithData(:,1))==length(vGraph(:,1)));

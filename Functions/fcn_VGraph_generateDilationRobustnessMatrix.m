@@ -12,9 +12,8 @@ function [dilation_robustness_matrix] = fcn_VGraph_generateDilationRobustnessMat
 % lateral distance from the vGraph edge to the nearest polytope, rather
 % than thinking of it as the width of the corridors between polytopes.  For
 % a better approximate of corridor width please see the medial axis graph
-% structure. see dilation_robustness section of
-% Documentation/bounded_astar_documentation.pptx for pseudocode and
-% algorithm description
+% structure. See the demo script_demo_VGraph_roomToGrow for what the numbers
+% mean.
 %
 % FORMAT:
 %
@@ -136,7 +135,10 @@ function [dilation_robustness_matrix] = fcn_VGraph_generateDilationRobustnessMat
 %   % fig+_num to figNum
 %   % all+_pts to pointsWithData
 %   % v+graph to vGraph
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Plot labels no longer name a unit: maps may use any one unit
+% - Header points to the demo of this function, not to slides
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -193,9 +195,6 @@ if (0==flag_max_speed)
 
         % Are there the right number of inputs?
         narginchk(1,MAX_NARGIN);
-
-        % Check the polytopes input
-        % fcn_DebugTools_checkInputsToFunctions(polytopes, 'polytopes');
 
     end
 end
@@ -1172,8 +1171,8 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes
 
 %% fcn_INTERNAL_checkPolytopes

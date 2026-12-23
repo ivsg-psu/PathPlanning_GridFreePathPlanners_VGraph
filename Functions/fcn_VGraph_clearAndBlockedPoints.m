@@ -38,8 +38,7 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 %   (optional inputs)
 %
 %   isConcave: set a 1 to allow for concave (i.e. non-convex) obstacles. If
-%   this is left
-%       blank or set to anyting other than 1, the function defaults to the
+%       this is left blank or set to 0, the function defaults to the
 %       convex behavior which is more conservative (i.e. setting the flag
 %       wrong incorrectly may result in suboptimal paths but not
 %       collisions). For background on what this flag does, see slides 9-14
@@ -100,7 +99,7 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 %
 % DEPENDENCIES:
 %
-%   fcn_DebugTools_checkInputsToFunctions
+%   (none)
 %
 % EXAMPLES:
 %
@@ -157,6 +156,11 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Fixed bug where start and finish blocked each other on a clear map, in
 %   % convex mode, because both have obstacle ID -1
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
+% - Corrected what the header says about isConcave
 
 % TO-DO:
 % 
@@ -220,12 +224,14 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check the start input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            start, '5column_of_numbers');
+        if ~isnumeric(start) || ~ismatrix(start) || isempty(start) || size(start,2)~=5 || any(isnan(start),'all')
+            error('VGraph:clearAndBlockedPoints:badStart', 'start must be an N x 5 matrix of numbers, without NaN.');
+        end
 
         % Check the finish input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            finish, '5column_of_numbers');
+        if ~isnumeric(finish) || ~ismatrix(finish) || isempty(finish) || size(finish,2)~=5 || any(isnan(finish),'all')
+            error('VGraph:clearAndBlockedPoints:badFinish', 'finish must be an N x 5 matrix of numbers, without NaN.');
+        end
 
     end
 end

@@ -22,6 +22,10 @@
 %
 % 2025_11_17 by Sean Brennan, sbrennan@psu.edu
 % - Updated formatting to Markdown on Rev history
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -75,7 +79,7 @@ Nsides = 8;
 assert(isequal(Nsides,length(flagIsOnLine))); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: check if points are NOT on a line
 figNum = 10002;
@@ -104,7 +108,7 @@ Nsides = 8;
 assert(isequal(Nsides,length(flagIsOnLine))); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% DEMO case: check if points are on a line within a tolerance
@@ -134,7 +138,7 @@ Nsides = 8;
 assert(isequal(Nsides,length(flagIsOnLine))); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: check if points are NOT on a line within a tolerance
 figNum = 10004;
@@ -162,7 +166,7 @@ Nsides = 8;
 assert(isequal(Nsides,length(TF3))); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: check if two points on a line
 figNum = 10005;
@@ -193,7 +197,7 @@ assert(size(flagIsOnLine,1)==Npoints);
 assert(size(flagIsOnLine,2)==Nsides); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: check many random points on a line segment
 figNum = 10006;
@@ -225,7 +229,7 @@ assert(size(flagIsOnLine,1)==Npoints);
 assert(size(flagIsOnLine,2)==Nsides); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -273,10 +277,10 @@ Nsides = 8;
 assert(isequal(Nsides,length(TF4))); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

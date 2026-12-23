@@ -64,7 +64,6 @@ function cGraph = ...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_MapGen_plotPolytopes
 %      fcn_plotRoad_reduceColorMap
 %      fcn_VGraph_plotVGraph
@@ -92,6 +91,11 @@ function cGraph = ...
 %
 % 2025_11_18 by Sean Brennan, sbrennan@psu.edu
 % - Updated dependencies list
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
+% - Plot labels no longer name a unit: maps may use any one unit
 
 % TO-DO:
 % 
@@ -152,8 +156,9 @@ if (0==flag_max_speed)
 
         % Check the vGraph input. Since it includes start/end, it must have
         % 3 or more columns
-        fcn_DebugTools_checkInputsToFunctions(vGraph, '3orMorecolumn_of_numbers');
-        % See script_test_fcn_DebugTools_checkInputsToFunctions
+        if ~isnumeric(vGraph) || ~ismatrix(vGraph) || size(vGraph,2)<3 || any(isnan(vGraph),'all')
+            error('VGraph:costCalculate:badVGraph', 'vGraph must be a matrix of numbers with 3 columns or more, without NaN.');
+        end
         nVertices = size(vGraph,1);
         if nVertices~=size(vGraph,2)
             warning('backtrace','on');
@@ -164,7 +169,9 @@ if (0==flag_max_speed)
 
         % Check the pointsWithData input. It should have 5 columns,
         % nVertices rows
-        fcn_DebugTools_checkInputsToFunctions(pointsWithData, '5column_of_numbers', nVertices);
+        if ~isnumeric(pointsWithData) || ~ismatrix(pointsWithData) || isempty(pointsWithData) || size(pointsWithData,2)~=5 || size(pointsWithData,1)~=nVertices || any(isnan(pointsWithData),'all')
+            error('VGraph:costCalculate:badPointsWithData', 'pointsWithData must be an N x 5 matrix of numbers, with one row per row of vGraph, without NaN.');
+        end
         vertexIDs = pointsWithData(:,3);
         assert(max(vertexIDs)==nVertices);
         assert(min(vertexIDs)==1);
@@ -436,6 +443,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes

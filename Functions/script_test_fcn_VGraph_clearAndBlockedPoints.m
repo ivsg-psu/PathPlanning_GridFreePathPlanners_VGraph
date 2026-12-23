@@ -34,6 +34,11 @@
 %
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added BUG cases 90001 to 90003: start and finish on a clear map
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST case 20901: inputs of the wrong kind are rejected
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -99,7 +104,7 @@ Npolys = 100;
 assert(isequal(Npolys,length(polytopes))); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -370,6 +375,48 @@ corners = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2];
 isConcave = 0;
 clear_pts = fcn_VGraph_clearAndBlockedPoints(square, corners(1,:), corners(2:4,:), (isConcave), (-1));
 assert(isequal(clear_pts(:,3), [2; 4]));
+
+%% TEST case: inputs of the wrong kind give this function's own error
+figNum = 20901;
+fprintf(1,'Figure: %.0f: TEST case, inputs of the wrong kind\n',figNum);
+
+square.vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+square.xv = [0 1 1 0];
+square.yv = [0 0 1 1];
+square.cost = 0.4;
+goodPoints = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2]; % [x y point_id obs_id beg_end]
+
+% Each row: bad inputs, a call that uses one of them, and the error it must give
+cases = {...
+    {goodPoints(:,1:4), [goodPoints goodPoints(:,1)], nan(4,5), zeros(0,5), num2cell(goodPoints), goodPoints>0, 'text'}, ...
+    @(badInput) fcn_VGraph_clearAndBlockedPoints(square, badInput, goodPoints), ...
+    'VGraph:clearAndBlockedPoints:badStart';...
+    {goodPoints(:,1:4), [goodPoints goodPoints(:,1)], nan(4,5), zeros(0,5), num2cell(goodPoints), goodPoints>0, 'text'}, ...
+    @(badInput) fcn_VGraph_clearAndBlockedPoints(square, goodPoints(1,:), badInput), ...
+    'VGraph:clearAndBlockedPoints:badFinish'};
+
+% For automatic testing only: turn the input checks on, and put the setting back afterward
+oldCheckFlag = getenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS');
+oldDebugFlag = getenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG');
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS','1');
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG','0');
+errorIDs = {};
+expectedIDs = {};
+for ith_case = 1:size(cases,1)
+    for ith_bad = 1:length(cases{ith_case,1})
+        thisID = '(no error)';
+        try
+            cases{ith_case,2}(cases{ith_case,1}{ith_bad});
+        catch ME
+            thisID = ME.identifier;
+        end
+        errorIDs{end+1} = thisID; %#ok<SAGROW>
+        expectedIDs{end+1} = cases{ith_case,3}; %#ok<SAGROW>
+    end
+end
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
+assert(isequal(errorIDs, expectedIDs));
 
 %% Fail conditions
 if 1==0

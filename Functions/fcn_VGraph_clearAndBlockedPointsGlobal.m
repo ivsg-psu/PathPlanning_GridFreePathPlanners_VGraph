@@ -51,10 +51,10 @@ function [vGraph, visibilityDetailsEachFromPoint] = ...
 %     (optional inputs)
 %
 %      isConcave: set a 1 to allow for concave (i.e. non-convex) obstacles.  If this is left
-%         blank or set to anyting other than 1, the function defaults to the convex behavior
+%         blank or set to 0, the function defaults to the convex behavior
 %         which is more conservative (i.e. setting the flag wrong incorrectly may result in
-%         suboptimal paths but not collisions). For background on what this flag does, see slides
-%         in `concave_vGraph` section of Documentation/bounded_astar_documentation.pptx
+%         suboptimal paths but not collisions). For what this flag does, see the demo
+%         script_demo_VGraph_concaveObstacle
 %
 %      figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -75,7 +75,6 @@ function [vGraph, visibilityDetailsEachFromPoint] = ...
 %
 % DEPENDENCIES:
 %
-% fcn_DebugTools_checkInputsToFunctions
 % fcn_VGraph_clearAndBlockedPoints
 % fcn_MapGen_plotPolytopes
 %
@@ -121,6 +120,11 @@ function [vGraph, visibilityDetailsEachFromPoint] = ...
 % - Cleaned up variable naming in all functions
 %   % vis+ibilityMatrix to vGraph
 %   % vgra+ph to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Plot labels no longer name a unit: maps may use any one unit
+% - Corrected what the header says about isConcave
+% - Header points to the demo of isConcave, not to slides
 
 % TO-DO:
 % 
@@ -185,14 +189,6 @@ if 0==flag_max_speed
     if flag_check_inputs
         % Are there the right number of inputs?
         narginchk(3,MAX_NARGIN);
-
-        % Check the start input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     start, '5column_of_numbers');
-
-        % Check the finish input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     finish, '5column_of_numbers');
 
     end
 end
@@ -405,8 +401,8 @@ if flag_do_plots
 
     hold on
     box on
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
     title('valid edges')
 
     % Set up blocked edges subplot
@@ -416,8 +412,8 @@ if flag_do_plots
 
     hold on
     box on
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
     title('blocked edges')
 
     % Set up all edges subplot
@@ -427,8 +423,8 @@ if flag_do_plots
     
     hold on
     box on
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
     title('all edges')
 
     % Plot visibility graph edges
@@ -508,6 +504,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes
