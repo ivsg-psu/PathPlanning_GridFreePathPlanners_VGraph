@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-23)
-Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
+Next IDs: Q008 · S001 · W016 · D005 · T001 · B001 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 - **BoundedAStar**: the path-planning repo this code was taken out of.
 
 ## Priorities
-*As of: 2026-12-23 02:46*
+*As of: 2026-12-23 03:00*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
@@ -37,41 +37,24 @@ Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 - **As of:** 2026-12-23 02:46
 - **ID:** W011
 
-### #2 BoundedAStar knows that three VGraph functions return different results
-*The request is in BoundedAStar's mailbox as REQ_VGraph_W009. Nothing changes for BoundedAStar until a VGraph release.*
+### #2 The fixed graphs reach other repos through a VGraph release
+*BoundedAStar has checked its calls and does not object. The present release makes its planner draw routes straight through obstacles; part of the cause is in BoundedAStar itself.*
 - **Status:** Waiting
-- **Waits on:** BoundedAStar's receipt.
+- **Waits on:** the merge of W011, then Sean's answer to Q007.
 - **Goal:** G1
-- **What:** BoundedAStar checks its calls to `fcn_VGraph_clearAndBlockedPoints` (also through the Global function), `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` against the changed results.
-- **Why:** A caller that worked around the old faults could now go wrong.
-- **How:** The request lists what changed for callers, function by function.
-- **Then:** Claude reads the receipt and closes this card.
-- **Next by:** BoundedAStar
-- **Next:** Answer the request.
-- **Sean's part:** Unattended: none.
-- **Duration:** Claude 5 min
-- **Can start:** when the receipt arrives
-- **As of:** 2026-12-23 01:04
-- **ID:** W009
+- **What:** Release the fixes of W001, W002, W003 and W011. Other repos get VGraph only through its releases.
+- **Why:** Until then, planners in other repos keep getting wrong graphs.
+- **How:** Claude prepares the release notes for one paste; Sean makes the release on GitHub.
+- **Then:** Claude tells BoundedAStar.
+- **Next by:** Sean
+- **Next:** Merge W011, then answer Q007.
+- **Sean's part:** Light: decide, then make the release.
+- **Duration:** Claude 10 min, Sean 5 min
+- **Can start:** after the merge of W011
+- **As of:** 2026-12-23 03:00
+- **ID:** W015
 
-### #3 BoundedAStar knows that a removal now renumbers the obstacle IDs
-*The request is in BoundedAStar's mailbox as REQ_VGraph_W014. It corrects one line of REQ_VGraph_W009, which said the IDs were not renumbered.*
-- **Status:** Waiting
-- **Waits on:** BoundedAStar's receipt.
-- **Goal:** G1
-- **What:** BoundedAStar checks whether any caller of `fcn_VGraph_removeObstacle` relies on the old, unchanged IDs.
-- **Why:** A caller that renumbers the IDs itself would now do it twice.
-- **How:** The request says what changed.
-- **Then:** Claude reads the receipt and closes this card. A release is Sean's decision, after both receipts.
-- **Next by:** BoundedAStar
-- **Next:** Answer the request.
-- **Sean's part:** Unattended: none.
-- **Duration:** Claude 5 min
-- **Can start:** when the receipt arrives
-- **As of:** 2026-12-23 02:46
-- **ID:** W014
-
-### #4 The tests check visibility values, and leave tracked files alone
+### #3 The tests check visibility values, and leave tracked files alone
 *The suite's last logged run has no failures, but the visibility tests check types and sizes, with "check manually" where the values belong. Running it also rewrites tracked files. First part done: 11 cases with known answers (W001 to W003).*
 - **Status:** Now
 - **Goal:** G1
@@ -87,7 +70,7 @@ Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 - **As of:** 2026-12-23 01:04
 - **ID:** W004
 
-### #5 The add/remove demo runs to the end
+### #4 The add/remove demo runs to the end
 *`Functions/Demos/script_demo_VGraph_AddRemoveObstacles.m` calls a function under its old name, which this repo no longer has.*
 - **Status:** Now
 - **Goal:** G2
@@ -103,7 +86,7 @@ Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 - **As of:** 2026-12-23 00:40
 - **ID:** W005
 
-### #6 The README matches the code
+### #5 The README matches the code
 *Its purpose and function list agree with the code; some details do not. Nothing was changed.*
 - **Status:** Now
 - **Goal:** G2
@@ -119,7 +102,7 @@ Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 - **As of:** 2026-12-23 00:40
 - **ID:** W006
 
-### #7 The points-in-obstacles check does what its header says
+### #6 The points-in-obstacles check does what its header says
 *Two suspected faults in `fcn_VGraph_polytopePointsInPolytopes`, found by reading while answering BoundedAStar's request. Its tests use neither option. BoundedAStar reports that its own older copy has the same calculation, so any fault is in both.*
 - **Status:** Now
 - **Goal:** G1
@@ -143,6 +126,7 @@ Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 - **Q003:** Which other repos call the VGraph functions? This decides which callers Claude checks before a function's inputs or outputs change. (A) Only BoundedAStar. (B) BoundedAStar and others: Sean names them. (C) Not sure: inputs and outputs stay as they are.
 - **Q004:** What should happen to three files in the VGraph repo that look left over from the Laps library: `Documents/LapsLibrary.pptx` and two `BreakDataIntoLaps` zip files in `Releases/`? (A) Remove all three from the repo; git history keeps them. (B) Keep the presentation, remove the zip files. (C) Keep all three.
 - **Q005:** May the VGraph repo drop its two deprecated functions, `fcn_BoundedAStar_calculatePointsOnLines` and `fcn_BoundedAStar_findEdgeWeights`, with their two test scripts (all in `Functions/DEPRECATED`)? Nothing active in VGraph calls them. (A) Yes, once BoundedAStar confirms it does not use VGraph's copies. (B) Yes, now. (C) No, keep them. *(Note 2026-12-23: BoundedAStar reports that it calls neither and holds no copy, so A's condition is met; other repos were not checked.)*
+- **Q007:** When should VGraph's graph fixes (W001, W002, W003 and W011) be released? BoundedAStar installs VGraph's newest release. With today's release its planner draws routes straight through obstacles; with the fixes its setup function should stop with an error instead, until BoundedAStar repairs a fault of its own (its B001). BoundedAStar does not object. (A) Right after W011 is merged: an error replaces the wrong routes. (B) After BoundedAStar has repaired B001, so that both work together at once; wrong routes stay possible until then. (C) Later, with VGraph's other open work (W004, W005, W006, W008).
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -160,6 +144,8 @@ Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-23 W014 BoundedAStar answered REQ_VGraph_W014: it does not call `fcn_VGraph_removeObstacle`, so the renumbered IDs change nothing there.
+- 2026-12-23 W009 BoundedAStar answered REQ_VGraph_W009: only its bounded A-star planner is affected, by W001, and no file relies on an old result as far as it could tell by reading. No objection to a release. It did not test VGraph's fixed code. Checked here afterwards: on 200 random maps, the crossings between start and finish (`D`, `num_int`) are right.
 - 2026-12-23 W010 The three graph fixes are on `main`: Sean merged `claude/2026-12-23-kit-add` at 02:42 (7fec274). Checked: `main` and the branch hold the same files. Before the merge, the full suite (213 cases) and the main demo passed.
 - 2026-12-23 W013 Read REQ_BoundedAStar_W007 (answers only, no action): its bearing on Q005 and W008 is noted there.
 - 2026-12-23 W012 Answered REQ_AStar_W001, a read-only search for four helper functions; the answer is in the receipt. No code changed.
