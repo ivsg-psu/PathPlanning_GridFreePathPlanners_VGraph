@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-23)
-Next IDs: Q007 · S001 · W014 · D005 · T001 · B001 · L001 · R001
+Next IDs: Q007 · S001 · W015 · D005 · T001 · B001 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,26 +16,26 @@ Next IDs: Q007 · S001 · W014 · D005 · T001 · B001 · L001 · R001
 - **BoundedAStar**: the path-planning repo this code was taken out of.
 
 ## Priorities
-*As of: 2026-12-23 01:27*
+*As of: 2026-12-23 02:46*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-### #1 The three graph fixes are on main, tested with the whole suite
-*The full suite (14 scripts, 213 cases), its repo checks and the main demo pass with the fixes for W001, W002 and W003, run in a scratch copy with the newest libraries. The merge is left.*
+### #1 After removing an obstacle, the obstacle IDs match the list of polytopes
+*Confirmed by failing tests, then fixed in `fcn_VGraph_removeObstacle`. The full suite (216 cases) and the main demo pass. The merge is left.*
 - **Status:** Waiting
-- **Waits on:** Sean's merge of `claude/2026-12-23-kit-add`.
+- **Waits on:** Sean's merge of `claude/2026-12-23-obstacle-ids`.
 - **Goal:** G1
-- **What:** Merge the branch: the kit's files, the three fixes and their 11 new test cases.
-- **Why:** Until then, `main` still gives wrong graphs in the cases of W001 to W003.
-- **How:** Pull request on GitHub, then Squash and merge, then Delete branch; Claude's message has the text to paste.
-- **Then:** Claude starts a new branch from `main` for W011.
+- **What:** After a removal, the points table kept the old obstacle IDs. `fcn_VGraph_selfBlockedPoints` then looked up the wrong obstacle, and `fcn_VGraph_findEdgeWeights` stopped with an error. The IDs are now renumbered.
+- **Why:** Planners that use these functions after a removal would fail or use the wrong obstacle's cost.
+- **How:** Pull request on GitHub; Claude's message has the text to paste. Guard: BUG cases 90005 to 90007 in the removal test script, and all five table columns compared in 90001 to 90004.
+- **Then:** Claude starts a new branch from `main` for W008.
 - **Next by:** Sean
 - **Next:** Review the pull request and merge it.
 - **Sean's part:** Light: review and merge.
-- **Duration:** Sean 10 min
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-23 01:27
-- **ID:** W010
+- **As of:** 2026-12-23 02:46
+- **ID:** W011
 
 ### #2 BoundedAStar knows that three VGraph functions return different results
 *The request is in BoundedAStar's mailbox as REQ_VGraph_W009. Nothing changes for BoundedAStar until a VGraph release.*
@@ -54,21 +54,22 @@ Next IDs: Q007 · S001 · W014 · D005 · T001 · B001 · L001 · R001
 - **As of:** 2026-12-23 01:04
 - **ID:** W009
 
-### #3 After adding or removing an obstacle, the points table matches one built from scratch
-*Found while fixing W002 and W003. The graph itself is right; two columns of the table differ from what the table builder would give. Left alone, since callers may use them.*
-- **Status:** Now
+### #3 BoundedAStar knows that a removal now renumbers the obstacle IDs
+*The request is in BoundedAStar's mailbox as REQ_VGraph_W014. It corrects one line of REQ_VGraph_W009, which said the IDs were not renumbered.*
+- **Status:** Waiting
+- **Waits on:** BoundedAStar's receipt.
 - **Goal:** G1
-- **What:** (1) After a removal, obstacle IDs are not renumbered, so an ID can point to the wrong entry of the polytopes list, or past its end. (2) An added obstacle's last vertex gets begin/end code 1, where the table builder gives 2.
-- **Why:** `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` use the obstacle ID as an index into the polytopes, so after a removal they could use the wrong obstacle or stop with an error.
-- **How:** Test each of the two functions after a removal. If confirmed, renumber the IDs and use code 2, and compare all five columns in the tests.
-- **Then:** Claude tells BoundedAStar, since both columns are returned to callers.
-- **Next by:** Claude
-- **Next:** Write the test with `fcn_VGraph_selfBlockedPoints` after a removal.
-- **Sean's part:** Light: review the fix in the pull request.
-- **Duration:** Claude 30 min, Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-23 01:04
-- **ID:** W011
+- **What:** BoundedAStar checks whether any caller of `fcn_VGraph_removeObstacle` relies on the old, unchanged IDs.
+- **Why:** A caller that renumbers the IDs itself would now do it twice.
+- **How:** The request says what changed.
+- **Then:** Claude reads the receipt and closes this card. A release is Sean's decision, after both receipts.
+- **Next by:** BoundedAStar
+- **Next:** Answer the request.
+- **Sean's part:** Unattended: none.
+- **Duration:** Claude 5 min
+- **Can start:** when the receipt arrives
+- **As of:** 2026-12-23 02:46
+- **ID:** W014
 
 ### #4 The tests check visibility values, and leave tracked files alone
 *The suite's last logged run has no failures, but the visibility tests check types and sizes, with "check manually" where the values belong. Running it also rewrites tracked files. First part done: 11 cases with known answers (W001 to W003).*
@@ -159,6 +160,7 @@ Next IDs: Q007 · S001 · W014 · D005 · T001 · B001 · L001 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-23 W010 The three graph fixes are on `main`: Sean merged `claude/2026-12-23-kit-add` at 02:42 (7fec274). Checked: `main` and the branch hold the same files. Before the merge, the full suite (213 cases) and the main demo passed.
 - 2026-12-23 W013 Read REQ_BoundedAStar_W007 (answers only, no action): its bearing on Q005 and W008 is noted there.
 - 2026-12-23 W012 Answered REQ_AStar_W001, a read-only search for four helper functions; the answer is in the receipt. No code changed.
 - 2026-12-23 W003 Fixed: `fcn_VGraph_removeObstacle` chose points by x and by y separately. Confirmed first: with two rectangles sharing x values, removing the first left 7 points where 6 belong, and removing the second left the wrong 6. Guard: BUG cases 90001 to 90004 in its test script.

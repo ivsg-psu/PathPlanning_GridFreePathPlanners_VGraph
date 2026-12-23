@@ -56,7 +56,8 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 %         the input matrix as points on the removed polytope are deleted.
 %
 %     newPointsWithData: same as the pointsWithData input but with points on the removed polytope deleted.
-%         May be reindexed
+%         The point IDs and obstacle IDs are renumbered: a point's obstacle ID is the index of its
+%         polytope in newPolytopes
 %
 %     newStartPointData: same as startPointData input but reindexed to account for removed points
 %     
@@ -133,6 +134,8 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 % - Fixed bug where points were chosen by x and by y separately, which
 %   % missed some points of the removed obstacle, or removed points of
 %   % another obstacle with the same x or y
+% - Fixed bug where the obstacle IDs in newPointsWithData kept their old
+%   % values, and no longer matched the order of newPolytopes
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -246,7 +249,8 @@ newPolytopes(indexOfPolytopeForRemoval) = [];
 % A point matches only if its x and y both match the same vertex. Another
 % obstacle can touch this one and share some vertices, so the obstacle ID
 % with the most matches is the one to remove. (The index of the polytope is
-% not used as the ID: after an earlier removal the two can differ.)
+% not used as the ID: in a points table from an older version of this
+% function, the two can differ.)
 isMatchingPoint = ismember(pointsWithData(:,1:2), polytope_vertices, 'rows') & pointsWithData(:,4)>0;
 obstacleIDForRemoval = mode(pointsWithData(isMatchingPoint,4));
 idx_of_points_on_polytope = find(pointsWithData(:,4)==obstacleIDForRemoval);
@@ -260,6 +264,11 @@ newPointsWithData(idx_of_points_on_polytope,:) = [];
 % reindex pointsWithData, start, and finish
 num_pts_after_removal = size(newPointsWithData,1);
 newPointsWithData(:,3) = (1:num_pts_after_removal)';
+% The polytopes after the removed one moved down one place in newPolytopes,
+% so their obstacle IDs do too. Other functions use the ID as an index into
+% the polytopes.
+isLaterObstacle = newPointsWithData(:,4)>obstacleIDForRemoval;
+newPointsWithData(isLaterObstacle,4) = newPointsWithData(isLaterObstacle,4) - 1;
 
 % if the user gave a startPointData or finishPointData, reindex it
 if ~isempty(startPointData)

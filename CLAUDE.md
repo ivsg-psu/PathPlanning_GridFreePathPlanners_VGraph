@@ -74,6 +74,7 @@ Running changes tracked files (check `git status` afterwards):
 Reading the code (none of this has been run):
 - A passing suite says little about the visibility values: outside the BUG cases (added 2026-12-23), the tests check types and sizes (W004).
 - `isConcave`: any nonzero value turns concave mode on, not only 1 as the README says; `fcn_VGraph_findEdgeWeights` passes -1 there, probably meant as `figNum`. (from Functions/fcn_VGraph_clearAndBlockedPoints.m:566, fcn_VGraph_findEdgeWeights.m:199)
-- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their lines 358 and 282)
-- After an add or a removal, the obstacle ID column of the points table can differ from the polytopes' index (W011).
+- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their calls to `fcn_VGraph_clearAndBlockedPoints`)
+- A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` rely on it, and a removal renumbers the IDs (W011).
+- `fcn_VGraph_addObstacle` gives an added obstacle's last vertex begin/end code 1, as its header says, where the table builder gives 2. No function here was found to depend on the difference.
 - `fcn_VGraph_findEdgeWeights` is unfinished, by its own TO-DO. (from its lines 105-107)
