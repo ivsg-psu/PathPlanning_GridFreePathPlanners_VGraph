@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-23)
-Next IDs: Q007 · S001 · W012 · D004 · T001 · B001 · L001 · R001
+Next IDs: Q007 · S001 · W014 · D004 · T001 · B001 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -119,7 +119,7 @@ Next IDs: Q007 · S001 · W012 · D004 · T001 · B001 · L001 · R001
 - **ID:** W006
 
 ### #7 The points-in-obstacles check does what its header says
-*Two suspected faults in `fcn_VGraph_polytopePointsInPolytopes`, found by reading while answering BoundedAStar's request. Its tests use neither option.*
+*Two suspected faults in `fcn_VGraph_polytopePointsInPolytopes`, found by reading while answering BoundedAStar's request. Its tests use neither option. BoundedAStar reports that its own older copy has the same calculation, so any fault is in both.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** (1) With `flagThrowError` = 1 and no point inside, outputs 4 and 5 are never set (lines 267-280), so asking for them, or for a plot, should give an error. (2) With `flagEdgeCheck` = 0, points on an edge probably still count as inside (line 262), because MATLAB's `inpolygon` includes edge points in its first output; the header says they are outside.
@@ -141,7 +141,7 @@ Next IDs: Q007 · S001 · W012 · D004 · T001 · B001 · L001 · R001
 - **Q001:** What units do the maps in the VGraph repo use? Plots say km in three functions and m in four others and the main demo. (A) Any consistent unit: Claude documents that and takes the units off the plot labels. (B) Meters: all labels become m. (C) Kilometers: all labels become km.
 - **Q003:** Which other repos call the VGraph functions? This decides which callers Claude checks before a function's inputs or outputs change. (A) Only BoundedAStar. (B) BoundedAStar and others: Sean names them. (C) Not sure: inputs and outputs stay as they are.
 - **Q004:** What should happen to three files in the VGraph repo that look left over from the Laps library: `Documents/LapsLibrary.pptx` and two `BreakDataIntoLaps` zip files in `Releases/`? (A) Remove all three from the repo; git history keeps them. (B) Keep the presentation, remove the zip files. (C) Keep all three.
-- **Q005:** May the VGraph repo drop its two deprecated functions, `fcn_BoundedAStar_calculatePointsOnLines` and `fcn_BoundedAStar_findEdgeWeights`, with their two test scripts (all in `Functions/DEPRECATED`)? Nothing active in VGraph calls them. (A) Yes, once BoundedAStar confirms it does not use VGraph's copies. (B) Yes, now. (C) No, keep them.
+- **Q005:** May the VGraph repo drop its two deprecated functions, `fcn_BoundedAStar_calculatePointsOnLines` and `fcn_BoundedAStar_findEdgeWeights`, with their two test scripts (all in `Functions/DEPRECATED`)? Nothing active in VGraph calls them. (A) Yes, once BoundedAStar confirms it does not use VGraph's copies. (B) Yes, now. (C) No, keep them. *(Note 2026-12-23: BoundedAStar reports that it calls neither and holds no copy, so A's condition is met; other repos were not checked.)*
 - **Q006:** May Claude download the five IVSG libraries the VGraph demo needs (DebugTools, MapGen, Path, PlotRoad, Geom; newest releases, from GitHub's ivsg-psu, by the repo's own installer) into a scratch copy of VGraph, to run the full test suite before the three graph fixes are merged? (A) Yes. (B) No: Sean runs the suite. (C) No: merge on the 11 new test cases alone.
 
 ### Tests to run
@@ -160,6 +160,8 @@ Next IDs: Q007 · S001 · W012 · D004 · T001 · B001 · L001 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-23 W013 Read REQ_BoundedAStar_W007 (answers only, no action): its bearing on Q005 and W008 is noted there.
+- 2026-12-23 W012 Answered REQ_AStar_W001, a read-only search for four helper functions; the answer is in the receipt. No code changed.
 - 2026-12-23 W003 Fixed: `fcn_VGraph_removeObstacle` chose points by x and by y separately. Confirmed first: with two rectangles sharing x values, removing the first left 7 points where 6 belong, and removing the second left the wrong 6. Guard: BUG cases 90001 to 90004 in its test script.
 - 2026-12-23 W002 Fixed: `fcn_VGraph_addObstacle` gave a different graph than computing it from scratch. Confirmed first: on a 14-point map, 34 of 182 entries wrong off the diagonal and 9 of 14 on it. Cause: two point orders, one direction never checked, and self edges rechecked. Guard: BUG cases 90001 to 90004 in its test script.
 - 2026-12-23 W001 Fixed: in convex mode, start and finish blocked each other on a clear map (`fcn_VGraph_clearAndBlockedPoints`). Confirmed first; with the older finish code 1 the fault did not appear. Guard: BUG cases 90001 to 90003 in its test script.
