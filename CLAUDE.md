@@ -25,7 +25,7 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last full pass 2026-12-23, 324 of 324 cases).
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-23, 330 of 330 cases).
 - Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
@@ -57,7 +57,10 @@ Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the 
 - FieldDataCollection_VisualizingFieldData_PlotRoad: color maps. (from Functions/fcn_VGraph_costCalculate.m:285)
 - PathPlanning_GeomTools_GeomClassLibrary: polytope orientation. (from Functions/fcn_VGraph_generateDilationRobustnessMatrix.m:1346)
 - PathPlanning_PathTools_PathClassLibrary: installed because MapGen's release lists no dependencies of its own; no code in this repo calls it directly. (from a search for `fcn_Path`)
-- Which repos call this one: BoundedAStar; others are asked of RepoCensus (W018, D010).
+- Which repos call this one (RepoCensus, 2026-12-23; `fcn_VGraph_` in front of each name; 204 repos on this computer could not be checked):
+  - BoundedAStar: calculatePointsOnLines, clearAndBlockedPoints, clearAndBlockedPointsGlobal, generateDilationRobustnessMatrix, polytopesGenerateAllPtsTable, selfBlockedPoints.
+  - Greedy: clearAndBlockedPointsGlobal, costCalculate, helperFillPolytopesFromPointData, polytopesGenerateAllPtsTable.
+  - TimeClean, in test scripts only: generateDilationRobustnessMatrix.
 
 ## Glossary
 - polytope: one obstacle; a struct with `vertices` (first row repeated at the end), `xv`, `yv` and others, filled in by MapGen. (from README.md)
@@ -74,7 +77,7 @@ Running (checked 2026-12-23: neither the demos nor the tests change a tracked fi
 - In concave mode, `fcn_VGraph_clearAndBlockedPoints` calls lines inside an obstacle clear; only the whole-graph function removes them (W019).
 
 Reading the code:
-- A passing suite says little about the visibility values: outside the BUG cases (added 2026-12-23), the tests check types and sizes (W004).
+- Known answers are in the BUG cases and in the TEST cases from 20911 on; most older cases check only types and sizes.
 - `isConcave`: any nonzero value turns concave mode on, not only 1; `fcn_VGraph_findEdgeWeights` passes -1 there, probably meant as `figNum` (W020).
 - `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their calls to `fcn_VGraph_clearAndBlockedPoints`)
 - A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` rely on it, and a removal renumbers the IDs (W011).

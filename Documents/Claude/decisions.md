@@ -60,3 +60,8 @@ Affects: W006, W017.
 ## D010 · 2026-12-23 after 3:51 AM ET · Sean Brennan
 Which repos call VGraph: "Not sure, but might check with RepoCensus".  ← Q003
 Affects: W018. Until it is known, functions keep their inputs and outputs.
+
+## D011 · 2026-12-23 05:04 ET · Sean Brennan
+"Please hold merge requests until tomorrow. Continue in unattended mode hereafter."
+Why: not stated.
+Affects: W017 (MRG4 is held; work goes on the same branch, and one request follows on 2026-12-24), and all other cards.

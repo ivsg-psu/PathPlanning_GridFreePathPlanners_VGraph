@@ -14,6 +14,7 @@
 %
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added TEST case 20901: inputs of the wrong kind are rejected
+% - Added TEST cases from 20911 on: answers worked out by hand
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
 
@@ -434,6 +435,54 @@ end
 setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
 setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
 assert(isequal(errorIDs, expectedIDs));
+
+%% TEST case: hand-checked costs for two squares between start and finish
+figNum = 20911;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked costs\n',figNum);
+
+%      4-----3     8-----7
+%  9   |     |     |     |   10       corner 1 is at (0,0), corner 2 at (2,0)
+%      1-----2     5-----6
+pointsWithData = [...
+    0 0 1 1 1; 2 0 2 1 0; 2 2 3 1 0; 0 2 4 1 2; ...
+    4 0 5 2 1; 6 0 6 2 0; 6 2 7 2 0; 4 2 8 2 2; ...
+    -2 1 9 -1 1; 8 1 10 -1 2];
+
+% By hand: [from, to, length] of every edge
+edgesByHand = [...
+    1 2 2; 2 3 2; 3 4 2; 4 1 2; ...
+    5 6 2; 6 7 2; 7 8 2; 8 5 2; ...
+    2 5 2; 3 8 2; 2 8 sqrt(8); 3 5 sqrt(8); ...
+    9 1 sqrt(5); 9 4 sqrt(5); ...
+    10 6 sqrt(5); 10 7 sqrt(5)];
+edgesByHand = [edgesByHand; edgesByHand(:,[2 1 3])]; % Both directions
+edgePositions = sub2ind([10 10], edgesByHand(:,1), edgesByHand(:,2));
+vGraph = eye(10);
+vGraph(edgePositions) = 1;
+
+% Movement distance: each edge costs its own length, all else costs Inf
+expectedCosts = inf(10);
+expectedCosts(edgePositions) = edgesByHand(:,3);
+cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement distance'), (-1));
+assert(isequal(isinf(cGraph), isinf(expectedCosts)));
+assert(max(abs(cGraph(edgePositions) - expectedCosts(edgePositions))) < 1e-9);
+
+% The shortest path goes along the bottom, or along the top: two slanted
+% lines, two squares' sides and the gap between them
+edgeWeights = cGraph;
+edgeWeights(isinf(edgeWeights)) = 0; % digraph reads 0 as "no edge"
+[pathIDs, pathLength] = shortestpath(digraph(edgeWeights), 9, 10);
+assert(isequal(pathIDs, [9 1 2 5 6 10]) || isequal(pathIDs, [9 4 3 8 7 10]));
+assert(abs(pathLength - (6 + 2*sqrt(5))) < 1e-9);
+
+% Distance from finish: each edge costs the distance from its "to" point to
+% the finish at (8,1), by hand
+distancesByHand = sqrt([65 37 37 65 17 5 5 17 100 0]);
+expectedCosts = inf(10);
+expectedCosts(edgePositions) = distancesByHand(edgesByHand(:,2));
+cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('distance from finish'), (-1));
+assert(isequal(isinf(cGraph), isinf(expectedCosts)));
+assert(max(abs(cGraph(edgePositions) - expectedCosts(edgePositions))) < 1e-9);
 
 %% Fail conditions
 if 1==0
