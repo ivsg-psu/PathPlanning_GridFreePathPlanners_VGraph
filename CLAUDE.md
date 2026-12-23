@@ -25,7 +25,7 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-All three change files in the repo: read Gotchas first. Claude has run only the BUG cases of three test scripts so far (2026-12-23); they need no library when the input checks are turned off.
+All three change files in the repo: read Gotchas first. Claude runs them in a scratch copy: `claudeRun_suiteInstall`, then `claudeRun_suiteWorker(1)` to `(4)` side by side, in `Project_VGraph\scratch\` (first full pass 2026-12-23). The tests find `Data` and `Images` through `pwd`, so start them by name from the repo root, not by full path.
 - Demo: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session. (from script_demo_VGraph.m:109-173)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`, also from the repo root. (from README.md; Functions/script_test_fcn_VGraph_addObstacle.m:59)

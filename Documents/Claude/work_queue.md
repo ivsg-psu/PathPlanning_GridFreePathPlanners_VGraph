@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-23)
-Next IDs: Q007 · S001 · W014 · D004 · T001 · B001 · L001 · R001
+Next IDs: Q007 · S001 · W014 · D005 · T001 · B001 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,25 +16,25 @@ Next IDs: Q007 · S001 · W014 · D004 · T001 · B001 · L001 · R001
 - **BoundedAStar**: the path-planning repo this code was taken out of.
 
 ## Priorities
-*As of: 2026-12-23 01:04*
+*As of: 2026-12-23 01:27*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-### #1 The whole test suite passes with the three graph fixes, before they are merged
-*The fixes for W001, W002 and W003 pass their 11 new test cases. The older cases could not run: they need libraries that are not installed on this computer.*
+### #1 The three graph fixes are on main, tested with the whole suite
+*The full suite (14 scripts, 213 cases), its repo checks and the main demo pass with the fixes for W001, W002 and W003, run in a scratch copy with the newest libraries. The merge is left.*
 - **Status:** Waiting
-- **Waits on:** Q006, Sean's OK to download the libraries.
+- **Waits on:** Sean's merge of `claude/2026-12-23-kit-add`.
 - **Goal:** G1
-- **What:** Install the five libraries the demo lists (DebugTools, MapGen, Path, PlotRoad, Geom), then run the full suite and the main demo in a copy outside the repo.
-- **Why:** The fixes change what three core functions return, and an older test or the demo could rely on the old result.
-- **How:** Work in a copy under `Project_VGraph\scratch\`, since the suite and demo rewrite tracked files. Compare the suite's results with the last logged run (14 scripts, no failures).
-- **Then:** Sean merges the branch.
+- **What:** Merge the branch: the kit's files, the three fixes and their 11 new test cases.
+- **Why:** Until then, `main` still gives wrong graphs in the cases of W001 to W003.
+- **How:** Pull request on GitHub, then Squash and merge, then Delete branch; Claude's message has the text to paste.
+- **Then:** Claude starts a new branch from `main` for W011.
 - **Next by:** Sean
-- **Next:** Answer Q006.
-- **Sean's part:** Light: one answer, then the merge.
-- **Duration:** Claude 30 min, Sean 10 min
-- **Can start:** when Q006 is answered
-- **As of:** 2026-12-23 01:04
+- **Next:** Review the pull request and merge it.
+- **Sean's part:** Light: review and merge.
+- **Duration:** Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-23 01:27
 - **ID:** W010
 
 ### #2 BoundedAStar knows that three VGraph functions return different results
@@ -142,7 +142,6 @@ Next IDs: Q007 · S001 · W014 · D004 · T001 · B001 · L001 · R001
 - **Q003:** Which other repos call the VGraph functions? This decides which callers Claude checks before a function's inputs or outputs change. (A) Only BoundedAStar. (B) BoundedAStar and others: Sean names them. (C) Not sure: inputs and outputs stay as they are.
 - **Q004:** What should happen to three files in the VGraph repo that look left over from the Laps library: `Documents/LapsLibrary.pptx` and two `BreakDataIntoLaps` zip files in `Releases/`? (A) Remove all three from the repo; git history keeps them. (B) Keep the presentation, remove the zip files. (C) Keep all three.
 - **Q005:** May the VGraph repo drop its two deprecated functions, `fcn_BoundedAStar_calculatePointsOnLines` and `fcn_BoundedAStar_findEdgeWeights`, with their two test scripts (all in `Functions/DEPRECATED`)? Nothing active in VGraph calls them. (A) Yes, once BoundedAStar confirms it does not use VGraph's copies. (B) Yes, now. (C) No, keep them. *(Note 2026-12-23: BoundedAStar reports that it calls neither and holds no copy, so A's condition is met; other repos were not checked.)*
-- **Q006:** May Claude download the five IVSG libraries the VGraph demo needs (DebugTools, MapGen, Path, PlotRoad, Geom; newest releases, from GitHub's ivsg-psu, by the repo's own installer) into a scratch copy of VGraph, to run the full test suite before the three graph fixes are merged? (A) Yes. (B) No: Sean runs the suite. (C) No: merge on the 11 new test cases alone.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*

@@ -26,3 +26,8 @@ Affects: W001, W002, W003.
 Both draft goals (G1 correct graphs, G2 demos and README that work for a new user) are accepted.  ← Q002
 Why: not stated in the message.
 Affects: the goals in work_queue.md.
+
+## D004 · 2026-12-23 01:19 ET · Sean Brennan
+"Yes, download": Claude may download the five IVSG libraries the demo needs into a scratch copy of VGraph, to run the full test suite before the merge.  ← Q006
+Why: the older tests had not been run with the fixes.
+Affects: W010. Note: running the demo also fetched a sixth library, GPSClass_v2023_06_29, because the newest installer adds what PlotRoad needs; it is in the scratch copies only.
