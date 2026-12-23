@@ -92,6 +92,20 @@
 % - Cleaned up rev lists in all functions
 % - Fixed bug in test script
 % (new release)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VGraph_clearAndBlockedPoints
+%   % * Fixed bug where start and finish blocked each other on a clear map
+% - In fcn_VGraph_addObstacle
+%   % * Fixed bugs so the result equals a vGraph computed from scratch
+% - In fcn_VGraph_removeObstacle
+%   % * Fixed bug where points of the wrong obstacle could be removed
+%   % * Obstacle IDs are now renumbered to match the polytopes
+% - In fcn_VGraph_polytopePointsInPolytopes
+%   % * Fixed bug where edge points counted as inside
+%   % * Fixed bug where two outputs were not set
+% - Added test cases with known answers for these functions
+% (new release)
 
 
 % TO-DO:

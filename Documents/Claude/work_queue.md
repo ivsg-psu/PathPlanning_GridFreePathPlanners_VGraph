@@ -16,7 +16,7 @@ Next IDs: Q008 · S001 · W017 · D006 · T001 · B001 · L001 · R001
 - **BoundedAStar**: the path-planning repo this code was taken out of.
 
 ## Priorities
-*As of: 2026-12-23 03:19*
+*As of: 2026-12-23 03:23*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
@@ -38,20 +38,20 @@ Next IDs: Q008 · S001 · W017 · D006 · T001 · B001 · L001 · R001
 - **ID:** W011
 
 ### #2 The fixed graphs reach other repos through a VGraph release
-*BoundedAStar has checked its calls and does not object. The present release makes its planner draw routes straight through obstacles; part of the cause is in BoundedAStar itself.*
+*BoundedAStar's joint check passed (D005's condition): with its repair and VGraph's fixes, its routes are right, on 20 of 20 random maps too. With only one of the two, they are not.*
 - **Status:** Waiting
-- **Waits on:** BoundedAStar's repair of its own fault (its B001), and its check in a scratch copy that both fixes work together (D005).
+- **Waits on:** Sean's merge of `claude/2026-12-23-points-in-polytopes`, then the release by Sean.
 - **Goal:** G1
 - **What:** Release the fixes of W001, W002, W003, W011 and W008. Other repos get VGraph only through its releases.
 - **Why:** Until then, planners in other repos keep getting wrong graphs.
-- **How:** The release notes are drafted in `Project_VGraph\scratch\release_notes_VGraph_DRAFT.md`; Sean makes the release on GitHub.
-- **Then:** Claude tells BoundedAStar.
-- **Next by:** BoundedAStar
-- **Next:** Repair B001, run the check, and report it to VGraph (asked in REQ_VGraph_W016).
-- **Sean's part:** Light: merge W011 and W008, then make the release when Claude asks.
-- **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** when BoundedAStar reports that the check passed
-- **As of:** 2026-12-23 03:19
+- **How:** Sean makes the release VGraph_v2026_12_23 on GitHub from `main`, with the notes from Claude's message. BoundedAStar's repair is on its own branch; until that is merged, BoundedAStar stops with an index error under this release.
+- **Then:** Claude adds the release name to the receipt for REQ_BoundedAStar_W010.
+- **Next by:** Sean
+- **Next:** Merge the branch, then make the release.
+- **Sean's part:** Light: merge and release.
+- **Duration:** Claude 5 min, Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-23 03:23
 - **ID:** W015
 
 ### #3 The tests check visibility values, and leave tracked files alone
@@ -120,14 +120,14 @@ Next IDs: Q008 · S001 · W017 · D006 · T001 · B001 · L001 · R001
 - **ID:** W008
 
 ### #7 BoundedAStar knows that its older points-in-obstacles copy has the same faults
-*The request is in BoundedAStar's mailbox as REQ_VGraph_W016. It also asks for the result of the joint check that the release waits for.*
+*The request is in BoundedAStar's mailbox as REQ_VGraph_W016. Its question on the joint check is answered (passed); the one on edge points is open.*
 - **Status:** Waiting
 - **Waits on:** BoundedAStar's receipt.
 - **Goal:** G1
-- **What:** BoundedAStar weighs the two faults of W008 for its own copy, which its setup function calls, and reports the joint check.
-- **Why:** The release (W015) waits for that check.
-- **How:** The request gives the evidence and the VGraph commit to test with.
-- **Then:** Claude reads the receipt; if the check passed, Claude asks Sean for the release.
+- **What:** BoundedAStar weighs the two faults of W008 for its own copy, which its setup function calls.
+- **Why:** Its setup function could reject a start or finish that only touches an obstacle.
+- **How:** The request gives the evidence. The release does not wait for this.
+- **Then:** Claude reads the receipt and closes this card.
 - **Next by:** BoundedAStar
 - **Next:** Answer the request.
 - **Sean's part:** Unattended: none.
