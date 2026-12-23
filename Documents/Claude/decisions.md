@@ -31,3 +31,8 @@ Affects: the goals in work_queue.md.
 "Yes, download": Claude may download the five IVSG libraries the demo needs into a scratch copy of VGraph, to run the full test suite before the merge.  ← Q006
 Why: the older tests had not been run with the fixes.
 Affects: W010. Note: running the demo also fetched a sixth library, GPSClass_v2023_06_29, because the newest installer adds what PlotRoad needs; it is in the scratch copies only.
+
+## D005 · 2026-12-23 after 3:05 AM ET · Sean Brennan, clicked in the Kit's chat (its Q307 A) and passed on by the Kit's session
+VGraph is released after BoundedAStar has fixed its B001 and shown in a scratch copy that both fixes work together (option B).  ← Q007
+Why: not stated in the message.
+Affects: W015, W016.

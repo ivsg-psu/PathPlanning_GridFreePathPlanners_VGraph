@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-23)
-Next IDs: Q008 · S001 · W016 · D005 · T001 · B001 · L001 · R001
+Next IDs: Q008 · S001 · W017 · D006 · T001 · B001 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,42 +16,42 @@ Next IDs: Q008 · S001 · W016 · D005 · T001 · B001 · L001 · R001
 - **BoundedAStar**: the path-planning repo this code was taken out of.
 
 ## Priorities
-*As of: 2026-12-23 03:00*
+*As of: 2026-12-23 03:19*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
 ### #1 After removing an obstacle, the obstacle IDs match the list of polytopes
 *Confirmed by failing tests, then fixed in `fcn_VGraph_removeObstacle`. The full suite (216 cases) and the main demo pass. The merge is left.*
 - **Status:** Waiting
-- **Waits on:** Sean's merge of `claude/2026-12-23-obstacle-ids`.
+- **Waits on:** Sean's merge of `claude/2026-12-23-points-in-polytopes`, which holds this fix and W008's (or of the older `claude/2026-12-23-obstacle-ids` first).
 - **Goal:** G1
 - **What:** After a removal, the points table kept the old obstacle IDs. `fcn_VGraph_selfBlockedPoints` then looked up the wrong obstacle, and `fcn_VGraph_findEdgeWeights` stopped with an error. The IDs are now renumbered.
 - **Why:** Planners that use these functions after a removal would fail or use the wrong obstacle's cost.
 - **How:** Pull request on GitHub; Claude's message has the text to paste. Guard: BUG cases 90005 to 90007 in the removal test script, and all five table columns compared in 90001 to 90004.
-- **Then:** Claude starts a new branch from `main` for W008.
+- **Then:** Claude starts a new branch from `main` for W005.
 - **Next by:** Sean
 - **Next:** Review the pull request and merge it.
 - **Sean's part:** Light: review and merge.
 - **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-23 02:46
+- **As of:** 2026-12-23 03:19
 - **ID:** W011
 
 ### #2 The fixed graphs reach other repos through a VGraph release
 *BoundedAStar has checked its calls and does not object. The present release makes its planner draw routes straight through obstacles; part of the cause is in BoundedAStar itself.*
 - **Status:** Waiting
-- **Waits on:** the merge of W011, then Sean's answer to Q007.
+- **Waits on:** BoundedAStar's repair of its own fault (its B001), and its check in a scratch copy that both fixes work together (D005).
 - **Goal:** G1
-- **What:** Release the fixes of W001, W002, W003 and W011. Other repos get VGraph only through its releases.
+- **What:** Release the fixes of W001, W002, W003, W011 and W008. Other repos get VGraph only through its releases.
 - **Why:** Until then, planners in other repos keep getting wrong graphs.
-- **How:** Claude prepares the release notes for one paste; Sean makes the release on GitHub.
+- **How:** The release notes are drafted in `Project_VGraph\scratch\release_notes_VGraph_DRAFT.md`; Sean makes the release on GitHub.
 - **Then:** Claude tells BoundedAStar.
-- **Next by:** Sean
-- **Next:** Merge W011, then answer Q007.
-- **Sean's part:** Light: decide, then make the release.
+- **Next by:** BoundedAStar
+- **Next:** Repair B001, run the check, and report it to VGraph (asked in REQ_VGraph_W016).
+- **Sean's part:** Light: merge W011 and W008, then make the release when Claude asks.
 - **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** after the merge of W011
-- **As of:** 2026-12-23 03:00
+- **Can start:** when BoundedAStar reports that the check passed
+- **As of:** 2026-12-23 03:19
 - **ID:** W015
 
 ### #3 The tests check visibility values, and leave tracked files alone
@@ -103,20 +103,38 @@ Next IDs: Q008 · S001 · W016 · D005 · T001 · B001 · L001 · R001
 - **ID:** W006
 
 ### #6 The points-in-obstacles check does what its header says
-*Two suspected faults in `fcn_VGraph_polytopePointsInPolytopes`, found by reading while answering BoundedAStar's request. Its tests use neither option. BoundedAStar reports that its own older copy has the same calculation, so any fault is in both.*
-- **Status:** Now
+*Two faults in `fcn_VGraph_polytopePointsInPolytopes`, confirmed by failing tests, then fixed. The full suite (218 cases) and the main demo pass. The merge is left.*
+- **Status:** Waiting
+- **Waits on:** Sean's merge of `claude/2026-12-23-points-in-polytopes`.
 - **Goal:** G1
-- **What:** (1) With `flagThrowError` = 1 and no point inside, outputs 4 and 5 are never set (lines 267-280), so asking for them, or for a plot, should give an error. (2) With `flagEdgeCheck` = 0, points on an edge probably still count as inside (line 262), because MATLAB's `inpolygon` includes edge points in its first output; the header says they are outside.
+- **What:** (1) With `flagEdgeCheck` = 0, points on an edge counted as inside; the header says they are outside. (2) With `flagThrowError` = 1 and no point inside, two outputs were never set.
 - **Why:** A planner could reject a start point that only touches an obstacle, or stop with an error on a valid map.
-- **How:** Test a square with one point on its edge, and a clear map with the error option on. The findings are wrong if both match the header.
-- **Then:** Claude tells BoundedAStar, which may switch to this function.
-- **Next by:** Claude
-- **Next:** Write the two test cases.
-- **Sean's part:** Light: review the fix in the pull request.
-- **Duration:** Claude 30 min, Sean 5 min
+- **How:** Pull request on GitHub; Claude's message has the text to paste. Guard: BUG cases 90001 to 90003 in its test script.
+- **Then:** Claude starts a new branch from `main` for W005.
+- **Next by:** Sean
+- **Next:** Review the pull request and merge it.
+- **Sean's part:** Light: review and merge.
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-23 00:42
+- **As of:** 2026-12-23 03:19
 - **ID:** W008
+
+### #7 BoundedAStar knows that its older points-in-obstacles copy has the same faults
+*The request is in BoundedAStar's mailbox as REQ_VGraph_W016. It also asks for the result of the joint check that the release waits for.*
+- **Status:** Waiting
+- **Waits on:** BoundedAStar's receipt.
+- **Goal:** G1
+- **What:** BoundedAStar weighs the two faults of W008 for its own copy, which its setup function calls, and reports the joint check.
+- **Why:** The release (W015) waits for that check.
+- **How:** The request gives the evidence and the VGraph commit to test with.
+- **Then:** Claude reads the receipt; if the check passed, Claude asks Sean for the release.
+- **Next by:** BoundedAStar
+- **Next:** Answer the request.
+- **Sean's part:** Unattended: none.
+- **Duration:** Claude 5 min
+- **Can start:** when the receipt arrives
+- **As of:** 2026-12-23 03:19
+- **ID:** W016
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -126,7 +144,6 @@ Next IDs: Q008 · S001 · W016 · D005 · T001 · B001 · L001 · R001
 - **Q003:** Which other repos call the VGraph functions? This decides which callers Claude checks before a function's inputs or outputs change. (A) Only BoundedAStar. (B) BoundedAStar and others: Sean names them. (C) Not sure: inputs and outputs stay as they are.
 - **Q004:** What should happen to three files in the VGraph repo that look left over from the Laps library: `Documents/LapsLibrary.pptx` and two `BreakDataIntoLaps` zip files in `Releases/`? (A) Remove all three from the repo; git history keeps them. (B) Keep the presentation, remove the zip files. (C) Keep all three.
 - **Q005:** May the VGraph repo drop its two deprecated functions, `fcn_BoundedAStar_calculatePointsOnLines` and `fcn_BoundedAStar_findEdgeWeights`, with their two test scripts (all in `Functions/DEPRECATED`)? Nothing active in VGraph calls them. (A) Yes, once BoundedAStar confirms it does not use VGraph's copies. (B) Yes, now. (C) No, keep them. *(Note 2026-12-23: BoundedAStar reports that it calls neither and holds no copy, so A's condition is met; other repos were not checked.)*
-- **Q007:** When should VGraph's graph fixes (W001, W002, W003 and W011) be released? BoundedAStar installs VGraph's newest release. With today's release its planner draws routes straight through obstacles; with the fixes its setup function should stop with an error instead, until BoundedAStar repairs a fault of its own (its B001). BoundedAStar does not object. (A) Right after W011 is merged: an error replaces the wrong routes. (B) After BoundedAStar has repaired B001, so that both work together at once; wrong routes stay possible until then. (C) Later, with VGraph's other open work (W004, W005, W006, W008).
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
