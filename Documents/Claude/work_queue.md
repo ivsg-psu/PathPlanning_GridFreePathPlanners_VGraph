@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-23)
-Next IDs: Q005 · S001 · W007 · D002 · T001 · B001 · L001 · R001
+Next IDs: Q006 · S001 · W009 · D002 · T001 · B001 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q005 · S001 · W007 · D002 · T001 · B001 · L001 · R001
 - **BoundedAStar**: the path-planning repo this code was taken out of.
 
 ## Priorities
-*As of: 2026-12-23 00:40*
+*As of: 2026-12-23 00:42*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal. W001 to W004 come from reading the code only; nothing has been run.*
 
@@ -118,6 +118,22 @@ Next IDs: Q005 · S001 · W007 · D002 · T001 · B001 · L001 · R001
 - **As of:** 2026-12-23 00:40
 - **ID:** W006
 
+### #7 The points-in-obstacles check does what its header says
+*Two suspected faults in `fcn_VGraph_polytopePointsInPolytopes`, found by reading while answering BoundedAStar's request. Its tests use neither option.*
+- **Status:** Now
+- **Goal:** G1
+- **What:** (1) With `flagThrowError` = 1 and no point inside, outputs 4 and 5 are never set (lines 267-280), so asking for them, or for a plot, should give an error. (2) With `flagEdgeCheck` = 0, points on an edge probably still count as inside (line 262), because MATLAB's `inpolygon` includes edge points in its first output; the header says they are outside.
+- **Why:** A planner could reject a start point that only touches an obstacle, or stop with an error on a valid map.
+- **How:** Test a square with one point on its edge, and a clear map with the error option on. The findings are wrong if both match the header.
+- **Then:** Claude tells BoundedAStar, which may switch to this function.
+- **Next by:** Claude
+- **Next:** Write the two test cases.
+- **Sean's part:** Light: review the fix in the pull request.
+- **Duration:** Claude 30 min, Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-23 00:42
+- **ID:** W008
+
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
@@ -126,6 +142,7 @@ Next IDs: Q005 · S001 · W007 · D002 · T001 · B001 · L001 · R001
 - **Q002:** Are the two draft goals for the VGraph repo right: correct graphs from every function (including after adding or removing an obstacle), and demos and README that work for a new user? (A) Yes, both: Claude works in the proposed order, W001 first. (B) Correct graphs only: the demo and README work moves to Someday. (C) Sean rewrites them.
 - **Q003:** Which other repos call the VGraph functions? This decides which callers Claude checks before a function's inputs or outputs change. (A) Only BoundedAStar. (B) BoundedAStar and others: Sean names them. (C) Not sure: inputs and outputs stay as they are.
 - **Q004:** What should happen to three files in the VGraph repo that look left over from the Laps library: `Documents/LapsLibrary.pptx` and two `BreakDataIntoLaps` zip files in `Releases/`? (A) Remove all three from the repo; git history keeps them. (B) Keep the presentation, remove the zip files. (C) Keep all three.
+- **Q005:** May the VGraph repo drop its two deprecated functions, `fcn_BoundedAStar_calculatePointsOnLines` and `fcn_BoundedAStar_findEdgeWeights`, with their two test scripts (all in `Functions/DEPRECATED`)? Nothing active in VGraph calls them. (A) Yes, once BoundedAStar confirms it does not use VGraph's copies. (B) Yes, now. (C) No, keep them.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -143,4 +160,5 @@ Next IDs: Q005 · S001 · W007 · D002 · T001 · B001 · L001 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-23 W007 Answered REQ_BoundedAStar_W005, a read-only check of where shared functions belong; the answer is in the receipt. No code changed.
 - 2026-12-23 Project set up from Claude_BrennanStarterKit (core, matlab).
