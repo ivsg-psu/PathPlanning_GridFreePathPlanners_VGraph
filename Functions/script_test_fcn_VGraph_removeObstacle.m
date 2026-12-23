@@ -49,6 +49,7 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added BUG cases 90001 to 90004: the result is compared with a vGraph
 %   % computed from scratch
+% - Added BUG cases 90005 to 90007: obstacle IDs after a removal
 
 
 % TO-DO:
@@ -505,6 +506,92 @@ polytopes = [...
     fcn_INTERNAL_makePolytope([0 3; 1 3; 1 4; 0 4])];
 fcn_INTERNAL_checkRemovals(polytopes, 1, [], []);
 
+%% BUG case: self-blocked points use the right obstacle after a removal
+% fcn_VGraph_selfBlockedPoints uses the obstacle ID in the points table as
+% an index into the polytopes. The IDs used to keep their old values after
+% a removal, so they pointed to the wrong polytope, or past the last one.
+figNum = 90005;
+fprintf(1,'Figure: %.0f: BUG case, self-blocked points after a removal\n',figNum);
+
+polytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1]), ...
+    fcn_INTERNAL_makePolytope([0 3; 1 3; 1 4; 0 4]), ...
+    fcn_INTERNAL_makePolytope([3 0; 4 0; 4 1; 3 1])];
+polytopes(1).cost = 0.1;
+polytopes(2).cost = 0.2;
+polytopes(3).cost = 0.3;
+pointsWithData = fcn_INTERNAL_makePointsTable(polytopes, [-1 2], [5 2.1]);
+isConcave = 0;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+
+indexToRemove = 1;
+[~, newPointsWithData, ~, ~, newPolytopes] = ...
+    fcn_VGraph_removeObstacle(...
+    vGraph, pointsWithData, pointsWithData(end-1,:), pointsWithData(end,:), polytopes, indexToRemove, (-1));
+
+% The two obstacles left are now numbers 1 and 2, with costs 0.2 and 0.3
+expectedCosts = [0.2 0.3];
+for ith_poly = 1:2
+    testPointData = newPointsWithData(4*(ith_poly-1)+1,:); % First vertex of this obstacle
+    [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
+        fcn_VGraph_selfBlockedPoints(newPolytopes, testPointData, newPointsWithData, (-1));
+    assert(currentObstacleID==ith_poly);
+    assert(selfBlockedCost==expectedCosts(ith_poly));
+    assert(isequal(pointsWithDataBlockedBySelf(:,3), 4*(ith_poly-1)+3)); % Only the opposite corner
+end
+
+%% BUG case: edge weights after a removal are the same as starting over
+% fcn_VGraph_findEdgeWeights also uses the obstacle ID as an index
+figNum = 90006;
+fprintf(1,'Figure: %.0f: BUG case, edge weights after a removal\n',figNum);
+
+polytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1]), ...
+    fcn_INTERNAL_makePolytope([0 3; 1 3; 1 4; 0 4]), ...
+    fcn_INTERNAL_makePolytope([3 0; 4 0; 4 1; 3 1])];
+polytopes(1).cost = 0.1;
+polytopes(2).cost = 0.2;
+polytopes(3).cost = 0.3;
+pointsWithData = fcn_INTERNAL_makePointsTable(polytopes, [], []);
+isConcave = 0;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+
+indexToRemove = 2;
+[~, newPointsWithData, ~, ~, newPolytopes] = ...
+    fcn_VGraph_removeObstacle(...
+    vGraph, pointsWithData, [], [], polytopes, indexToRemove, (-1));
+
+gapSize = 2;
+cGraph         = fcn_VGraph_findEdgeWeights(newPolytopes, newPointsWithData, gapSize, (-1));
+expectedPoints = fcn_INTERNAL_makePointsTable(polytopes([1 3]), [], []);
+expectedCGraph = fcn_VGraph_findEdgeWeights(polytopes([1 3]), expectedPoints, gapSize, (-1));
+assert(isequal(cGraph, expectedCGraph));
+
+%% BUG case: an obstacle added after a removal gets the right ID
+figNum = 90007;
+fprintf(1,'Figure: %.0f: BUG case, add after a removal\n',figNum);
+
+polytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1]), ...
+    fcn_INTERNAL_makePolytope([0 3; 1 3; 1 4; 0 4]), ...
+    fcn_INTERNAL_makePolytope([3 0; 4 0; 4 1; 3 1])];
+pointsWithData = fcn_INTERNAL_makePointsTable(polytopes, [-1 2], [5 2.1]);
+isConcave = 0;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+
+indexToRemove = 1;
+[vGraph, pointsWithData, startPointData, finishPointData, polytopesLeft] = ...
+    fcn_VGraph_removeObstacle(...
+    vGraph, pointsWithData, pointsWithData(end-1,:), pointsWithData(end,:), polytopes, indexToRemove, (-1));
+[newVGraph, newPointsWithData, ~, ~, newPolytopes] = ...
+    fcn_VGraph_addObstacle(...
+    vGraph, pointsWithData, startPointData, finishPointData, polytopesLeft, polytopes(1), (-1));
+
+expectedPoints = fcn_INTERNAL_makePointsTable(newPolytopes, [-1 2], [5 2.1]);
+expectedVGraph = fcn_VGraph_clearAndBlockedPointsGlobal(newPolytopes, expectedPoints, expectedPoints, (isConcave), (-1));
+assert(isequal(newPointsWithData(:,1:4), expectedPoints(:,1:4)));
+assert(isequal(newVGraph, expectedVGraph));
+
 %% Fail conditions
 if 1==0
 
@@ -551,8 +638,8 @@ for indexToRemove = indicesToRemove
     expectedPoints = fcn_INTERNAL_makePointsTable(expectedPolytopes, startXY, finishXY);
     expectedVGraph = fcn_VGraph_clearAndBlockedPointsGlobal(expectedPolytopes, expectedPoints, expectedPoints, (isConcave), (-1));
 
-    % Same points in the same order: x, y and point ID
-    assert(isequal(pointsWithData(:,1:3), expectedPoints(:,1:3)));
+    % The same points table, all five columns
+    assert(isequal(pointsWithData, expectedPoints));
     assert(isequal(vGraph, expectedVGraph));
     assert(isequal(polytopes, expectedPolytopes));
     if ~isempty(startXY)

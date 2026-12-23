@@ -120,6 +120,12 @@ function [flagsAtLeastOnePointIsInPoly, startPolys, finishPolys, flagsStartIsInP
 % - renamed script after moving from BoundedAStar repo
 %   % * from fcn_BoundedAStar_polytopePointsInPolytopes
 %   % * to fcn_VGraph_polytopePointsInPolytopes
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed bug where points on an edge counted as inside when flagEdgeCheck
+%   % was 0
+% - Fixed bug where flagsStartIsInPoly and flagsFinishIsInPoly were not set
+%   % when flagThrowError was 1 and no point was inside
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -238,7 +244,9 @@ Npolys = size(polytopes,2);
 
 % Initialize outputs
 flagsAtLeastOnePointIsInPoly = false(Npoints,1);
-startIsInPoly  = false(Npolys,Npoints);
+flagsStartIsInPoly  = false(Npoints,1);
+flagsFinishIsInPoly = false(Npoints,1);
+startIsInPoly = false(Npolys,Npoints);
 startIsOnPoly  = false(Npolys,Npoints);
 finishIsInPoly = false(Npolys,Npoints);
 finishIsOnPoly = false(Npolys,Npoints);
@@ -258,9 +266,10 @@ if flagEdgeCheck == 1
     isinsideStart = startIsInPoly | startIsOnPoly;
     isinsideFinish = finishIsInPoly | finishIsOnPoly; 
 else
-    % Only insides are "in"
-    isinsideStart = startIsInPoly;
-    isinsideFinish = finishIsInPoly; 
+    % Only insides are "in". The first output of inpolygon includes points
+    % on the edge, so these are taken out here
+    isinsideStart = startIsInPoly & ~startIsOnPoly;
+    isinsideFinish = finishIsInPoly & ~finishIsOnPoly;
 end
 
 % Does user want to throw errors?

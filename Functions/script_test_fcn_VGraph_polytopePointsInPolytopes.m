@@ -37,6 +37,9 @@
 % - Updated formatting to Markdown on Rev history
 % - Cleaned up variable naming in all functions
 %   % fig+_num to figNum
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added BUG cases 90001 to 90003: points on an edge, and flagThrowError
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -417,7 +420,87 @@ figure(figNum); close(figNum);
 
 % close all;
 
-%% BUG 
+%% BUG case: flagEdgeCheck decides whether edge points are inside
+% MATLAB's inpolygon counts edge points as "in", so with flagEdgeCheck = 0
+% points on an edge were still reported as inside.
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case, points on an edge\n',figNum);
+
+square.vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+square.xv = [0 2 2 0];
+square.yv = [0 0 2 2];
+
+% Inside, on an edge, on a corner, outside
+testXY = [1 1; 2 1; 0 0; 3 1];
+farXY  = 10*ones(4,2);
+flagThrowError = 0;
+
+% Edges are outside
+flagEdgeCheck = 0;
+[flagsEither, startPolys, finishPolys, flagsStart, flagsFinish] = ...
+    fcn_VGraph_polytopePointsInPolytopes(testXY, farXY, square, (flagThrowError), (flagEdgeCheck), (-1));
+assert(isequal(flagsStart,  logical([1; 0; 0; 0])));
+assert(isequal(flagsEither, logical([1; 0; 0; 0])));
+assert(isequal(flagsFinish, false(4,1)));
+assert(isequaln(startPolys, [1; nan; nan; nan]));
+assert(all(isnan(finishPolys)));
+
+% The same for finish points
+[~, ~, finishPolys, ~, flagsFinish] = ...
+    fcn_VGraph_polytopePointsInPolytopes(farXY, testXY, square, (flagThrowError), (flagEdgeCheck), (-1));
+assert(isequal(flagsFinish, logical([1; 0; 0; 0])));
+assert(isequaln(finishPolys, [1; nan; nan; nan]));
+
+% Edges are inside
+flagEdgeCheck = 1;
+[~, startPolys, ~, flagsStart] = ...
+    fcn_VGraph_polytopePointsInPolytopes(testXY, farXY, square, (flagThrowError), (flagEdgeCheck), (-1));
+assert(isequal(flagsStart, logical([1; 1; 1; 0])));
+assert(isequaln(startPolys, [1; 1; 1; nan]));
+
+%% BUG case: with flagThrowError on, a clear map gives all five outputs
+% The last two outputs were not set when no error was thrown
+figNum = 90002;
+fprintf(1,'Figure: %.0f: BUG case, all outputs with flagThrowError on\n',figNum);
+
+square.vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+square.xv = [0 2 2 0];
+square.yv = [0 0 2 2];
+
+flagThrowError = 1;
+flagEdgeCheck = 0;
+[flagsEither, startPolys, finishPolys, flagsStart, flagsFinish] = ...
+    fcn_VGraph_polytopePointsInPolytopes([3 1; 4 1], [5 1; 6 1], square, (flagThrowError), (flagEdgeCheck), (-1));
+assert(isequal(flagsEither, false(2,1)));
+assert(isequal(flagsStart,  false(2,1)));
+assert(isequal(flagsFinish, false(2,1)));
+assert(all(isnan(startPolys)));
+assert(all(isnan(finishPolys)));
+
+%% BUG case: flagThrowError throws for inside points, and follows flagEdgeCheck
+figNum = 90003;
+fprintf(1,'Figure: %.0f: BUG case, when an error is thrown\n',figNum);
+
+square.vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+square.xv = [0 2 2 0];
+square.yv = [0 0 2 2];
+
+% Columns: point to test, flagEdgeCheck, should there be an error?
+cases = [...
+    1 1 0 1;   % Inside
+    2 1 0 0;   % On an edge, edges are outside
+    2 1 1 1;   % On an edge, edges are inside
+    3 1 1 0];  % Outside
+flagThrowError = 1;
+for ith_case = 1:size(cases,1)
+    flagWasThrown = false;
+    try
+        fcn_VGraph_polytopePointsInPolytopes(cases(ith_case,1:2), [10 10], square, (flagThrowError), (cases(ith_case,3)), (-1));
+    catch
+        flagWasThrown = true;
+    end
+    assert(flagWasThrown==cases(ith_case,4));
+end
 
 %% Fail conditions
 if 1==0
