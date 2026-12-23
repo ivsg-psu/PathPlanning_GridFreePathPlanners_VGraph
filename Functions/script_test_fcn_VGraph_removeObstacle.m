@@ -45,6 +45,10 @@
 % - Cleaned up variable naming in all functions
 %   % vis+ibilityMatrix to vGraph
 %   % newVi+sibilityMatrix to newVGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added BUG cases 90001 to 90004: the result is compared with a vGraph
+%   % computed from scratch
 
 
 % TO-DO:
@@ -453,7 +457,53 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG case: removing one of two obstacles with the same x values
+% Points used to be chosen by x and by y separately, so points of the
+% wrong obstacle were removed, or some were missed.
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case, obstacles with the same x values\n',figNum);
+
+polytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1]), ...
+    fcn_INTERNAL_makePolytope([0 3; 1 3; 1 4; 0 4])];
+fcn_INTERNAL_checkRemovals(polytopes, 1, [-1 2], [2 2.1]);
+fcn_INTERNAL_checkRemovals(polytopes, 2, [-1 2], [2 2.1]);
+
+%% BUG case: removing an obstacle that touches others
+% Three rectangles in a row; the middle one shares two vertices with each
+% neighbor
+figNum = 90002;
+fprintf(1,'Figure: %.0f: BUG case, touching obstacles\n',figNum);
+
+polytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1]), ...
+    fcn_INTERNAL_makePolytope([1 0; 2 0; 2 1; 1 1]), ...
+    fcn_INTERNAL_makePolytope([2 0; 3 0; 3 1; 2 1])];
+for ith_poly = 1:3
+    fcn_INTERNAL_checkRemovals(polytopes, ith_poly, [-1 0.4], [4 0.6]);
+end
+
+%% BUG case: two removals, one after the other
+% After the first removal, a polytope's index and the obstacle ID in the
+% points table can differ
+figNum = 90003;
+fprintf(1,'Figure: %.0f: BUG case, two removals\n',figNum);
+
+polytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1]), ...
+    fcn_INTERNAL_makePolytope([0 3; 1 3; 1 4; 0 4]), ...
+    fcn_INTERNAL_makePolytope([3 0; 4 0; 4 1; 3 1])];
+fcn_INTERNAL_checkRemovals(polytopes, [1 1], [-1 2], [5 2.1]); % Leaves the third
+fcn_INTERNAL_checkRemovals(polytopes, [1 2], [-1 2], [5 2.1]); % Leaves the second
+
+%% BUG case: removing an obstacle from a map without start and finish
+figNum = 90004;
+fprintf(1,'Figure: %.0f: BUG case, remove without start and finish\n',figNum);
+
+polytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 1 0; 1 1; 0 1]), ...
+    fcn_INTERNAL_makePolytope([0 3; 1 3; 1 4; 0 4])];
+fcn_INTERNAL_checkRemovals(polytopes, 1, [], []);
 
 %% Fail conditions
 if 1==0
@@ -472,3 +522,67 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+function fcn_INTERNAL_checkRemovals(polytopes, indicesToRemove, startXY, finishXY)
+% Removes obstacles one after the other, and checks each result against a
+% vGraph computed from scratch for the obstacles that are left
+isConcave = 0;
+
+% The map before
+pointsWithData = fcn_INTERNAL_makePointsTable(polytopes, startXY, finishXY);
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+startPointData  = [];
+finishPointData = [];
+if ~isempty(startXY)
+    startPointData  = pointsWithData(end-1,:);
+    finishPointData = pointsWithData(end,:);
+end
+
+for indexToRemove = indicesToRemove
+    expectedPolytopes = polytopes;
+    expectedPolytopes(indexToRemove) = [];
+
+    % Remove the obstacle
+    [vGraph, pointsWithData, startPointData, finishPointData, polytopes] = ...
+        fcn_VGraph_removeObstacle(...
+        vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexToRemove, (-1));
+
+    % The same map, computed from scratch
+    expectedPoints = fcn_INTERNAL_makePointsTable(expectedPolytopes, startXY, finishXY);
+    expectedVGraph = fcn_VGraph_clearAndBlockedPointsGlobal(expectedPolytopes, expectedPoints, expectedPoints, (isConcave), (-1));
+
+    % Same points in the same order: x, y and point ID
+    assert(isequal(pointsWithData(:,1:3), expectedPoints(:,1:3)));
+    assert(isequal(vGraph, expectedVGraph));
+    assert(isequal(polytopes, expectedPolytopes));
+    if ~isempty(startXY)
+        assert(isequal(startPointData,  pointsWithData(end-1,:)));
+        assert(isequal(finishPointData, pointsWithData(end,:)));
+    end
+end
+end % Ends fcn_INTERNAL_checkRemovals
+
+function polytope = fcn_INTERNAL_makePolytope(verticesXY)
+% Builds the polytope fields that the visibility functions use
+polytope.vertices = [verticesXY; verticesXY(1,:)];
+polytope.xv = verticesXY(:,1)';
+polytope.yv = verticesXY(:,2)';
+end % Ends fcn_INTERNAL_makePolytope
+
+function pointsWithData = fcn_INTERNAL_makePointsTable(polytopes, startXY, finishXY)
+% Builds the points table, coded as fcn_VGraph_polytopesGenerateAllPtsTable
+% does: [x y point_id obs_id beg_end]
+pointsWithData = [];
+for ith_poly = 1:length(polytopes)
+    Nvertices = length(polytopes(ith_poly).xv);
+    beg_end = zeros(Nvertices,1);
+    beg_end(1) = 1;
+    beg_end(end) = 2;
+    pointsWithData = [pointsWithData; ...
+        polytopes(ith_poly).xv' polytopes(ith_poly).yv' zeros(Nvertices,1) ith_poly*ones(Nvertices,1) beg_end]; %#ok<AGROW>
+end
+if ~isempty(startXY)
+    pointsWithData = [pointsWithData; startXY 0 -1 1; finishXY 0 -1 2];
+end
+pointsWithData(:,3) = (1:size(pointsWithData,1))';
+end % Ends fcn_INTERNAL_makePointsTable

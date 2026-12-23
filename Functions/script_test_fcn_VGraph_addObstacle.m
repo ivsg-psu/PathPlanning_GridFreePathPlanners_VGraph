@@ -22,6 +22,10 @@
 % - Cleaned up variable naming in all functions
 %   % vis+ibilityMatrix to vGraph
 %   % newVi+sibilityMatrix to newVGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added BUG cases 90001 to 90004: the result is compared with a vGraph
+%   % computed from scratch
 
 
 % TO-DO:
@@ -442,7 +446,54 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG case: adding an obstacle gives the same vGraph as starting over
+% The points table used to be in a different order than the vGraph, and
+% edges from old points to the added points were never checked.
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case, add compared with computing from scratch\n',figNum);
+
+oldPolytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 2 0.3; 2.2 2; 0.1 1.8]), ...
+    fcn_INTERNAL_makePolytope([5 1; 7 1.4; 6.8 3; 5.2 2.9])];
+polytopeToAdd = fcn_INTERNAL_makePolytope([3 4; 4.5 4.2; 4.4 5.5; 3.1 5.3]);
+fcn_INTERNAL_checkAddMatchesFromScratch(oldPolytopes, polytopeToAdd, [-2 3.3], [9 3.7]);
+
+%% BUG case: the added obstacle blocks the path from start to finish
+figNum = 90002;
+fprintf(1,'Figure: %.0f: BUG case, added obstacle blocks start from finish\n',figNum);
+
+oldPolytopes  = fcn_INTERNAL_makePolytope([0 5; 2 5.3; 2.2 7; 0.1 6.8]);
+polytopeToAdd = fcn_INTERNAL_makePolytope([3 -1; 4 -1.2; 4.1 1; 3.2 1.1]);
+[vGraph, newVGraph] = fcn_INTERNAL_checkAddMatchesFromScratch(oldPolytopes, polytopeToAdd, [-2 0], [9 0.1]);
+assert(vGraph(end-1,end)==1);    % Before: start sees finish
+assert(newVGraph(end-1,end)==0); % After: the new obstacle is in the way
+
+%% BUG case: adding an obstacle to a map without start and finish
+figNum = 90003;
+fprintf(1,'Figure: %.0f: BUG case, add without start and finish\n',figNum);
+
+oldPolytopes = [...
+    fcn_INTERNAL_makePolytope([0 0; 2 0.3; 2.2 2; 0.1 1.8]), ...
+    fcn_INTERNAL_makePolytope([5 1; 7 1.4; 6.8 3; 5.2 2.9])];
+polytopeToAdd = fcn_INTERNAL_makePolytope([3 0; 4.5 0.2; 4.4 2.5; 3.1 2.3]);
+fcn_INTERNAL_checkAddMatchesFromScratch(oldPolytopes, polytopeToAdd, [], []);
+
+%% BUG case: adding obstacles one at a time to random maps
+figNum = 90004;
+fprintf(1,'Figure: %.0f: BUG case, random maps\n',figNum);
+
+rng(1234);
+for ith_map = 1:20
+    % Put one random triangle in each cell of a 3x3 grid, so none overlap
+    clear polytopes
+    cellOrder = randperm(9);
+    for ith_poly = 1:5
+        cellXY = 4*[mod(cellOrder(ith_poly)-1,3), floor((cellOrder(ith_poly)-1)/3)];
+        angles = sort([0; 2*pi/3; 4*pi/3] + rand(3,1));
+        polytopes(ith_poly) = fcn_INTERNAL_makePolytope(cellXY + (1+rand(1))*[cos(angles) sin(angles)]);
+    end
+    fcn_INTERNAL_checkAddMatchesFromScratch(polytopes(1:4), polytopes(5), [-4 8*rand(1)], [12 8*rand(1)]);
+end
 
 %% Fail conditions
 if 1==0
@@ -461,3 +512,64 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+function [vGraph, newVGraph] = fcn_INTERNAL_checkAddMatchesFromScratch(oldPolytopes, polytopeToAdd, startXY, finishXY)
+% Adds an obstacle, then checks the result against a vGraph computed from
+% scratch for the same map
+isConcave = 0;
+
+% The map before
+pointsWithData = fcn_INTERNAL_makePointsTable(oldPolytopes, startXY, finishXY);
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(oldPolytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+startPointData  = [];
+finishPointData = [];
+if ~isempty(startXY)
+    startPointData  = pointsWithData(end-1,:);
+    finishPointData = pointsWithData(end,:);
+end
+
+% Add the obstacle
+[newVGraph, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...
+    fcn_VGraph_addObstacle(...
+    vGraph, pointsWithData, startPointData, finishPointData, oldPolytopes, polytopeToAdd, (-1));
+
+% The same map, computed from scratch
+allPolytopes   = [oldPolytopes polytopeToAdd];
+expectedPoints = fcn_INTERNAL_makePointsTable(allPolytopes, startXY, finishXY);
+expectedVGraph = fcn_VGraph_clearAndBlockedPointsGlobal(allPolytopes, expectedPoints, expectedPoints, (isConcave), (-1));
+
+% Same points in the same order: x, y, point ID and obstacle ID
+assert(isequal(newPointsWithData(:,1:4), expectedPoints(:,1:4)));
+assert(isequal(newVGraph, expectedVGraph));
+assert(isequal(newVGraph, newVGraph'));
+assert(length(newPolytopes)==length(allPolytopes));
+if ~isempty(startXY)
+    assert(isequal(newStartPointData,  newPointsWithData(end-1,:)));
+    assert(isequal(newFinishPointData, newPointsWithData(end,:)));
+end
+end % Ends fcn_INTERNAL_checkAddMatchesFromScratch
+
+function polytope = fcn_INTERNAL_makePolytope(verticesXY)
+% Builds the polytope fields that the visibility functions use
+polytope.vertices = [verticesXY; verticesXY(1,:)];
+polytope.xv = verticesXY(:,1)';
+polytope.yv = verticesXY(:,2)';
+end % Ends fcn_INTERNAL_makePolytope
+
+function pointsWithData = fcn_INTERNAL_makePointsTable(polytopes, startXY, finishXY)
+% Builds the points table, coded as fcn_VGraph_polytopesGenerateAllPtsTable
+% does: [x y point_id obs_id beg_end]
+pointsWithData = [];
+for ith_poly = 1:length(polytopes)
+    Nvertices = length(polytopes(ith_poly).xv);
+    beg_end = zeros(Nvertices,1);
+    beg_end(1) = 1;
+    beg_end(end) = 2;
+    pointsWithData = [pointsWithData; ...
+        polytopes(ith_poly).xv' polytopes(ith_poly).yv' zeros(Nvertices,1) ith_poly*ones(Nvertices,1) beg_end]; %#ok<AGROW>
+end
+if ~isempty(startXY)
+    pointsWithData = [pointsWithData; startXY 0 -1 1; finishXY 0 -1 2];
+end
+pointsWithData(:,3) = (1:size(pointsWithData,1))';
+end % Ends fcn_INTERNAL_makePointsTable

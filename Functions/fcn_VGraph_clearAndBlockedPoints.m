@@ -153,6 +153,10 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 % - Updated formatting to Markdown on Rev history
 % - Cleaned up variable naming in all functions
 %   % vgra+ph to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed bug where start and finish blocked each other on a clear map, in
+%   % convex mode, because both have obstacle ID -1
 
 % TO-DO:
 % 
@@ -564,7 +568,10 @@ if is_concave
     exceptions = 0;
 else
     %remove if both on same obstacle and not adjacent points
-    exceptions = ((start_obs==finish_obs).*((abs(start_ind-finish_ind)~=1)-(start_be.*finish_be))).*1;
+    % Points that are not on an obstacle (start and finish) have a negative
+    % obstacle ID. They can share that ID without sharing an obstacle, so
+    % the rule applies only to obstacle IDs above zero.
+    exceptions = ((start_obs>0).*(start_obs==finish_obs).*((abs(start_ind-finish_ind)~=1)-(start_be.*finish_be))).*1;
 end
 acc = 1e-10;
 % removing "exceptions" could allow for self-blocked points to be visible...

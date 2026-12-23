@@ -31,6 +31,9 @@
 %
 % 2025_11_17 by Sean Brennan, sbrennan@psu.edu
 % - Updated formatting to Markdown on Rev history
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added BUG cases 90001 to 90003: start and finish on a clear map
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -312,7 +315,61 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG case: start and finish see each other on a clear map
+% Start and finish both have obstacle ID -1, and their codes are 1 and 2.
+% Convex mode used to treat them as two points of one obstacle and block
+% them from each other, even with nothing between them.
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case, start and finish on a clear map\n',figNum);
+
+% One square, well away from the line from start to finish
+square.vertices = [0 10; 1 10; 1 11; 0 11; 0 10];
+square.xv = [0 1 1 0];
+square.yv = [10 10 11 11];
+
+startPointData  = [0 0   5 -1 1]; % [x y point_id obs_id beg_end]
+finishPointData = [5 0.3 6 -1 2];
+
+for isConcave = [0 1]
+    [clear_pts, blocked_pts, D] = fcn_VGraph_clearAndBlockedPoints(square, startPointData, finishPointData, (isConcave), (-1));
+    assert(isequal(clear_pts, finishPointData));
+    assert(isempty(blocked_pts));
+    assert(all(D==0,'all'));
+
+    % The other way around
+    clear_pts = fcn_VGraph_clearAndBlockedPoints(square, finishPointData, startPointData, (isConcave), (-1));
+    assert(isequal(clear_pts, startPointData));
+end
+
+%% BUG case: an obstacle between start and finish still blocks them
+figNum = 90002;
+fprintf(1,'Figure: %.0f: BUG case, obstacle between start and finish\n',figNum);
+
+square.vertices = [2 -1; 3 -1; 3 1; 2 1; 2 -1];
+square.xv = [2 3 3 2];
+square.yv = [-1 -1 1 1];
+
+startPointData  = [0 0   5 -1 1];
+finishPointData = [5 0.3 6 -1 2];
+
+for isConcave = [0 1]
+    clear_pts = fcn_VGraph_clearAndBlockedPoints(square, startPointData, finishPointData, (isConcave), (-1));
+    assert(isempty(clear_pts));
+end
+
+%% BUG case: convex mode still blocks opposite corners of one obstacle
+figNum = 90003;
+fprintf(1,'Figure: %.0f: BUG case, corners of one obstacle\n',figNum);
+
+square.vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+square.xv = [0 1 1 0];
+square.yv = [0 0 1 1];
+corners = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2];
+
+% From corner 1: corners 2 and 4 are its neighbors, corner 3 is opposite
+isConcave = 0;
+clear_pts = fcn_VGraph_clearAndBlockedPoints(square, corners(1,:), corners(2:4,:), (isConcave), (-1));
+assert(isequal(clear_pts(:,3), [2; 4]));
 
 %% Fail conditions
 if 1==0

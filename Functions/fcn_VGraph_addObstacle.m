@@ -135,6 +135,13 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 % - Updated formatting to Markdown on Rev history
 % - Cleaned up variable naming in all functions
 %   % vgra+ph to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed bugs that gave a different vGraph than computing it from scratch:
+%   % * newPointsWithData now has the same row order as newVGraph, with the
+%   %   % start and finish last and their IDs equal to their row numbers
+%   % * edges from old points to the added points are now checked
+%   % * the diagonal stays 1
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -232,6 +239,11 @@ old_point_count = size(vGraph,2);
 newStartPointData = startPointData;
 newFinishPointData = finishPointData;
 
+% The start and finish, if given, are the last points in the vGraph. Every
+% point before them is a point on an obstacle.
+start_and_finish_count = double(~isempty(startPointData)) + double(~isempty(finishPointData));
+old_obstacle_point_count = old_point_count - start_and_finish_count;
+
 %% add polytope
 newPolytopes = [polytopes, polytopeToAdd]; % append new polytope to polytope struct array
 % form AABB for added polytope
@@ -243,22 +255,24 @@ newPolytopes = [polytopes, polytopeToAdd]; % append new polytope to polytope str
 new_point_tot = length([polytopeToAdd.xv]); % total number of vertices in the polytopes
 beg_end = zeros(1,new_point_tot); % is the point the start/end of an obstacle
 curpt = 0;
-polytopeToAdd.obs_id = ones(1,new_point_tot)*(max(pointsWithData(:,4))+1); % obs_id is the same for every vertex on a single polytope
+polytopeToAdd.obs_id = ones(1,new_point_tot)*(max([pointsWithData(:,4); 0])+1); % obs_id is the same for every vertex on a single polytope
 beg_end([curpt+1,curpt+new_point_tot]) = 1; % the first and last vertices are marked with 1 and all others are 0
 % curpt = curpt+new_point_tot;
 
 obs_id = [polytopeToAdd.obs_id];
-newPointsWithData = [[polytopeToAdd.xv];[polytopeToAdd.yv];max(pointsWithData(:,3))+1:max(pointsWithData(:,3))+new_point_tot;obs_id;beg_end]'; % all points [x y point_id obs_id beg_end]
-newPointsWithData = [pointsWithData; newPointsWithData];
+addedPointIDs = old_obstacle_point_count + (1:new_point_tot);
+addedPointsWithData = [[polytopeToAdd.xv];[polytopeToAdd.yv];addedPointIDs;obs_id;beg_end]'; % all points [x y point_id obs_id beg_end]
+% The rows must be in the same order as the new vGraph below: old obstacle
+% points, then the added points, then the start and finish
+newPointsWithData = [pointsWithData(1:old_obstacle_point_count,:); addedPointsWithData];
 % if the user gave a startPointData or finish, reindex it
-start_and_finish_count = 0;
 if ~isempty(newStartPointData)
     newStartPointData = [startPointData(1:2) size(newPointsWithData,1)+1 -1 1];
-    start_and_finish_count = start_and_finish_count + 1;
+    newPointsWithData = [newPointsWithData; newStartPointData];
 end
 if ~isempty(newFinishPointData)
-    newFinishPointData = [finishPointData(1:2) size(newPointsWithData,1)+2 -1 2];
-    start_and_finish_count = start_and_finish_count + 1;
+    newFinishPointData = [finishPointData(1:2) size(newPointsWithData,1)+1 -1 2];
+    newPointsWithData = [newPointsWithData; newFinishPointData];
 end
 %% initialize new visibility matrix as block matrix
 % the following code inserts the new points on the new polytope into the vGraph such that
@@ -331,8 +345,13 @@ idx_of_pointsWithData = 1:size(newVGraph,1); % ids of all points
 combos_of_idx_of_new_obs = combinations(idx_of_new_obs,idx_of_pointsWithData); % every combination of a new point with some other points
 array_of_combos_of_idx_of_new_obs = table2array(combos_of_idx_of_new_obs); % convert from table to array
 % append the list of new edges to the list of edges possibly blocked by the new obstacle because they cross the AABB
-r = [r;array_of_combos_of_idx_of_new_obs(:,1)];
-c = [c;array_of_combos_of_idx_of_new_obs(:,2)];
+% Both directions are needed: from the new points, and to the new points
+r = [r;array_of_combos_of_idx_of_new_obs(:,1);array_of_combos_of_idx_of_new_obs(:,2)];
+c = [c;array_of_combos_of_idx_of_new_obs(:,2);array_of_combos_of_idx_of_new_obs(:,1)];
+% every point always sees itself, so those edges stay 1 and are not checked
+isSelfEdge = (r==c);
+r(isSelfEdge) = [];
+c(isSelfEdge) = [];
 %% check only  specific edges method
 % TODO @sjharnett use global function and check from each start to all finishes for that start
 for i = 1:length(r)
