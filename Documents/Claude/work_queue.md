@@ -17,43 +17,11 @@ Next IDs: Q030 · S001 · W026 · D017 · T002 · B001 · L002 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 03:10*
+*As of: 2026-12-24 13:59*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-### #1 The last fixes reach everyone
-*All work is done and tested: 345 of 345 cases, eleven demos, and the checks of the release check pass, with the libraries installed here. Sean holds merges until the evening's work is done (D015).*
-- **Status:** Waiting
-- **Waits on:** Sean's word that the evening's work is done, then the merge of `claude/2026-12-24-clean-before-merge` and the release.
-- **Goal:** G1
-- **What:** One merge (W021 to W023, the merge rule L001), then the release VGraph_v2026_12_24b.
-- **Why:** The release VGraph_v2026_12_24 still has the faults that W021 fixes.
-- **How:** Claude posts the merge request (MRG6) and the release notes when Sean says so. The notes are ready in `Documents/Documentation_VGraph_ReleaseNotes.md`.
-- **Then:** Claude checks `main` and the tag, and closes this card.
-- **Next by:** Sean
-- **Next:** Merge, then make the release.
-- **Sean's part:** Light: review, merge and release.
-- **Duration:** Sean 15 min
-- **Can start:** when the evening's work is done
-- **As of:** 2026-12-24 03:10
-- **ID:** W025
-
-### #2 BoundedAStar knows of a call that turns concave mode on by mistake
-*One of its scripts gives -1 to `fcn_VGraph_clearAndBlockedPoints` where `isConcave` goes. Sent as REQ_VGraph_W024.*
-- **Status:** Waiting
-- **Waits on:** BoundedAStar's receipt.
-- **Goal:** G1
-- **What:** BoundedAStar corrects the call, or declines.
-- **Why:** The script runs in concave mode, and not in fast mode as meant.
-- **How:** The request names the script and the line.
-- **Then:** Claude reads the receipt and closes this card.
-- **Next by:** BoundedAStar
-- **Next:** Answer the request.
-- **Sean's part:** Unattended: none.
-- **Duration:** Claude 5 min
-- **Can start:** when the receipt arrives
-- **As of:** 2026-12-24 02:50
-- **ID:** W024
+**No open cards once this file is on `main`.** Until then, one step is left, and it is Sean's: merge `claude/2026-12-24-clean-before-merge`, then make the release VGraph_v2026_12_24b (W025, under Finished).
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -77,6 +45,8 @@ Next IDs: Q030 · S001 · W026 · D017 · T002 · B001 · L002 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-24 W025 The merge of W021 to W023 and the rule L001. Written before the merge, so that no second merge is needed to record it: if this line is on `main`, the merge is done. The release VGraph_v2026_12_24b follows it; to check it, look for that tag with `git log --tags --oneline`. Until it exists, installers still get VGraph_v2026_12_24, which has the faults of W021.
+- 2026-12-24 W024 BoundedAStar confirmed the mistaken -1 and corrected it on a branch, as its own W018 (receipt read 13:59). By its test, the results of that script are the same either way. Its merge is BoundedAStar's work; nothing is left to do here.
 - 2026-12-24 W023 Both functions are finished (on the branch of W025). `fcn_VGraph_findEdgeWeights`: a free line costs its length, a line through one obstacle (1 + cost) times its length. The meaning of `cost` was taken from MapGen and from both through planners of BoundedAStar, not decided anew. `fcn_VGraph_convertPolytopetoDedupedPoints` now plots; its result was right. No toolbox is needed any more. Demos 10 and 11 are new. Guard: TEST cases from 20911 on in both test scripts.
 - 2026-12-24 W022 Measured: updating the graph was slower than starting over (40 obstacles: add 0.25 s, remove 1.2 s, starting over 0.07 s). Now add takes 0.01 s and remove 0.04 s; with 90 obstacles 0.02 s and 0.12 s against 0.68 s.
 - 2026-12-24 W021 Adding, removing and self-blocked points take `isConcave` (on the branch of W025). Confirmed first by failing tests. Older calls, with `figNum` right after the required inputs, still work. On random maps with and without notches, the graphs equal those computed from scratch. Guard: BUG cases 90005 (add), 90008 (remove), 90001 (self-blocked).
