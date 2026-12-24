@@ -20,7 +20,7 @@ demoStartPanel = 3; script_demo_VGraph_seeFromPoint
 | 1 of 5 | The goal: stand at the start and find which other points no obstacle hides | |
 | 2 of 5 | The setup: 3 obstacles, and 13 points to look at | Every corner is a point to look at, and so is the finish |
 | 3 of 5 (13 steps) | One line of sight at a time | A line is clear if it crosses no side of an obstacle |
-| 4 of 5 | All 13 lines: 5 clear (green), 8 blocked (dotted) | |
+| 4 of 5 | All 13 lines: 5 clear (green), 8 blocked (orange) | |
 | 5 of 5 | The summary: the 5 clear lines | The finish is hidden, so a path must first go to a visible corner |
 
 ## The idea

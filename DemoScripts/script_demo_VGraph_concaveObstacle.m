@@ -163,7 +163,7 @@ if stage >= 4
         'DisplayName', 'Added by concave mode');
 end
 if stage >= 5
-    fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsInside, pointsWithData, '--', 'Color', [0.85 0.33 0.1], 'LineWidth', 2, ...
+    fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsInside, pointsWithData, '-', 'Color', [0.85 0.33 0.1], 'LineWidth', 2, ...
         'DisplayName', 'Inside the obstacle: left out');
 end
 if stage >= 2

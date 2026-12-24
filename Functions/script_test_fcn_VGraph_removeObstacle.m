@@ -56,6 +56,10 @@
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
 % - Finds its data through the path, and never writes into the repo
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added cases:
+%   % removing on a map with a notch (BUG 90008), both ways to call, random maps
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -632,6 +636,72 @@ setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
 setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
 assert(isequal(errorIDs, expectedIDs));
 
+%% BUG case: on a map with a notch, removing brings back the edges of concave mode
+figNum = 90008;
+fprintf(1,'Figure: %.0f: BUG case, removing an obstacle from a map with a notch\n',figNum);
+
+% The U shape of the test script of fcn_VGraph_addObstacle, and an obstacle
+% across the line from its corner 4 to its corner 7
+clear polytopes
+polytopes(1).vertices = [0 0; 6 0; 6 4; 4 4; 4 2; 2 2; 2 4; 0 4; 0 0];
+polytopes(2).vertices = [2.2 3.8; 3.8 3.8; 3.8 4.4; 2.2 4.4; 2.2 3.8];
+flagIsNonConvex = 1;
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, (flagIsNonConvex));
+[pointsWithData, startPointData, finishPointData] = ...
+    fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-3 7], [25 7], -1);
+isConcave = 1;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+assert(isequal(vGraph(4,7), 0));
+
+indexOfPolytopeForRemoval = 2;
+[newVGraph, newPointsWithData, ~, ~, newPolytopes] = fcn_VGraph_removeObstacle(...
+    vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolytopeForRemoval, (isConcave), (-1));
+fromScratch = fcn_VGraph_clearAndBlockedPointsGlobal(newPolytopes, newPointsWithData, newPointsWithData, (isConcave), (-1));
+assert(isequal(newVGraph, fromScratch));
+assert(isequal(newVGraph(4,7), 1)); % by hand: the line across the notch is free again
+
+%% TEST case: the older way to call, and removing the only obstacle
+figNum = 20911;
+fprintf(1,'Figure: %.0f: TEST case, older and newer ways to call\n',figNum);
+
+clear polytopes
+polytopes(1).vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+polytopes(2).vertices = [4 0; 6 0; 6 2; 4 2; 4 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+[pointsWithData, startPointData, finishPointData] = ...
+    fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-2 1], [8 1], -1);
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, ([]), (-1));
+[older, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...
+    fcn_VGraph_removeObstacle(vGraph, pointsWithData, startPointData, finishPointData, polytopes, 2, (-1));
+newer = fcn_VGraph_removeObstacle(vGraph, pointsWithData, startPointData, finishPointData, polytopes, 2, ([]), (-1));
+noOptions = fcn_VGraph_removeObstacle(vGraph, pointsWithData, startPointData, finishPointData, polytopes, 2);
+assert(isequal(older, newer));
+assert(isequal(older, noOptions));
+
+% With no obstacle left, only the start and the finish are, and they see each other
+emptyMap = fcn_VGraph_removeObstacle(older, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes, 1, (-1));
+assert(isequal(emptyMap, ones(2)));
+
+%% TEST case: random maps, many with notches, agree with starting over
+figNum = 20912;
+fprintf(1,'Figure: %.0f: TEST case, random maps\n',figNum);
+
+oldRandomState = rng(20912); % For automatic testing only: the same maps every time
+numDifferent = 0;
+for ith_map = 1:10
+    isConcave = double(ith_map<=6); % six maps with notches, four without
+    polytopes = fcn_INTERNAL_randomMap(isConcave);
+    [pointsWithData, startPointData, finishPointData] = ...
+        fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-1 rand], [3 rand], -1);
+    vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+    [newVGraph, newPointsWithData, ~, ~, newPolytopes] = fcn_VGraph_removeObstacle(...
+        vGraph, pointsWithData, startPointData, finishPointData, polytopes, randi(6), (isConcave), (-1));
+    fromScratch = fcn_VGraph_clearAndBlockedPointsGlobal(newPolytopes, newPointsWithData, newPointsWithData, (isConcave), (-1));
+    numDifferent = numDifferent + nnz(newVGraph ~= fromScratch);
+end
+rng(oldRandomState);
+assert(isequal(numDifferent, 0));
+
 %% Fail conditions
 if 1==0
 
@@ -713,3 +783,23 @@ if ~isempty(startXY)
 end
 pointsWithData(:,3) = (1:size(pointsWithData,1))';
 end % Ends fcn_INTERNAL_makePointsTable
+
+%% fcn_INTERNAL_randomMap
+function polytopes = fcn_INTERNAL_randomMap(isConcave)
+% Six random obstacles, each inside its own circle, so none overlap. With
+% isConcave = 1 their corners lie at random distances from the middle, which
+% gives most of them notches.
+for ith_poly = 1:6
+    numCorners = randi([4 7]);
+    cornerAngles = 2*pi*((0:numCorners-1)' + 0.6*rand(numCorners,1))/numCorners;
+    distances = 0.44*ones(numCorners,1);
+    if isConcave
+        distances = distances.*(0.35 + 0.65*rand(numCorners,1));
+    end
+    middleXY = [mod(ith_poly-1,3) floor((ith_poly-1)/3)];
+    cornersXY = middleXY + distances.*[cos(cornerAngles) sin(cornerAngles)];
+    polytopes(ith_poly).vertices = [cornersXY; cornersXY(1,:)]; %#ok<AGROW>
+end
+flagIsNonConvex = isConcave;
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, (flagIsNonConvex));
+end % Ends fcn_INTERNAL_randomMap

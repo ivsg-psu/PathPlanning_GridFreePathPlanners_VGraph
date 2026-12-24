@@ -7,7 +7,7 @@ function [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
 % FORMAT:
 %
 % [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
-% fcn_VGraph_selfBlockedPoints(polytopes, testPointData, pointsWithData, (figNum))
+% fcn_VGraph_selfBlockedPoints(polytopes, testPointData, pointsWithData, (isConcave), (figNum))
 %
 % INPUTS:
 %
@@ -28,6 +28,13 @@ function [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
 %
 %   (optional inputs)
 %
+%   isConcave: set a 1 for an obstacle with a notch: corners seen across the
+%       notch are then not blocked. If left blank or set to 0, every corner
+%       but the two neighbors is blocked, which is right for convex
+%       obstacles. To give it, give figNum after it too. A call with figNum
+%       right after the required inputs, as before this input existed, still
+%       works.
+%
 %   figNum: a figure number to plot results. If set to -1, skips any
 %       input checking or debugging, no figures will be generated, and sets
 %       up code to maximize speed. As well, if given, this forces the
@@ -46,7 +53,8 @@ function [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
 %
 % DEPENDENCIES:
 %
-% (none)
+% fcn_VGraph_clearAndBlockedPoints
+% fcn_MapGen_plotPolytopes
 %
 % EXAMPLES:
 %
@@ -93,26 +101,23 @@ function [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Input checks use MATLAB's own functions, not
 %   % fcn_DebugTools_checkInputsToFunctions
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the isConcave input, for obstacles with a notch
+% - Simplified how the two neighbors are found
 
 % TO-DO:
 % 2025_11_03 by Sean Brennan, sbrennan@psu.edu
-% - clean up the before/after if/then logic. This can easily be replaced
-%   % by using a mod operation on the query point +/- 1 with the length of the
-%   % points.
-% - make sure first/last point in poly is not repeated
-% - implement contingency for concave polytopes. An easy way to do this is
-%   % to find the polytope related to the test point, project outward slightly,
-%   % then check visibility of the projected point to the other vertices in the
-%   % polytope.
+% - (add items here)
 
 
 %% Debugging and Input checks
 % Check if flag_max_speed set. This occurs if the figNum variable input
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+MAX_NARGIN = 5; % The largest Number of argument inputs to the function
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (nargin>=4 && isequal(varargin{end},-1)) % figNum is the last input in both ways to call
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -169,9 +174,19 @@ if 0==flag_max_speed
     end
 end
 
+% The options are (isConcave), (figNum). In the older way to call, figNum
+% alone follows the required inputs, so a single option is figNum
+isConcave = 0; % Default is convex mode
+if 5 == nargin
+    temp = varargin{1};
+    if ~isempty(temp)
+        isConcave = temp;
+    end
+end
+
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
+if (0==flag_max_speed) && (nargin > 3)
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp;
@@ -215,28 +230,19 @@ assert(ismember(testPointData(2),cur_poly.yv))
 % find testPointData's position in vertices
 [~,testPointData_indx]=ismember(testPointData,pts_on_cur_poly,'rows');
 
-% initialize array of self blocked pts
-pts_blocked_by_cur_poly = pts_on_cur_poly;
-
-% remove testPointData
-pts_blocked_by_cur_poly(testPointData_indx,:) = NaN(1,5);
-
-% remove neighbor before and neighbor after
-if testPointData_indx-1 == 0
-    % remove the end if testPointData is the first point
-    pts_blocked_by_cur_poly(end,:) = NaN(1,5);
+numCorners = size(pts_on_cur_poly,1);
+isBlockedBySelf = true(numCorners,1);
+if isConcave
+    % Which corners does this obstacle, on its own, hide?
+    [~,~,~,~,~,num_int] = fcn_VGraph_clearAndBlockedPoints(cur_poly, testPointData, pts_on_cur_poly, (isConcave), (-1));
+    isBlockedBySelf = num_int~=0;
 else
-    % or just remove whatever is before testPointData
-    pts_blocked_by_cur_poly(testPointData_indx-1,:) = NaN(1,5);
+    % All but the two neighbors. The first and the last corner are neighbors
+    isBlockedBySelf(mod(testPointData_indx-2, numCorners)+1) = false;
+    isBlockedBySelf(mod(testPointData_indx,   numCorners)+1) = false;
 end
-if testPointData_indx  == size(pts_blocked_by_cur_poly,1)
-    % remove the beginning if testPointData is the last point
-    pts_blocked_by_cur_poly(1,:) = [];
-else
-    % or just remove whatever is after testPointData
-    pts_blocked_by_cur_poly(testPointData_indx+1,:) = NaN(1,5);
-end
-pointsWithDataBlockedBySelf = rmmissing(pts_blocked_by_cur_poly);
+isBlockedBySelf(testPointData_indx) = false; % the point itself
+pointsWithDataBlockedBySelf = pts_on_cur_poly(isBlockedBySelf,:);
 selfBlockedCost = cur_poly.cost;
 
 %% Plot the results (for debugging)?

@@ -168,7 +168,7 @@ if stage >= 5
     testXY = pointsWithData(sceneData.TestPointID,1:2);
     for ith_hidden = 1:size(sceneData.HiddenPoints,1)
         hiddenLine = plot(demoAxes, [testXY(1) sceneData.HiddenPoints(ith_hidden,1)], [testXY(2) sceneData.HiddenPoints(ith_hidden,2)], ...
-            '--', 'Color', [0.85 0.33 0.1], 'LineWidth', 2, 'DisplayName', 'Hidden by its own obstacle');
+            '-', 'Color', [0.85 0.33 0.1], 'LineWidth', 2, 'DisplayName', 'Hidden by its own obstacle');
         if ith_hidden > 1
             set(hiddenLine, 'HandleVisibility', 'off');
         end

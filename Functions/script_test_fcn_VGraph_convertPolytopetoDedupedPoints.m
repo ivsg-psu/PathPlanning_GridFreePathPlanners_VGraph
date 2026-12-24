@@ -33,6 +33,10 @@
 % - Added TEST case 20901: inputs of the wrong kind are rejected
 % - Checks that a case's own figure exists, not that it is the current
 %   % figure, which fails at random in hidden runs
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added cases:
+%   % shared corners worked out by hand (TEST 20911, 20912)
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -92,7 +96,7 @@ else
 end
 
 
-deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData(1:end-2,:), []);
+deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData(1:end-2,:), (figNum));
 
 sgtitle(titleString, 'Interpreter','none');
 
@@ -104,7 +108,7 @@ Npts = 329;
 assert(isequal(Npts,length(deduped_points_struct))); 
 
 % Make sure plot opened up
-assert(~isempty(findall(groot,'Type','figure','Number',figNum))); % The figure is blank: the function does not plot yet
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -142,7 +146,7 @@ startXY = [-1, 0.5];
 finishXY = [2.5 0.5];
 
 pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, startXY, finishXY,-1);
-deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData, []);
+deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData, (figNum));
 
 sgtitle(titleString, 'Interpreter','none');
 
@@ -154,7 +158,7 @@ Npts = 8;
 assert(isequal(Npts,length(deduped_points_struct))); 
 
 % Make sure plot opened up
-assert(~isempty(findall(groot,'Type','figure','Number',figNum))); % The figure is blank: the function does not plot yet
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -286,6 +290,40 @@ end
 setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
 setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
 assert(isequal(errorIDs, expectedIDs));
+
+%% TEST case: hand-checked points of two touching squares
+figNum = 20911;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked shared corners\n',figNum);
+
+% Two squares with a common side, from (1,0) to (1,1), a start and a finish
+clear polytopes
+polytopes(1).vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+polytopes(2).vertices = [1 0; 2 0; 2 1; 1 1; 1 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-1 0.5], [2.5 0.5], -1);
+unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData, (-1));
+
+% By hand: 10 rows, of which two pairs are the same corner. Sorted by x,
+% then by y; the start and the finish are on no obstacle (-1)
+expectedXY = [-1 0.5; 0 0; 0 1; 1 0; 1 1; 2 0; 2 1; 2.5 0.5];
+expectedPolys = {-1; 1; 1; [1;2]; [1;2]; 2; 2; -1};
+assert(isequal([[unique_deduped_points_struct.x]' [unique_deduped_points_struct.y]'], expectedXY));
+assert(isequal({unique_deduped_points_struct.polys}', expectedPolys));
+
+%% TEST case: corners closer than the rounding count as one, and the plot shows them
+figNum = 20912;
+fprintf(1,'Figure: %.0f: TEST case, nearly the same corner\n',figNum);
+
+pointsWithData = [0 0 1 1 1; 1 0 2 1 0; 0 1 3 1 2; 1+1e-7 1e-7 4 2 1; 2 0 5 2 0; 2 1 6 2 2];
+unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData, (figNum));
+assert(isequal(length(unique_deduped_points_struct), 5));
+assert(isequal(sort(cellfun(@length, {unique_deduped_points_struct.polys})), [1 1 1 1 2]));
+
+% The figure marks the shared corner by its own symbol
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+sharedMarks = findobj(thisFigure, 'Tag', 'sharedPoints');
+assert(isequal(length(sharedMarks.XData), 1));
+assert(abs(sharedMarks.XData - 1) < 1e-6);
 
 %% Fail conditions
 if 1==0

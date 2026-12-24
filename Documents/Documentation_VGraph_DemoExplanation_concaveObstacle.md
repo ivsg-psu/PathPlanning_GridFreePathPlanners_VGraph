@@ -21,7 +21,7 @@ demoStartPanel = 4; script_demo_VGraph_concaveObstacle
 | 2 of 6 | The setup: one U-shaped obstacle | The start is in the notch, which is free space |
 | 3 of 6 | Convex mode, the default | No line crosses the notch from corner to corner |
 | 4 of 6 | Concave mode | It adds 3 free lines across the notch (blue) |
-| 5 of 6 | 8 lines inside the obstacle (dashed) | They cross no side either, but they are blocked |
+| 5 of 6 | 8 lines inside the obstacle (orange) | They cross no side either, but they are blocked |
 | 6 of 6 | The summary | Convex mode can miss a free line, but never adds one through an obstacle |
 
 ## The idea

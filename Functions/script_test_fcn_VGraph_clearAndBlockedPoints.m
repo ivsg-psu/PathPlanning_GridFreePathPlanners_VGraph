@@ -43,6 +43,9 @@
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added BUG case 90004: in concave mode, lines inside an obstacle are
 %   % blocked
+% - Added BUG cases 90005 and 90007: in convex mode too, where obstacles touch
+% - Added BUG case 90006: a map without any obstacle
+% - Added TEST case 20921: a start inside an obstacle
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -379,6 +382,87 @@ corners = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2];
 isConcave = 0;
 clear_pts = fcn_VGraph_clearAndBlockedPoints(square, corners(1,:), corners(2:4,:), (isConcave), (-1));
 assert(isequal(clear_pts(:,3), [2; 4]));
+
+%% BUG case: convex mode blocks lines through an obstacle that touches another
+figNum = 90005;
+fprintf(1,'Figure: %.0f: BUG case, lines through a touching obstacle\n',figNum);
+
+%   4-----3 8-----7
+%   |      |      |        two squares that touch along x = 2: corners 2 and
+%   1-----2 5-----6        5 are at (2,0), corners 3 and 8 at (2,2)
+clear polytopes
+polytopes(1).vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+polytopes(2).vertices = [2 0; 4 0; 4 2; 2 2; 2 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+corners = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+
+% From corner 3 at (2,2), by hand: the lines along a side are clear. Those to
+% corner 1 and to corner 6 run through a square, though corner 6 is not on the
+% obstacle of corner 3
+for isConcave = [0 1]
+    clear_pts = fcn_VGraph_clearAndBlockedPoints(polytopes, corners(3,:), corners([1 2 4:8],:), (isConcave), (-1));
+    assert(isequal(clear_pts(:,3), [2; 4; 5; 7; 8]));
+end
+
+%% BUG case: a map without any obstacle
+figNum = 90006;
+fprintf(1,'Figure: %.0f: BUG case, a map without any obstacle\n',figNum);
+
+% Every point sees every other, whichever way "no obstacle" is written, for
+% one end point and for several
+start = [0 0 1 -1 1];
+finishes = [1 0 2 -1 0; 1 2 3 -1 0; 4 4 4 -1 2];
+square = struct('xv', [0 1 1 0], 'yv', [0 0 1 1]);
+for noObstacles = {[], square([])}
+    for isConcave = [0 1]
+        for numFinishes = [1 3]
+            [clear_pts, blocked_pts, ~, ~, ~, num_int] = fcn_VGraph_clearAndBlockedPoints(noObstacles{1}, start, finishes(1:numFinishes,:), (isConcave), (-1));
+            assert(isequal(clear_pts, finishes(1:numFinishes,:)));
+            assert(isempty(blocked_pts));
+            assert(isequal(num_int, zeros(numFinishes,1)));
+        end
+    end
+end
+
+% It can be plotted, too
+figure(figNum); clf;
+clear_pts = fcn_VGraph_clearAndBlockedPoints([], start, finishes, ([]), (figNum));
+assert(isequal(clear_pts, finishes));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
+
+%% BUG case: convex mode blocks a line to the corner of an obstacle that touches at that corner only
+figNum = 90007;
+fprintf(1,'Figure: %.0f: BUG case, obstacles that touch at a corner only\n',figNum);
+
+% Found by AStar. Two squares share the corner (1,1). The line is the
+% diagonal of the first one, and its end has the obstacle ID of the second
+clear polytopes
+polytopes(1).xv = [0 1 1 0];
+polytopes(1).yv = [0 0 1 1];
+polytopes(2).xv = [1 2 2 1];
+polytopes(2).yv = [1 1 2 2];
+for isConcave = [0 1]
+    clear_pts = fcn_VGraph_clearAndBlockedPoints(polytopes, [0 0 1 1 1], [1 1 5 2 1], (isConcave), (-1));
+    assert(isempty(clear_pts));
+end
+
+%% TEST case: in convex mode, a point inside an obstacle still sees its corners
+figNum = 20921;
+fprintf(1,'Figure: %.0f: TEST case, a start inside an obstacle\n',figNum);
+
+% The bounded A-star planner of BoundedAStar relies on this: a path may start
+% inside an obstacle, and leave it by a corner
+square.vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+square.xv = [0 2 2 0];
+square.yv = [0 0 2 2];
+corners = [0 0 1 1 1; 2 0 2 1 0; 2 2 3 1 0; 0 2 4 1 2];
+start = [0.7 0.9 5 -1 1];
+isConcave = 0;
+clear_pts = fcn_VGraph_clearAndBlockedPoints(square, start, corners, (isConcave), (-1));
+assert(isequal(clear_pts(:,3), [1; 2; 3; 4]));
+isConcave = 1;
+clear_pts = fcn_VGraph_clearAndBlockedPoints(square, start, corners, (isConcave), (-1));
+assert(isempty(clear_pts));
 
 %% BUG case: concave mode blocks lines inside an obstacle
 figNum = 90004;

@@ -167,6 +167,14 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 % - Fixed bug where, in concave mode, lines inside an obstacle were called
 %   % clear. The check was only in fcn_VGraph_clearAndBlockedPointsGlobal
 % - Header points to the demo of isConcave, not to slides
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed bug where, in convex mode, lines through an obstacle were called
+%   % clear if one end was the corner of an obstacle that touches it
+% - Fixed bug where rounded corners of touching obstacles blocked the side
+%   % between them, or a corner in the same place, in one direction or both
+% - A map without any obstacle can be given as []. Before, that stopped with
+%   % an error
 
 % TO-DO:
 % 
@@ -300,19 +308,37 @@ end
 % end
 
 
+%% a map without any obstacle
+% It can be given as [] or as an empty structure array. From here on it is
+% the latter
+if isempty(polytopes)
+    polytopes = struct('xv', {}, 'yv', {});
+end
+
 %% convert to vector points
 [xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ] = fcn_INTERNAL_convertToVectorPoints(polytopes,start,finish);
 
 %% calculate intersection check matrices
 [D,di,dj] = fcn_INTERNAL_calculateIntersectionMatrices(xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ,start,finish,isConcave);
 
-%% in concave mode, block the lines that run inside an obstacle
-% Convex mode has its own rule for these lines (see "exceptions" in the
-% function above). In concave mode, a line between two corners of an obstacle
-% may run inside it and still cross none of its sides.
-if isConcave
-    isInside = fcn_INTERNAL_isLineInsidePolytope(polytopes, xiP, yiP, xiQ, yiQ, sum(D,2)==0);
-    D = D + isInside; % 1 is added to the whole row, as convex mode does
+%% block the lines that run inside an obstacle
+% A line between two corners of an obstacle may run inside it and still cross
+% none of its sides. Convex mode has its own rule for two corners of the same
+% obstacle (see "exceptions" in the function above). That rule misses the
+% corner of an obstacle that touches this one, so the check is needed in both
+% modes. Only convex mode lets a point inside an obstacle see its corners: a
+% path that starts inside can then leave.
+isInside = fcn_INTERNAL_isLineInsidePolytope(polytopes, xiP, yiP, xiQ, yiQ, sum(D,2)==0, ~isConcave);
+D = D + isInside; % 1 is added to the whole row, as for "exceptions"
+
+%% clear the lines between corners in one place
+% Where obstacles touch, their corners can be a hair apart, since the corners
+% that MapGen makes are rounded. A line that short can hit a side by rounding
+% alone, and then in one direction only
+if ~isempty(polytopes)
+    lineLengths = hypot(xiQ - xiP, yiQ - yiP);
+    sizeOfMap = max(max(xjP)-min(xjP), max(yjP)-min(yjP));
+    D(lineLengths>0 & lineLengths<1e-5*sizeOfMap, :) = 0;
 end
 
 %% find indices of clear and blocked paths
@@ -361,7 +387,12 @@ if flag_do_plots
     plotFormat.LineStyle = '-';
     plotFormat.Color = [0 0 1];
     fillFormat = [1 0 0 0 0.5];
-    h_plot = fcn_MapGen_plotPolytopes(polytopes, (plotFormat),(fillFormat),(figNum)); %#ok<NASGU>
+    if ~isempty(polytopes)
+        h_plot = fcn_MapGen_plotPolytopes(polytopes, (plotFormat),(fillFormat),(figNum)); %#ok<NASGU>
+    else
+        figure(figNum);
+        hold on;
+    end
 
     % Plot start and end points
     plot([start(1) finish(1,1)],[start(2) finish(1,2)],'kx','linewidth',1)
@@ -476,10 +507,16 @@ for obs = 1:size(polytopes,2)
     lasts(cur_ind+jump) = 1;
     cur_ind = cur_ind+jump;
 end
-xjQ(1,lasts==1) = xjP(firsts==1);
-xjQ(1,lasts==0) = xjP(firsts==0);
-yjQ(1,lasts==1) = yjP(firsts==1);
-yjQ(1,lasts==0) = yjP(firsts==0);
+if isempty(polytopes)
+    % No sides: a row of none each, so that the matrices made from them have
+    % one row per line, and no columns
+    [xjP, yjP, xjQ, yjQ] = deal(zeros(1,0));
+else
+    xjQ(1,lasts==1) = xjP(firsts==1);
+    xjQ(1,lasts==0) = xjP(firsts==0);
+    yjQ(1,lasts==1) = yjP(firsts==1);
+    yjQ(1,lasts==0) = yjP(firsts==0);
+end
 
 xiQ = finish(:,1); % multiple possible ending points
 yiQ = finish(:,2);
@@ -603,7 +640,31 @@ acc = 1e-10;
 errInd = exceptions == -1;
 exceptions(errInd) = 0;
 
-D = ((di<1-acc).*(di>acc)).*((dj<=1).*(dj>=0))+exceptions+midpoints;
+isCrossing = ((di<1-acc).*(di>acc)).*((dj<=1).*(dj>=0));
+
+% Leave out the crossings that come from rounding alone. Obstacles that touch
+% can overlap a hair, since the corners that MapGen makes are rounded, so a
+% line along a shared side can cut the sides of the other obstacle. Such a
+% crossing is at an end of the line, or with a side that runs along the line.
+% A line that does go into the obstacle crosses another side too, or is found
+% by fcn_INTERNAL_isLineInsidePolytope.
+hits = find(isCrossing(:)); % (:) keeps every list below a column
+if ~isempty(hits)
+    tolerance = 1e-5*max(max(xjP)-min(xjP), max(yjP)-min(yjP));
+    [hitLines, hitSides] = ind2sub(size(isCrossing), hits);
+    lineLengths = reshape(hypot(dxi(hitLines), dyi(hitLines)), [], 1);
+    sideLengths =reshape(hypot(dxj(hitSides), dyj(hitSides)), [], 1);
+    diHits = reshape(di(hits), [], 1);
+    djHits = reshape(dj(hits), [], 1);
+    denHits = reshape(abs(den(hits)), [], 1);
+    isAtEnd = min(diHits, 1-diHits).*lineLengths < tolerance;
+    % How far both ends of the side are off the line, and the other way around
+    isSideAlong = max(abs(djHits), abs(1-djHits)).*denHits./lineLengths < tolerance;
+    isLineAlong = max(abs(diHits), abs(1-diHits)).*denHits./sideLengths < tolerance;
+    isCrossing(hits(isAtEnd | isSideAlong | isLineAlong)) = 0;
+end
+
+D = isCrossing+exceptions+midpoints;
 % see page 8 of notes 10_04 here:
 % https://www.me.psu.edu/sommer/me581/
 % ((di<1-acc).*(di>acc)).*((dj<1-acc).*(dj>acc))
@@ -617,12 +678,14 @@ D = ((di<1-acc).*(di>acc)).*((dj<=1).*(dj>=0))+exceptions+midpoints;
 end % Ends fcn_INTERNAL_calculateIntersectionMatrices
 
 %% fcn_INTERNAL_isLineInsidePolytope
-function isInside = fcn_INTERNAL_isLineInsidePolytope(polytopes, xiP, yiP, xiQ, yiQ, crossesNothing)
+function isInside = fcn_INTERNAL_isLineInsidePolytope(polytopes, xiP, yiP, xiQ, yiQ, crossesNothing, allowEndsInside)
 % Finds the lines that run inside a polytope. Only lines that cross no side
 % need checking (crossesNothing): such a line is inside a polytope as a
-% whole or not at all, so its middle point tells.
+% whole or not at all, so its middle point tells. With allowEndsInside, a line
+% that has an end inside the polytope, off its sides, is left out.
 %
-% isInside: m-by-1 logical, one row per line from (xiP,yiP) to (xiQ,yiQ)
+% isInside: m-by-1 logical, one row per line from (xiP,yiP) to (xiQ,yiQ). All
+% lines have the same first point
 xMiddle = (xiP + xiQ)/2;
 yMiddle = (yiP + yiQ)/2;
 hasLength = (xiP~=xiQ) | (yiP~=yiQ); % a point seen from itself is not a line
@@ -634,19 +697,39 @@ for ith_poly = 1:length(polytopes)
     end
     xCorners = polytopes(ith_poly).xv;
     yCorners = polytopes(ith_poly).yv;
-    [isIn, isOn] = inpolygon(xMiddle(toCheck), yMiddle(toCheck), xCorners, yCorners);
 
-    % A line along a side is not inside. Rounding can put its middle point a
-    % hair inside, so points this close to a side count as on it.
-    tolerance = 1e-10*max(1, max(abs([xCorners yCorners])));
-    for ith_candidate = find(isIn & ~isOn)'
-        xSides = xCorners([2:end 1]) - xCorners;
-        ySides = yCorners([2:end 1]) - yCorners;
-        xFrom = xMiddle(toCheck(ith_candidate)) - xCorners;
-        yFrom = yMiddle(toCheck(ith_candidate)) - yCorners;
-        fractionAlong = min(max((xFrom.*xSides + yFrom.*ySides)./(xSides.^2 + ySides.^2), 0), 1);
-        distances = hypot(xFrom - fractionAlong.*xSides, yFrom - fractionAlong.*ySides);
-        isInside(toCheck(ith_candidate)) = min(distances) > tolerance;
+    % A line along a side is not inside. Obstacles that touch can overlap a
+    % hair, since the corners that MapGen makes are rounded. So points this
+    % close to a side, compared to the obstacle's size, count as on it.
+    tolerance = 1e-4*max(max(xCorners)-min(xCorners), max(yCorners)-min(yCorners));
+
+    % To save time: a line inside this polytope also starts inside it or on
+    % it, so if the first point is outside the box around it, go on
+    if xiP(1) < min(xCorners)-tolerance || xiP(1) > max(xCorners)+tolerance || ...
+            yiP(1) < min(yCorners)-tolerance || yiP(1) > max(yCorners)+tolerance
+        continue
+    end
+
+    [isIn, isOn] = inpolygon(xMiddle(toCheck), yMiddle(toCheck), xCorners, yCorners);
+    for ith_line = toCheck(isIn & ~isOn)'
+        isInside(ith_line) = fcn_INTERNAL_distanceToSides(xMiddle(ith_line), yMiddle(ith_line), xCorners, yCorners) > tolerance;
+        if isInside(ith_line) && allowEndsInside
+            % Neither end is outside, so an end off the sides is inside
+            isInside(ith_line) = ...
+                fcn_INTERNAL_distanceToSides(xiP(ith_line), yiP(ith_line), xCorners, yCorners) <= tolerance && ...
+                fcn_INTERNAL_distanceToSides(xiQ(ith_line), yiQ(ith_line), xCorners, yCorners) <= tolerance;
+        end
     end
 end
 end % Ends fcn_INTERNAL_isLineInsidePolytope
+
+%% fcn_INTERNAL_distanceToSides
+function distance = fcn_INTERNAL_distanceToSides(xPoint, yPoint, xCorners, yCorners)
+% The distance from one point to the nearest side of a polytope
+xSides = xCorners([2:end 1]) - xCorners;
+ySides = yCorners([2:end 1]) - yCorners;
+xFrom = xPoint - xCorners;
+yFrom = yPoint - yCorners;
+fractionAlong = min(max((xFrom.*xSides + yFrom.*ySides)./(xSides.^2 + ySides.^2), 0), 1);
+distance = min(hypot(xFrom - fractionAlong.*xSides, yFrom - fractionAlong.*ySides));
+end % Ends fcn_INTERNAL_distanceToSides

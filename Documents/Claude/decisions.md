@@ -79,3 +79,33 @@ Affects: W017, W019. Note: the main demo looks for newer libraries online each t
 ## D014 · 2026-12-24 after 1:59 AM ET · Sean Brennan
 "Sean just reviewed them all - they look very good!" (the nine demos, Q028). Claude prepares a release together with the merge request (Q029 A).
 Affects: T001, W017.
+
+## D015 · 2026-12-24 02:53 ET · Sean Brennan
+"Hold on merging until evening activity is done. Please fix W021, W022, and W023 in unattended mode if possible. Sean wants there to be no pending work in this repo when it is archived."
+Affects: W021, W022, W023, W025.
+
+## D016 · 2026-12-24 about 3:00 AM ET · Claude, on its default while unattended; Sean may change it before the merge
+(1) The new input `isConcave` goes before `figNum`, and a call with a single option still means `figNum`. (2) `fcn_VGraph_findEdgeWeights` gives (1 + cost) times the length for a line through one obstacle, its length for a free line, and Inf for none.
+Why: (1) no caller breaks. (2) MapGen defines `cost` as the "fraction above free space traversal cost", and both through planners of BoundedAStar charge (1 + cost) times the distance.
+Affects: W021, W023. No caller of `fcn_VGraph_findEdgeWeights` is known, but 204 repos could not be checked.
+
+## D017 · 2026-12-24 14:02 to 14:06 ET · Sean Brennan
+"Let's not do a release until all the pending tasking that we can do has been done. For example, we may discover issues in doing the demos that would, again, require another release. Generally, releases should be done when there's no known bugs and all demos and testing have passed." (L002)
+- Q030 A: one fresh install that downloads the newest libraries into a scratch copy.
+- Q031 "A and B as options. If results are quite different between options, perhaps we can illustrate this with another demo."
+- Q032 A: renaming functions and joining X and Y inputs stay ideas in the code's to-do lists, not in this release.
+Affects: W025, W026, W027.
+
+## D018 · 2026-12-24 about 14:07 ET · Claude, on its default; Sean may change it before the merge
+Both new costs include the length of the move itself. The text of Q031 B named only the route that is left.
+Why: the to-do item wants a greedy planner to give Dijkstra's answer, and only the sum does that. To get the route alone, subtract the 'movement distance' costs.
+Affects: W026.
+
+## D019 · 2026-12-24 14:39 ET · Sean Brennan
+Comments on the demos: "Avoid dotted lines in all demos", and "For demo 11, are we planning a follow-up to the Vgraph functionality that allows shared edges to either be classified as traversable or not? If so, would that be hard to build now? Asking as it would make sense to show this functionality as latter panels in demo 11."
+Affects: W028, W029.
+
+## D020 · 2026-12-24 about 14:50 ET · Claude, on its default; Sean may change it before the merge
+(1) Classifying shared edges is a function of its own, `fcn_VGraph_classifySharedEdges`, applied to a finished graph; without it, shared edges stay in the graph, as before. (2) Its default is "not traversable". (3) Dashed lines are made solid too, not only dotted ones.
+Why: (1) no existing call changes. (2) Who calls it wants edges taken out, and a gap of no width is no way for a vehicle.
+Affects: W028, W029.

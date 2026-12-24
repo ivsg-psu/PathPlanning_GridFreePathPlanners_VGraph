@@ -26,11 +26,11 @@ demoStartPanel = 4; script_demo_VGraph_addObstacle
 
 ## The idea
 
-A new obstacle can only do two things to a graph: block some of the old edges, and bring new corners with edges of their own. The function first uses boxes around the edges and the obstacle to find the edges that could be affected, and checks only those. It returns the new graph together with the new points table and the new list of polytopes.
+A new obstacle can only do two things to a graph: block some of the old edges, and bring new corners with edges of their own. The function checks only the old edges that come near the new obstacle, against that obstacle alone, and then the lines to and from its corners. That is faster than starting over, and more so on larger maps. It returns the new graph together with the new points table and the new list of polytopes.
 
 The start and the finish stay the last two rows of the points table; the new corners go just before them.
 
-It always uses convex mode, whatever mode the first graph was made with.
+If the graph was made in concave mode, for obstacles with a notch, say so here too: `isConcave` goes before the last input, `..., polytopeToAdd, (1), (-1))`.
 
 ```
 [newVGraph, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...

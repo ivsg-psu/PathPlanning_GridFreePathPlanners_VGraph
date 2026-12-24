@@ -17,6 +17,11 @@
 % - Added TEST cases from 20911 on: answers worked out by hand
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST cases 20912 to 20914: the two costs of a move plus what is
+%   % left to go
+% - Added BUG case 90001: plotting a graph without any edge
 
 % TO-DO:
 % - set up fast mode tests
@@ -392,7 +397,18 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case: plotting a graph in which no point sees another
+figNum = 90001;
+titleString = sprintf('BUG case: a graph without any edge can be plotted');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+pointsWithData = [0 0 1 1 1; 2 0 2 1 0; 2 2 3 1 2; -2 1 4 -1 1; 5 1 5 -1 2];
+cGraph = fcn_VGraph_costCalculate(eye(5), pointsWithData, ('movement distance'), (figNum));
+sgtitle(titleString, 'Interpreter','none');
+
+assert(all(isinf(cGraph),'all')); % staying in place is not a move
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% TEST case: inputs of the wrong kind give this function's own error
 figNum = 20901;
@@ -483,6 +499,109 @@ expectedCosts(edgePositions) = distancesByHand(edgesByHand(:,2));
 cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('distance from finish'), (-1));
 assert(isequal(isinf(cGraph), isinf(expectedCosts)));
 assert(max(abs(cGraph(edgePositions) - expectedCosts(edgePositions))) < 1e-9);
+
+%% TEST case: hand-checked costs of a move plus what is left to go
+figNum = 20912;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked costs of a move plus what is left\n',figNum);
+
+%      4-----3     8-----7
+%  9   |     |     |     |   10       corner 1 is at (0,0), corner 2 at (2,0)
+%      1-----2     5-----6
+pointsWithData = [...
+    0 0 1 1 1; 2 0 2 1 0; 2 2 3 1 0; 0 2 4 1 2; ...
+    4 0 5 2 1; 6 0 6 2 0; 6 2 7 2 0; 4 2 8 2 2; ...
+    -2 1 9 -1 1; 8 1 10 -1 2];
+
+% By hand: [from, to, length] of every edge
+edgesByHand = [...
+    1 2 2; 2 3 2; 3 4 2; 4 1 2; ...
+    5 6 2; 6 7 2; 7 8 2; 8 5 2; ...
+    2 5 2; 3 8 2; 2 8 sqrt(8); 3 5 sqrt(8); ...
+    9 1 sqrt(5); 9 4 sqrt(5); ...
+    10 6 sqrt(5); 10 7 sqrt(5)];
+edgesByHand = [edgesByHand; edgesByHand(:,[2 1 3])]; % Both directions
+edgePositions = sub2ind([10 10], edgesByHand(:,1), edgesByHand(:,2));
+vGraph = eye(10);
+vGraph(edgePositions) = 1;
+
+% By hand: what is left from each point to the finish at (8,1), in a straight
+% line, and along the shortest route around the squares
+straightByHand = sqrt([65 37 37 65 17 5 5 17 100 0]);
+routeByHand = [6 4 4 6 2 0 0 2 6 0] + sqrt(5)*[1 1 1 1 1 1 1 1 2 0];
+
+modesAndRemainders = {...
+    'movement plus distance from finish', straightByHand; ...
+    'movement plus route to finish', routeByHand};
+for ith_mode = 1:2
+    cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, (modesAndRemainders{ith_mode,1}), (-1));
+    remainders = modesAndRemainders{ith_mode,2};
+    expectedCosts = inf(10);
+    expectedCosts(edgePositions) = edgesByHand(:,3) + remainders(edgesByHand(:,2))';
+    assert(isequal(isinf(cGraph), isinf(expectedCosts)));
+    assert(max(abs(cGraph(edgePositions) - expectedCosts(edgePositions))) < 1e-9);
+end
+
+%% TEST case: a greedy planner with 'movement plus route to finish' finds the shortest path
+figNum = 20913;
+fprintf(1,'Figure: %.0f: TEST case, greedy planner compared with the shortest path\n',figNum);
+
+% Random points, of which about a third see each other. The greedy planner
+% takes the cheapest next move each time, and never goes back to a point.
+rng(1);
+numCompared = 0;
+for ith_graph = 1:50
+    numPoints = 12;
+    pointsWithData = [10*rand(numPoints,2) (1:numPoints)' -ones(numPoints,1) zeros(numPoints,1)];
+    isEdge = triu(rand(numPoints)<0.35, 1);
+    vGraph = double(isEdge | isEdge' | eye(numPoints));
+    startID = numPoints - 1;
+
+    % The answer to compare with: MATLAB's own shortest path
+    [fromIDs, toIDs] = find(isEdge);
+    edgeLengths = vecnorm(pointsWithData(fromIDs,1:2) - pointsWithData(toIDs,1:2), 2, 2);
+    [~, shortestLength] = shortestpath(graph(fromIDs, toIDs, edgeLengths, numPoints), startID, numPoints);
+    if isinf(shortestLength)
+        continue % the finish cannot be reached
+    end
+
+    cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement plus route to finish'), (-1));
+    greedyLength = fcn_INTERNAL_walkGreedy(cGraph, pointsWithData(:,1:2), startID);
+    assert(abs(greedyLength - shortestLength) < 1e-9);
+    assert(abs(min(cGraph(startID,:)) - shortestLength) < 1e-9);
+
+    % The straight line can mislead the planner, but never beat that path
+    cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement plus distance from finish'), (-1));
+    greedyLength = fcn_INTERNAL_walkGreedy(cGraph, pointsWithData(:,1:2), startID);
+    assert(greedyLength > shortestLength - 1e-9);
+    numCompared = numCompared + 1;
+end
+assert(numCompared > 30);
+
+%% TEST case: points in one place, and a finish that cannot be reached
+figNum = 20914;
+fprintf(1,'Figure: %.0f: TEST case, points in one place, and a finish that cannot be reached\n',figNum);
+
+% Points 1 and 2 are corners of two touching obstacles, in one place: the
+% move between them is 0 long, and is still a move. The only route goes by
+% both: 3 to 1 (3 long), 1 to 2 (0 long), 2 to 4 (4 long).
+pointsWithData = [3 0 1 1 1; 3 0 2 2 1; 0 0 3 -1 1; 7 0 4 -1 2];
+vGraph = eye(4);
+vGraph([1 3],[1 3]) = 1;
+vGraph([1 2],[1 2]) = 1;
+vGraph([2 4],[2 4]) = 1;
+cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement plus route to finish'), (-1));
+assert(abs(cGraph(3,1) - 7) < 1e-9);
+assert(abs(cGraph(1,2) - 4) < 1e-9);
+assert(abs(cGraph(2,4) - 4) < 1e-9);
+
+% Without the last line the finish cannot be reached: every move costs Inf,
+% and the plot still works
+figure(figNum); clf;
+vGraph(2,4) = 0;
+vGraph(4,2) = 0;
+cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement plus route to finish'), (figNum));
+assert(all(isinf(cGraph),'all'));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fail conditions
 if 1==0
@@ -730,6 +849,29 @@ switch dataSetNumber
 
 end % Ends switch
 end % Ends fcn_INTERNAL_loadExampleData_costCalculate
+
+%% fcn_INTERNAL_walkGreedy
+function walkLength = fcn_INTERNAL_walkGreedy(cGraph, pointsXY, startID)
+% The length of the path of a greedy planner: from each point it makes the
+% cheapest move to a point where it has not been yet, until it is at the
+% finish, the last point. Inf if it gets stuck.
+finishID = size(cGraph,1);
+isVisited = false(1,finishID);
+walkLength = 0;
+currentID = startID;
+while currentID ~= finishID
+    isVisited(currentID) = true;
+    moveCosts = cGraph(currentID,:);
+    moveCosts(isVisited) = Inf;
+    [lowestCost, nextID] = min(moveCosts);
+    if isinf(lowestCost)
+        walkLength = Inf;
+        return
+    end
+    walkLength = walkLength + norm(pointsXY(nextID,:) - pointsXY(currentID,:));
+    currentID = nextID;
+end
+end % Ends fcn_INTERNAL_walkGreedy
 
 %% fcn_INTERNAL_plotPolytopes
 function fcn_INTERNAL_plotPolytopes(polytopes, figNum)

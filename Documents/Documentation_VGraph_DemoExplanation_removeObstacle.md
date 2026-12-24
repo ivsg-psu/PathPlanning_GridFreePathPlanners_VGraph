@@ -26,11 +26,11 @@ demoStartPanel = 4; script_demo_VGraph_removeObstacle
 
 ## The idea
 
-Removing an obstacle takes its corners out of the graph, and may open edges that it blocked. The function finds the blocked edges whose box touches the obstacle's box, and checks only those again.
+Removing an obstacle takes its corners out of the graph, and may open edges that it blocked. Lines that were clear stay clear, so the function checks only blocked lines again, and of those only the ones that came near the removed obstacle.
 
 Use the new points table and the new list of polytopes together: the obstacle IDs in one are places in the other.
 
-It always uses convex mode, whatever mode the first graph was made with.
+If the graph was made in concave mode, for obstacles with a notch, say so here too: `isConcave` goes before the last input, `..., indexOfPolytopeForRemoval, (1), (-1))`.
 
 ```
 [newVGraph, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...

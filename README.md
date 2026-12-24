@@ -65,8 +65,9 @@ Search for this, and you will find!
           <li><a href="#fcn_vgraph_polytopesgenerateallptstable">fcn_VGraph_polytopesGenerateAllPtsTable - turn polytope verticies, as well as user-defined startXY and finishXY, into an Nx5 table of pointsWithData of the form used by visibility calculations and path planners.</li>
           <li><a href="#fcn_vgraph_calculatepointsonlines">fcn_VGraph_calculatePointsOnLines - Checks if points are on polytope boundary lines, within a tolerance</li>
           <li><a href="#fcn_vgraph_convertpolytopetodedupedpoints">fcn_VGraph_convertPolytopetoDedupedPoints - associated duplicated points shared between polytopes to their respective polytopes</li>
-          <li><a href="#fcn_vgraph_findedgeweights">fcn_VGraph_findEdgeWeights -calculates vGraph edge weights using minimum of connected polytope costs (INCOMPLETE) </li>
-          <li><a href="#fcn_vgraph_selfblockedpoints">fcn_VGraph_selfBlockedPoints - determines the points blocked by the obstacle containint testPointData (INCOMPLETE) </li>
+          <li><a href="#fcn_vgraph_classifysharededges">fcn_VGraph_classifySharedEdges - Finds the graph's edges along sides that touching obstacles share, and takes out those that are not traversable</li>
+          <li><a href="#fcn_vgraph_findedgeweights">fcn_VGraph_findEdgeWeights - Calculates the cost of each straight move, around the obstacles and through them </li>
+          <li><a href="#fcn_vgraph_selfblockedpoints">fcn_VGraph_selfBlockedPoints - determines the points blocked by the obstacle containing testPointData </li>
           <li><a href="#fcn_vgraph_polytopepointsinpolytopes">fcn_VGraph_polytopePointsInPolytopes - checks if start or finish point(s) are within polytopes </li>
         </ul>
         <li><a href="#core-functions">Core Functions</li>
@@ -126,7 +127,7 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Use MATLAB R2025b, the release this code is tested on. Other releases have not been tested. Older ones may lack commands this code uses, such as "combinations" in fcn_VGraph_addObstacle. The two unfinished functions, fcn_VGraph_findEdgeWeights and fcn_VGraph_convertPolytopetoDedupedPoints, need the Mapping Toolbox ("extractfield").
+1. Use MATLAB R2025b, the release this code is tested on. Other releases have not been tested. No MATLAB toolbox is needed by the functions of this library.
 
 2. Clone the repo. The easiest way to do this is to use the GitHub desktop application. The direct git command is:
 
@@ -434,10 +435,66 @@ each point has an associated list of polytopes to which it belongs
 %   ids this point is a vertex of
   ```
 
-NOTE: this function does not appear to be completely finished as of 2025_11_08.
-It is unclear where and how it is used. The assumption is that this was used
-to check for situations where gaps closed between polytopes, so that path planners
-could determine whether to count these "joints" as passable or not passable.
+<pre align="center">
+  <img src=".\Images\fcn_VGraph_convertPolytopetoDedupedPoints.png" alt="fcn_VGraph_convertPolytopetoDedupedPoints picture" width="400" height="300">
+  <figcaption>The function fcn_VGraph_convertPolytopetoDedupedPoints finds the corners that touching obstacles share, and which obstacles they belong to.</figcaption>
+</pre>
+
+See the demo script_demo_VGraph_sharedCorners. Path planners can use the shared corners to decide whether to count such "joints" as passable or not passable.
+
+<a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
+
+***
+
+#### fcn_VGraph_classifySharedEdges
+
+Where two obstacles touch along a side, the visibility graph has an edge along that shared side, between the obstacles. This function finds these edges, and classifies them as traversable or not: an edge that is not traversable is taken out of the graph. One answer can be given for the whole map, or one for each pair of obstacles.
+
+Obstacles that meet at a corner only have no shared side: a path can still go from one side of that corner to the other. See the demo script_demo_VGraph_sharedCorners.
+
+ **FORMAT:**
+
+```Matlab
+% FORMAT:
+%
+% [newVGraph, isSharedEdge] = fcn_VGraph_classifySharedEdges(...
+%     vGraph, pointsWithData, polytopes, (isTraversable), (figNum))
+%
+% INPUTS:
+%
+%     vGraph: the visibility graph as an nxn matrix, where n is the number of
+%       rows of pointsWithData
+%
+%     pointsWithData: the nx5 table of all points, as made by
+%       fcn_VGraph_polytopesGenerateAllPtsTable
+%
+%     polytopes: the structure array of obstacles, with the fields xv and yv.
+%       Obstacles may touch, but must not overlap
+%
+%     (optional inputs)
+%
+%     isTraversable: which shared edges can be used. Either 0: none (the
+%       default); 1: all; or a pxp matrix, where p is the number of
+%       obstacles: a 1 in position i,j and in position j,i lets the edges
+%       between obstacles i and j be used, a 0 does not
+%
+%     figNum: a figure number to plot results. If set to -1, skips any input
+%       checking or debugging, no figures will be generated, and sets up code
+%       to maximize speed.
+%
+% OUTPUTS:
+%
+%     newVGraph: the visibility graph, with 0 for the shared edges that are
+%       not traversable
+%
+%     isSharedEdge: an nxn matrix, true for each edge of vGraph that runs
+%       along a shared side, or along a part of one, traversable or not
+  ```
+
+<pre align="center">
+  <img src=".\Images\fcn_VGraph_classifySharedEdges.png" alt="fcn_VGraph_classifySharedEdges picture" width="400" height="300">
+  <figcaption>The function fcn_VGraph_classifySharedEdges, with a path allowed between obstacles 1 and 2 (green), and not between obstacles 1 and 3 (red).</figcaption>
+</pre>
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
@@ -445,59 +502,54 @@ could determine whether to count these "joints" as passable or not passable.
 
 #### fcn_VGraph_findEdgeWeights
 
-Finds costs associated with edges taking into account to/from pairs that
-are on polytopes to inheret the minimum cost of either polytope. The
-eventual goal is to allow edge "through" costs rather than perimeter "go
-around" costs. The goal is to allow path planners to cut through
-obstacles, at least from vertex to vertex, if cutting through is less
-costly than going around. NOTE: this function is not yet done.
+Finds the cost of every straight move between two points of the map, both around the obstacles and through them, so that a path planner can cut through an obstacle, from corner to corner, where that costs less than going around.
+
+* A line in free space, or along the side of an obstacle, costs its length.
+* A line through one obstacle, from corner to corner, costs (1 + cost) times its length, where cost is the obstacle's own field.
+* Any other line has no edge: its cost is Inf.
+
+See the demo script_demo_VGraph_throughOrAround. If no obstacle may be entered, use fcn_VGraph_costCalculate instead.
 
  **FORMAT:**
 
 ```Matlab
 % FORMAT:
-% [costGraph, visibilityGraph] = fcn_VGraph_findEdgeWeights...
+% [cGraph, vGraph] = fcn_VGraph_findEdgeWeights...
 % (polytopes, pointsWithData, gapSize, (figNum))
 %
 % INPUTS:
 %
-%   polytopes:
+%   polytopes: a structure array of obstacles, with the fields vertices, xv,
+%       yv and cost, as made by the MapGen library. Obstacles may have
+%       notches
 %
-%   pointsWithData: the point matrix of all point that can be in the route, except the start and finish where
-%       each row is a single point vector with data
-%           x-coordinate
-%           y-coordinate
-%           point id
-%           obstacle id (-1 if none)
-%           is beginning/end of polytope (1 if yes, 0 if no)
+%   pointsWithData: the table of all points that can be in the route, with or
+%       without the start and the finish, as made by
+%       fcn_VGraph_polytopesGenerateAllPtsTable
 %
-%   gapSize: size of gaps between polytopes
+%   gapSize: size of gaps between polytopes. It does not change the result.
+%       It is kept so that older calls still work
 %
 %   (optional inputs)
 %
 %   figNum: a figure number to plot results. If set to -1, skips any
 %   input checking or debugging, no figures will be generated, and sets
-%   up code to maximize speed. As well, if given, this forces the
-%   variable types to be displayed as output and as well makes the input
-%   check process verbose
+%   up code to maximize speed.
 %
 % OUTPUTS:
 %
-%    costGraph: the cost graph matrix. A cost matrix is an nxn matrix where n is
-%      the number of points (nodes) in the map including the start and goal.
-%      The value of element i-j is the cost of routing from i to j.
+%    cGraph: the cost graph, an nxn matrix, where n is the number of rows of
+%      pointsWithData. The value of element i-j is the cost of moving in a
+%      straight line from i to j, and Inf if there is no such move
 %
-%    visibilityGraph: the original visibility matrix
-%    corresponding to pointsWithData and the polytopes passed into the fcn
+%    vGraph: the visibility graph of the same points. A line through an
+%      obstacle is 0 here, and has a cost in cGraph
   ```
 
 <pre align="center">
 <img src=".\Images\fcn_VGraph_findEdgeWeights.png" alt="fcn_VGraph_findEdgeWeights picture" width="400" height="300">
-<figcaption>The function fcn_VGraph_findEdgeWeights is a method to inheret VGraph edge weights by taking the minimum of the polytope cost of either the from or to polytope vertex.</figcaption>
-<!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
+<figcaption>The function fcn_VGraph_findEdgeWeights gives free lines (green) their length as cost, and lines through an obstacle (dashed) a higher cost, written on the line.</figcaption>
 </pre>
-
-NOTE: this function does not appear to be completely finished as of 2025_11_08. At least, the edge costs do not plot in different colors.
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
@@ -513,7 +565,7 @@ determines the points blocked by the obstacle containing testPointData
 % FORMAT:
 %
 % [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
-% fcn_VGraph_selfBlockedPoints(polytopes, testPointData, pointsWithData, (figNum))
+% fcn_VGraph_selfBlockedPoints(polytopes, testPointData, pointsWithData, (isConcave), (figNum))
 %
 % INPUTS:
 %
@@ -533,6 +585,10 @@ determines the points blocked by the obstacle containing testPointData
 %   pointsWithData: p-by-5 matrix of all the points except start and finish
 %
 %   (optional inputs)
+%
+%   isConcave: set a 1 for an obstacle with a notch: corners seen across the
+%       notch are then not blocked. To give it, give figNum after it too. A
+%       call with figNum right after the required inputs still works.
 %
 %   figNum: a figure number to plot results. If set to -1, skips any
 %       input checking or debugging, no figures will be generated, and sets
@@ -556,8 +612,6 @@ determines the points blocked by the obstacle containing testPointData
 <figcaption>The function fcn_VGraph_selfBlockedPoints identifies points on a polytope containing a test vertex that are not visible from that vertex.</figcaption>
 <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
-
-NOTE: this function does not appear to be completely finished as of 2025_11_08. At least, the edge costs do not plot in different colors.
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
@@ -845,8 +899,9 @@ rather than local intersection truth tables.
 #### fcn_VGraph_addObstacle
 
 Recalculates the visibility graph after adding a polytope without
-recalculating the entire visibility graph.  This is accomplished using
-an AABB check as a coarse check. This function also recalculates the
+recalculating the entire visibility graph.  Only the lines that the new
+obstacle could block, and the lines to and from its corners, are checked.
+This function also recalculates the
 pointsWithData, startPointData, finishPointData, and polytopes data
 structures as these are also affected by the addition of an obstacle.
 See the demo script_demo_VGraph_addObstacle for what changes in the graph.
@@ -863,7 +918,7 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 % FORMAT:
 %     [newVisibilityMatrix, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...
 %     fcn_VGraph_addObstacle(...
-%     visibilityMatrix, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAdd, (figNum))
+%     visibilityMatrix, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAdd, (isConcave), (figNum))
 %
 % INPUTS:
 %
@@ -890,6 +945,10 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 %     polytopeToAdd - struct of the polytope to add
 %
 %     (optional inputs)
+%
+%     isConcave: set a 1 if the graph was made with isConcave = 1, for
+%         obstacles with a notch. To give it, give figNum after it too. A
+%         call with figNum right after the required inputs still works.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -921,8 +980,8 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 #### fcn_VGraph_removeObstacle
 
   Recalculates the visibility graph after deleting a polytope without
-  recalculating the entire visibility graph.  This is accomplished using
-  an AABB check as a coarse check. This function also recalculates the
+  recalculating the entire visibility graph.  Only the lines that the removed
+  obstacle could have blocked are checked. This function also recalculates the
   pointsWithData, startPointData, finishPointData, and polytopes data
   structures as these are also affected by the removal of an obstacle.
 
@@ -941,7 +1000,7 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 %
 % [newVisibilityMatrix, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...
 %     fcn_VGraph_removeObstacle(...
-%     visibilityMatrix, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolytopeForRemoval, (figNum))
+%     visibilityMatrix, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolytopeForRemoval, (isConcave), (figNum))
 %
 % INPUTS:
 %
@@ -968,6 +1027,10 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 %     indexOfPolytopeForRemoval: the index of the polytope to be removed in the polytopes struct array
 %
 %     (optional inputs)
+%
+%     isConcave: set a 1 if the graph was made with isConcave = 1, for
+%         obstacles with a notch. To give it, give figNum after it too. A
+%         call with figNum right after the required inputs still works.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -1084,7 +1147,7 @@ structure. See the demo script_demo_VGraph_roomToGrow for what the numbers mean.
 
 #### fcn_VGraph_costCalculate
 
-The function fcn_VGraph_costCalculate calculates a cost graph given the visibility graph, the point data, and optional user-specified cost criteria.
+The function fcn_VGraph_costCalculate calculates a cost graph given the visibility graph, the point data, and optional user-specified cost criteria. See the demos script_demo_VGraph_edgeCosts and script_demo_VGraph_lookAhead.
 
 <pre align="center">
   <img src=".\Images\fcn_VGraph_costCalculate.png" alt="fcn_VGraph_costCalculate picture" width="400" height="300">
@@ -1129,14 +1192,25 @@ The function fcn_VGraph_costCalculate calculates a cost graph given the visibili
 %      modeString: a string allowing user to specify the cost criterion.
 %      Allowable values include:
 %
-%          'distance from finish': the cost of a to/from edge is specified
-%          as the distance of the "from" destination to the finish. This is
-%          typically the heruistic cost for A-star, greedy, and similar
-%          planners.
+%          'distance from finish' (the default): the straight-line distance
+%          from the "to" point of the edge to the finish. This is typically
+%          the heuristic cost for A-star, greedy, and similar planners.
 %
 %          'movement distance': the distance between the from and to point
 %          on each edge is the cost of the edge. This is the cost according
 %          to classic path planners.
+%
+%          'movement plus distance from finish': the sum of the two above.
+%          It is a guess of the whole way to the finish by this edge, since
+%          obstacles can block the straight line. The guess is never too long.
+%
+%          'movement plus route to finish': the length of the edge, plus the
+%          length of the shortest route along the graph from its "to" point
+%          to the finish. A greedy planner that uses it finds the shortest
+%          path, as Dijkstra's algorithm does. Inf if no route leads from
+%          the "to" point to the finish.
+%
+%          The finish is the last row of pointsWithData.
 % 
 %      figNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
@@ -1240,7 +1314,7 @@ for any function to view function details.
 
 ### Demos
 
-Running script_demo_VGraph opens a menu of nine demos. Each plays as a few panels in one figure: the arrow keys step through them, and q ends the demo. Click a demo in the menu, type its number, or press Enter for the next one not yet shown.
+Running script_demo_VGraph opens a menu of twelve demos. Each plays as a few panels in one figure: the arrow keys step through them, and q ends the demo. Click a demo in the menu, type its number, or press Enter for the next one not yet shown.
 
 | # | Demo | Script | Explained in |
 |---|---|---|---|
@@ -1253,6 +1327,9 @@ Running script_demo_VGraph opens a menu of nine demos. Each plays as a few panel
 | 7 | Turn the graph into costs for a path planner | script_demo_VGraph_edgeCosts | [edgeCosts](Documents/Documentation_VGraph_DemoExplanation_edgeCosts.md) |
 | 8 | Find how far obstacles can grow before an edge is blocked | script_demo_VGraph_roomToGrow | [roomToGrow](Documents/Documentation_VGraph_DemoExplanation_roomToGrow.md) |
 | 9 | Check points inside, on and outside an obstacle | script_demo_VGraph_pointsInObstacles | [pointsInObstacles](Documents/Documentation_VGraph_DemoExplanation_pointsInObstacles.md) |
+| 10 | Decide between going through an obstacle and around it | script_demo_VGraph_throughOrAround | [throughOrAround](Documents/Documentation_VGraph_DemoExplanation_throughOrAround.md) |
+| 11 | Find the corners and sides that touching obstacles share | script_demo_VGraph_sharedCorners | [sharedCorners](Documents/Documentation_VGraph_DemoExplanation_sharedCorners.md) |
+| 12 | Judge each move by what is left to go | script_demo_VGraph_lookAhead | [lookAhead](Documents/Documentation_VGraph_DemoExplanation_lookAhead.md) |
 
 Once script_demo_VGraph has run, each demo can also be started by its name.
 

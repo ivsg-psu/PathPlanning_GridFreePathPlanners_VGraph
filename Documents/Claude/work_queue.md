@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-24)
-Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L001 · R001
+Next IDs: Q036 · S001 · W031 · D021 · T003 · B003 · L003 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -17,26 +17,11 @@ Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L001 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 02:39*
+*As of: 2026-12-24 15:13*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-### #1 The demos, the README and the concave-mode fix reach everyone
-*All cards' work is on one branch. In scratch copies, with the libraries installed here: 331 of 331 test cases and all nine demos pass, and so do the checks of the lab's release check. Sean has seen the demos: "they look very good!"*
-- **Status:** Waiting
-- **Waits on:** Sean's merge of `claude/2026-12-23-demo-menu`, then the release by Sean.
-- **Goal:** G2
-- **What:** One merge (decisions D006 to D014), then the release VGraph_v2026_12_24.
-- **Why:** Other repos get VGraph only through its releases.
-- **How:** Claude's message has the merge request (MRG5) and the release notes to paste.
-- **Then:** Claude checks that `main` holds the branch, and closes this card.
-- **Next by:** Sean
-- **Next:** Discard the four old demo outputs in GitHub Desktop, review, merge, then make the release.
-- **Sean's part:** Light: review, merge and release.
-- **Duration:** Sean 20 min
-- **Can start:** now
-- **As of:** 2026-12-24 02:39
-- **ID:** W017
+**No open cards once this file is on `main`.** Until then, one step is left, and it is Sean's: merge `claude/2026-12-24-clean-before-merge`, then make the release VGraph_v2026_12_24b (W025, under Finished).
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -54,12 +39,27 @@ Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L001 · R001
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- L001 (Sean, 2026-12-24 02:47) "please add a rule to leave no uncommitted changes in a branch if it's being merged." → proposed layer: skill `git-workflow` §2 and §3 step 3, for all repos; in force here now (CLAUDE.md, Git). Why: MRG5 was posted while four files from the old main demo were still uncommitted, and Sean had to ask what to do with them.
+- L002 (Sean, 2026-12-24 14:02) "Generally, releases should be done when there's no known bugs and all demos and testing have passed." → proposed layer: skill `git-workflow` §3 step 8, for all repos; in force here now (CLAUDE.md, Git). Why: Claude asked for a release while two new demos had not been seen and a fresh install had not been tested.
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-24 W030 Answered REQ_AStar_W013. AStar found B001 on its own, for obstacles that touch at a corner only; its case is now BUG case 90007. On 150 random maps of touching squares, 0 of 46,912 clear lines run through an obstacle, and both modes agree. The receipt says Taken; once the release is out, it needs its Done line with the release name.
+- 2026-12-24 B002 Fixed: a map without any obstacle, given as `[]`, stopped `fcn_VGraph_clearAndBlockedPoints` and the whole-graph function (reported in REQ_AStar_W013). **Cause:** the code read fields of `[]`. **Fix:** an empty input becomes an empty structure array. **Guard:** BUG cases 90006 (one point) and 90003 (whole graph). Confirmed first by failing tests.
+- 2026-12-24 W025 The merge and release of everything from W021 on. Written before the merge, so that no second merge is needed to record it: if this line is on `main`, the merge is done. The release VGraph_v2026_12_24b follows it; to check it, look for that tag with `git log --tags --oneline`. Until it exists, installers still get VGraph_v2026_12_24, which has the faults of W021 and B001.
+- 2026-12-24 T002 Sean looked at demo 11's new panels and the solid lines: "They look good" (15:13).
+- 2026-12-24 B001 Fixed: in convex mode, lines through an obstacle were clear if one end was the corner of an obstacle that touches it. Found by Claude while studying W028; it is in every release so far. **Cause:** the rule for lines inside an obstacle compares obstacle IDs, and the corner of a touching obstacle has another ID. On gap-free maps from MapGen, rounded corners also blocked shared sides, or one direction of a line. **Fix:** `fcn_VGraph_clearAndBlockedPoints` checks for lines inside in both modes, and leaves out crossings that come from rounding. A point inside an obstacle still sees its corners in convex mode, since BoundedAStar's planner relies on it (read there). On 63 maps with gaps, 0 of 287,216 graph entries changed. **Guard:** BUG case 90005 and TEST case 20921 (one point), BUG cases 90001 and 90002 (whole graph). Confirmed first by failing tests.
+- 2026-12-24 W029 All demos draw solid lines only (D019): nine lines in nine demos changed.
+- 2026-12-24 W028 The new function `fcn_VGraph_classifySharedEdges` finds the edges along sides that touching obstacles share, and takes out those that are not traversable, for the whole map or per pair of obstacles (D019, D020). Demo 11 shows it in panels 5 to 7. Not covered: obstacles that meet at a corner only. Guard: its test script, 15 cases.
+- 2026-12-24 W027 A fresh install from an empty folder works (Q030 A): six libraries at their newest releases, then demo 1 played.
+- 2026-12-24 W026 `fcn_VGraph_costCalculate` has two more costs, which add what is left to go to each move (Q031, D018), and demo 12 shows them. A greedy planner with the real route found the shortest path on all 200 random maps tried; with the straight line it took a longer one on 114, by up to 33 %. Also fixed: plotting a graph without any edge, and a wrong line in the help. Confirmed first by failing tests. Guard: TEST cases 20912 to 20914 and BUG case 90001 in its test script.
+- 2026-12-24 W024 BoundedAStar confirmed the mistaken -1 and corrected it on a branch, as its own W018 (receipt read 13:59). By its test, the results of that script are the same either way. Its merge is BoundedAStar's work; nothing is left to do here.
+- 2026-12-24 W023 Both functions are finished (on the branch of W025). `fcn_VGraph_findEdgeWeights`: a free line costs its length, a line through one obstacle (1 + cost) times its length. The meaning of `cost` was taken from MapGen and from both through planners of BoundedAStar, not decided anew. `fcn_VGraph_convertPolytopetoDedupedPoints` now plots; its result was right. No toolbox is needed any more. Demos 10 and 11 are new. Guard: TEST cases from 20911 on in both test scripts.
+- 2026-12-24 W022 Measured: updating the graph was slower than starting over (40 obstacles: add 0.25 s, remove 1.2 s, starting over 0.07 s). Now add takes 0.01 s and remove 0.04 s; with 90 obstacles 0.02 s and 0.12 s against 0.68 s.
+- 2026-12-24 W021 Adding, removing and self-blocked points take `isConcave` (on the branch of W025). Confirmed first by failing tests. Older calls, with `figNum` right after the required inputs, still work. On random maps with and without notches, the graphs equal those computed from scratch. Guard: BUG cases 90005 (add), 90008 (remove), 90001 (self-blocked).
+- 2026-12-24 W017 The demo menu, the README and the concave-mode fix are merged (ae69c5a) and released by Sean as VGraph_v2026_12_24. Checked: the tag is on that commit, which is `main`. Before the merge, 331 of 331 test cases and all nine demos passed in scratch copies.
 - 2026-12-24 T001 Sean looked at all nine demos: "Sean just reviewed them all - they look very good!" (Q028)
 - 2026-12-24 W019 In concave mode, `fcn_VGraph_clearAndBlockedPoints` blocks lines inside an obstacle (on the branch of W017). Confirmed first by a failing test. The whole-graph function now gets the check from there: on 40 random maps (1,646 points) no entry of the graph changed. No planner relies on the old result: BoundedAStar's calls it in convex mode only, and Greedy never calls it directly (read in both repos). Guard: BUG case 90004 in its test script.
 - 2026-12-24 W020 Both unfinished functions stay (Q023 A). `fcn_VGraph_findEdgeWeights` no longer turns concave mode on by mistake. Finishing them is still in the TO-DO list of the main demo.

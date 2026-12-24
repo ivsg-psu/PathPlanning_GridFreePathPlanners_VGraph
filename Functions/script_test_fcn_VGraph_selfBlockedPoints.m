@@ -30,6 +30,10 @@
 % - Added TEST case 20901: inputs of the wrong kind are rejected
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added cases:
+%   % an obstacle with a notch (BUG 90001)
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -262,6 +266,37 @@ end
 setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
 setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
 assert(isequal(errorIDs, expectedIDs));
+
+%% BUG case: on an obstacle with a notch, corners seen across the notch are not blocked
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case, corners of an obstacle with a notch\n',figNum);
+
+%   8---7      4---3
+%   |   |      |   |
+%   |   6------5   |
+%   1--------------2
+clear polytopes
+polytopes(1).vertices = [0 0; 6 0; 6 4; 4 4; 4 2; 2 2; 2 4; 0 4; 0 0];
+flagIsNonConvex = 1;
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, (flagIsNonConvex));
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+
+% By hand: corner 4 sees its neighbors 3 and 5, and 6 and 7 across the notch
+testPointData = pointsWithData(4,:);
+isConcave = 1;
+[~, ~, blockedPoints] = fcn_VGraph_selfBlockedPoints(polytopes, testPointData, pointsWithData, (isConcave), (-1));
+assert(isequal(blockedPoints(:,3)', [1 2 8]));
+
+% Convex mode, the default, still blocks every corner but the neighbors, in
+% the older way to call and in the newer
+[~, ~, blockedPoints] = fcn_VGraph_selfBlockedPoints(polytopes, testPointData, pointsWithData, (-1));
+assert(isequal(blockedPoints(:,3)', [1 2 6 7 8]));
+[~, ~, blockedPoints] = fcn_VGraph_selfBlockedPoints(polytopes, testPointData, pointsWithData, ([]), (-1));
+assert(isequal(blockedPoints(:,3)', [1 2 6 7 8]));
+
+% The first and the last corner are neighbors
+[~, ~, blockedPoints] = fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(8,:), pointsWithData, (-1));
+assert(isequal(blockedPoints(:,3)', 2:6));
 
 %% Fail conditions
 if 1==0

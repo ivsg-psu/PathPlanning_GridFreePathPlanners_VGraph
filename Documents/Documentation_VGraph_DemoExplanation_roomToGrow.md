@@ -39,7 +39,7 @@ dilationRobustness = fcn_VGraph_generateDilationRobustnessMatrix(...
 
 ## The last panel
 
-![The last panel of the demo: two obstacles and every edge, red where one side has no room, orange dashed where there is less room than in the gap, green otherwise](../Images/DemoExplanation_roomToGrow_lastPanel.png)
+![The last panel of the demo: two obstacles and every edge, red where one side has no room, orange where there is less room than in the gap, green otherwise](../Images/DemoExplanation_roomToGrow_lastPanel.png)
 
 ## Try this
 

@@ -13,6 +13,8 @@
 ## Git
 - GitHub: ivsg-psu/PathPlanning_GridFreePathPlanners_VGraph
 - **Git mode: branch mode**   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json. To switch modes, the repo owner runs the kit's update_repo_kit.ps1 -GitMode branch (or owner): it changes this line and the settings together, keeping the repo's own rules. Details: skill git-workflow. -->
+- **No uncommitted changes in a branch that is being merged** (Sean Brennan, L001). Right before posting a merge request, Claude runs `git status` and settles every file it lists: Claude's own changes are committed; for a change Claude did not make, Claude asks Sean first (a clickable question: commit it, or Sean discards it in GitHub Desktop). The request goes out only when `git status` lists nothing, and says so.
+- **A release only when nothing is pending** (Sean Brennan, L002): Claude asks for a release only when every task that can be done is done, no bug is known, and all demos and tests have passed, with Sean's look at new demos included.
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: no LargeData/ yet; Claude reminds them after major data changes and weekly.
 
 ## Purpose
@@ -25,13 +27,13 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 331 of 331 cases; parts 1, 5, 7 and 8 go online).
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 370 of 370 cases; parts 1, 5, 7 and 8 go online).
 - Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
 
 ## Layout (IVSG template release v1.7)
-- `DemoScripts/`: the nine demos of the menu, one script each; each has `Documents/Documentation_VGraph_DemoExplanation_<topic>.md` and a last-panel picture in `Images/`. Rules: the Templates repo's `Documentation_Templates_DemoScripts.md`.
+- `DemoScripts/`: the twelve demos of the menu, one script each; each has `Documents/Documentation_VGraph_DemoExplanation_<topic>.md` and a last-panel picture in `Images/`. Rules: the Templates repo's `Documentation_Templates_DemoScripts.md`.
 - `Documents/Documentation_VGraph_ReleaseNotes.md`: notes of past releases; the one in progress is in the header of `script_demo_VGraph.m`.
 
 ## Single sources ("one list in one place")
@@ -42,6 +44,7 @@ Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the 
 ## Conventions for this repo
 - Units: any one unit of length per map; plot labels name none (Sean Brennan, D008).
 - Input checks: MATLAB's own functions, each error with its own ID, `VGraph:<function>:<what>`; never `fcn_DebugTools_checkInputsToFunctions` (D008).
+- Demos draw solid lines only, told apart by color and width, never dotted or dashed (Sean Brennan, D019).
 - Tests write only into `tempdir`, and find data by name through the path (D008).
 - Axes: UNCONFIRMED; x and y in a plane, with no compass direction stated. (from README.md)
 - `vGraph(i,j)` is 1 when point j is visible from point i: rows are "from", columns are "to". (from Functions/fcn_VGraph_plotVGraph.m, README.md)
@@ -72,14 +75,17 @@ Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the 
 ## Gotchas
 Running (checked 2026-12-23: neither the demos nor the tests change a tracked file, but for the installer):
 - The first install in a session overwrites `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest copy, and deletes older library versions in `Utilities/`. (from Installer/fcn_DebugTools_autoInstallRepos.m:332,401)
+- `script_test_fcn_VGraph_demoPanels`, case 20017, counts frames by the clock and can fail when many MATLABs run at once (2026-12-24): run part 6 again on its own before looking for a fault.
 - The suite appends to `script_test_fcn_VGraph_all_stdout.txt`, which git ignores. (Functions/script_test_all_functions.m:47)
 - MapGen refuses a concave polytope unless its non-convex input is set: `fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, 1)`.
 - A line inside an obstacle crosses no side. `fcn_VGraph_clearAndBlockedPoints` marks it by adding 1 to its whole row of `D`; the whole-graph function relies on that.
+- In convex mode, a point inside an obstacle sees its corners, on purpose: BoundedAStar's bounded planner lets a path start inside. (TEST case 20921 of `fcn_VGraph_clearAndBlockedPoints`)
+- MapGen rounds the corners of gap-free maps, so touching obstacles overlap by up to about 5e-7 of the map. Compare places with a tolerance, and test with such a map (`haltonset`, [11 21]), not only with hand-made ones.
 
 Reading the code:
 - Known answers are in the BUG cases and in the TEST cases from 20911 on; most older cases check only types and sizes.
-- `isConcave`: any nonzero value turns concave mode on, not only 1. A -1 meant as `figNum` does so when `isConcave` is left out: give both, `([]), (-1)`.
-- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their calls to `fcn_VGraph_clearAndBlockedPoints`)
-- A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` rely on it, and a removal renumbers the IDs (W011).
+- `isConcave`: any nonzero value turns concave mode on, not only 1. In `fcn_VGraph_clearAndBlockedPoints` and its global version, a -1 meant as `figNum` does so when `isConcave` is left out: give both, `([]), (-1)`.
+- `fcn_VGraph_addObstacle`, `fcn_VGraph_removeObstacle` and `fcn_VGraph_selfBlockedPoints` take `(isConcave), (figNum)` or, in the older way to call, `(figNum)` alone: a single option is always `figNum`. Give `isConcave` = 1 if the graph was made with it.
+- A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` relies on it, and a removal renumbers the IDs (W011).
 - `fcn_VGraph_addObstacle` gives an added obstacle's last vertex begin/end code 1, as its header says, where the table builder gives 2. No function here was found to depend on the difference.
-- `fcn_VGraph_findEdgeWeights` is unfinished, by its own TO-DO. (from its lines 105-107)
+- An obstacle's `cost` is the fraction by which moving inside is harder than in free space: a move through costs (1 + cost) times its length. (from fcn_MapGen_polytopesSetCosts, and both through planners of BoundedAStar)

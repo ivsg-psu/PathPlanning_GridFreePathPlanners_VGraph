@@ -1,6 +1,7 @@
 %% script_demo_VGraph_edgeCosts
-% Demo: turn a visibility graph into a cost graph, in the two ways the
-% library offers, and see how a path planner uses each.
+% Demo: turn a visibility graph into a cost graph, in the two basic
+% ways, and see how a path planner uses each. (Demo lookAhead shows the two
+% ways that combine them.)
 %
 % How to run: first run script_demo_VGraph from the repo root (it installs
 % the libraries and puts this repo's folders on the path), then either
@@ -76,7 +77,7 @@ numPoints = size(pointsWithData,1);
 isConcave = [];
 vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
 
-% The function this demo shows, with its two kinds of cost. An entry of
+% The function this demo shows, with its two basic kinds of cost. An entry of
 % Inf means there is no edge.
 costOfMoving = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement distance'), (-1));
 costToFinish = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('distance from finish'), (-1));
@@ -173,7 +174,7 @@ if stage >= 2 && stage <= 4
 end
 if 4 == stage
     for nextID = sceneData.NextIDs
-        remainingLine = plot(demoAxes, [pointsWithData(nextID,1) finishXY(1)], [pointsWithData(nextID,2) finishXY(2)], ':', ...
+        remainingLine = plot(demoAxes, [pointsWithData(nextID,1) finishXY(1)], [pointsWithData(nextID,2) finishXY(2)], '-', ...
             'Color', [0.85 0.33 0.1], 'LineWidth', 1.5, 'DisplayName', 'Straight on to the finish');
         if nextID ~= sceneData.NextIDs(1)
             set(remainingLine, 'HandleVisibility', 'off');

@@ -40,15 +40,26 @@ function cGraph = ...
 %      modeString: a string allowing user to specify the cost criterion.
 %      Allowable values include:
 %
-%          'distance from finish': the cost of a to/from edge is specified
-%          as the distance of the "from" destination to the finish. This is
-%          typically the heruistic cost for A-star, greedy, and similar
-%          planners.
+%          'distance from finish' (the default): the straight-line distance
+%          from the "to" point of the edge to the finish. This is typically
+%          the heuristic cost for A-star, greedy, and similar planners.
 %
 %          'movement distance': the distance between the from and to point
 %          on each edge is the cost of the edge. This is the cost according
 %          to classic path planners.
-% 
+%
+%          'movement plus distance from finish': the sum of the two above.
+%          It is a guess of the whole way to the finish by this edge, since
+%          obstacles can block the straight line. The guess is never too long.
+%
+%          'movement plus route to finish': the length of the edge, plus the
+%          length of the shortest route along the graph from its "to" point
+%          to the finish. A greedy planner that uses it finds the shortest
+%          path, as Dijkstra's algorithm does. Inf if no route leads from
+%          the "to" point to the finish.
+%
+%          The finish is the last row of pointsWithData.
+%
 %      figNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
 %      up code to maximize speed.
@@ -96,6 +107,13 @@ function cGraph = ...
 % - Input checks use MATLAB's own functions, not
 %   % fcn_DebugTools_checkInputsToFunctions
 % - Plot labels no longer name a unit: maps may use any one unit
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added two costs: the move plus the straight line to the finish, and the
+%   % move plus the shortest route to the finish
+% - Header: 'distance from finish' is measured from the "to" point, not from
+%   % the "from" point. The code always did so
+% - Fixed bug where plotting a graph without any edge stopped with an error
 
 % TO-DO:
 % 
@@ -262,6 +280,31 @@ switch lower(modeString)
         cGraph = inf(nVertices,nVertices);
         cGraph(vGraphNoDiagonal==1) = templateMatrix(vGraphNoDiagonal==1);
 
+    case {'movement plus distance from finish', 'movement plus route to finish'}
+        % Remove the diagonal terms
+        vGraphNoDiagonal = vGraph;
+        vGraphNoDiagonal(eye(nVertices)==1) = 0;
+
+        allPointsXY = pointsWithData(:,1:2);
+        rawIndices = find(vGraphNoDiagonal==1);
+        [fromIndices,toIndices] = ind2sub([nVertices nVertices], rawIndices);
+        edgeLengths = sum((allPointsXY(fromIndices,:)-allPointsXY(toIndices,:)).^2,2).^0.5;
+
+        % What is left to go from each point to the finish, the last point
+        if strcmpi(modeString,'movement plus distance from finish')
+            leftToGo = sum((allPointsXY-finishXY).^2,2).^0.5;
+        else
+            % The shortest routes from all points to the finish are found in
+            % one step, as routes from the finish along the edges turned
+            % around. The edges are given as a list, since digraph would read
+            % a length of 0 (corners in one place) in a matrix as "no edge"
+            turnedGraph = digraph(toIndices, fromIndices, edgeLengths, nVertices);
+            leftToGo = distances(turnedGraph, nVertices)';
+        end
+
+        cGraph = inf(nVertices,nVertices);
+        cGraph(rawIndices) = edgeLengths + leftToGo(toIndices);
+
     otherwise
         warning('backtrace','on');
         warning('The modeString input: %s is not yet defined. Throwing error.',modeString);
@@ -354,6 +397,9 @@ if flag_do_plots
         fromIndex = edgeFrom(ith_edge);
         toIndex = edgeTo(ith_edge);
         thisCost = cGraph(fromIndex, toIndex);
+        if isinf(thisCost)
+            continue % An edge from which the finish cannot be reached has no color
+        end
         midpoint = (pointsWithData(fromIndex,1:2) + pointsWithData(toIndex,1:2))/2;
         edgeToPlot = [midpoint; pointsWithData(toIndex,1:2); nan(1,2)];
         dataToPlot = [...
@@ -361,28 +407,28 @@ if flag_do_plots
             [edgeToPlot thisCost*ones(3,1)]]; %#ok<AGROW>
     end
 
-    costs = dataToPlot(:,3);
-    costsNotInf = costs(~isinf(costs));
-    maxPlotData = max(costsNotInf);
-    normalizedDataToPlot = dataToPlot;
-    normalizedDataToPlot(:,3) = normalizedDataToPlot(:,3)./maxPlotData;
+    if ~isempty(dataToPlot) % A graph without any edge has no costs to show
+        maxPlotData = max(dataToPlot(:,3));
+        normalizedDataToPlot = dataToPlot;
+        normalizedDataToPlot(:,3) = normalizedDataToPlot(:,3)./maxPlotData;
 
-    clear plotFormat
-    plotFormat.LineStyle = '-';
-    plotFormat.LineWidth = 5;
-    plotFormat.Marker = '.';
-    plotFormat.MarkerSize = 10;
+        clear plotFormat
+        plotFormat.LineStyle = '-';
+        plotFormat.LineWidth = 5;
+        plotFormat.Marker = '.';
+        plotFormat.MarkerSize = 10;
 
-    colormap(gca,reducedGreenToRedColorMap);
-    fcn_plotRoad_plotXYI([normalizedDataToPlot(:,1) normalizedDataToPlot(:,2) normalizedDataToPlot(:,3)], (plotFormat), (reducedGreenToRedColorMap), (figNum));
+        colormap(gca,reducedGreenToRedColorMap);
+        fcn_plotRoad_plotXYI([normalizedDataToPlot(:,1) normalizedDataToPlot(:,2) normalizedDataToPlot(:,3)], (plotFormat), (reducedGreenToRedColorMap), (figNum));
 
-    h_colorbar = colorbar;
-    Nticks = length(h_colorbar.Ticks);
-    h_colorbar.Ticks = linspace(0, 1, Nticks) ; %Create ticks from zero to 1
-    colorbarValues   = round(linspace(0, maxPlotData, Nticks),2);
-    h_colorbar.TickLabels = num2cell(colorbarValues) ;    % Replace the labels of ticks with numbers
-    % h_colorbar.TickLabels{end} = 'inf'; % Top number is reserved for infinity
-    h_colorbar.Label.String = 'Cost (normalized)';
+        h_colorbar = colorbar;
+        Nticks = length(h_colorbar.Ticks);
+        h_colorbar.Ticks = linspace(0, 1, Nticks) ; %Create ticks from zero to 1
+        colorbarValues   = round(linspace(0, maxPlotData, Nticks),2);
+        h_colorbar.TickLabels = num2cell(colorbarValues) ;    % Replace the labels of ticks with numbers
+        % h_colorbar.TickLabels{end} = 'inf'; % Top number is reserved for infinity
+        h_colorbar.Label.String = 'Cost (normalized)';
+    end
 
     title('');
 
