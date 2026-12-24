@@ -17,26 +17,11 @@ Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L002 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 02:39*
+*As of: 2026-12-24 02:48*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-### #1 The demos, the README and the concave-mode fix reach everyone
-*Merged by Sean (ae69c5a); `main` holds the same files as the branch. The release is left. In scratch copies, with the libraries installed here: 331 of 331 test cases and all nine demos pass, and so do the checks of the lab's release check. Sean has seen the demos: "they look very good!"*
-- **Status:** Waiting
-- **Waits on:** the release VGraph_v2026_12_24, by Sean.
-- **Goal:** G2
-- **What:** The release, from `main`.
-- **Why:** Other repos get VGraph only through its releases.
-- **How:** The notes to paste are in Claude's message of 2026-12-24, 2:40 AM, and in `Documents/Documentation_VGraph_ReleaseNotes.md`.
-- **Then:** Claude closes this card.
-- **Next by:** Sean
-- **Next:** Make the release on GitHub.
-- **Sean's part:** Light: make the release.
-- **Duration:** Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-24 02:47
-- **ID:** W017
+*No open cards.*
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -60,6 +45,7 @@ Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L002 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-24 W017 The demo menu, the README and the concave-mode fix are merged (ae69c5a) and released by Sean as VGraph_v2026_12_24. Checked: the tag is on that commit, which is `main`. Before the merge, 331 of 331 test cases and all nine demos passed in scratch copies.
 - 2026-12-24 T001 Sean looked at all nine demos: "Sean just reviewed them all - they look very good!" (Q028)
 - 2026-12-24 W019 In concave mode, `fcn_VGraph_clearAndBlockedPoints` blocks lines inside an obstacle (on the branch of W017). Confirmed first by a failing test. The whole-graph function now gets the check from there: on 40 random maps (1,646 points) no entry of the graph changed. No planner relies on the old result: BoundedAStar's calls it in convex mode only, and Greedy never calls it directly (read in both repos). Guard: BUG case 90004 in its test script.
 - 2026-12-24 W020 Both unfinished functions stay (Q023 A). `fcn_VGraph_findEdgeWeights` no longer turns concave mode on by mistake. Finishing them is still in the TO-DO list of the main demo.
