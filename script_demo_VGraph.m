@@ -37,21 +37,9 @@
 % - Corrected graphs, release VGraph_v2026_12_23: see
 %   % Documents/Documentation_VGraph_ReleaseNotes.md
 %
-% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - Moved to IVSG template release v1.7
-%   % * The libraries are listed in dependencies.json
-%   % * A menu of nine demos, in DemoScripts, replaces the examples that
-%   %   % were in this script. Each demo plays as panels a reader can step
-%   %   % through, and has an explanation file in Documents
-%   % * Running this script no longer changes pictures or data in the repo
-% - Added fcn_VGraph_demoMenu, fcn_VGraph_demoPanels, fcn_VGraph_demoIcon,
-%   % copied from the Templates repo
-% - Input checks in all functions use MATLAB's own functions, not
-%   % DebugTools
-% - Plots no longer name a unit: maps may use any one unit of length
-% - Test scripts write into a temporary folder, not into the repo
-% - Removed Functions/Demos, Functions/DEPRECATED, and files left over from
-%   % the Laps library
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo menu, concave mode, own input checks, release VGraph_v2026_12_24:
+%   % see Documents/Documentation_VGraph_ReleaseNotes.md
 
 % TO-DO:
 %

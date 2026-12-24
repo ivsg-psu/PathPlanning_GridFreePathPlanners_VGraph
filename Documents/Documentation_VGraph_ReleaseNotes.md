@@ -2,6 +2,30 @@
 
 Newest first. The release in progress is written in the header of `script_demo_VGraph.m` until it is released.
 
+## VGraph_v2026_12_24
+
+A menu of nine demos, a corrected README, and a fix for obstacles with a notch: in concave mode, what one point can see no longer includes lines through an obstacle.
+
+### What's new
+- **Demo menu.** `script_demo_VGraph` installs the libraries, then opens a menu of nine demos: what one point sees, the whole graph, concave obstacles, the points table, adding and removing an obstacle, edge costs, room to grow, and points in obstacles. Each plays in a few panels, and has an explanation file in `Documents`.
+- **Any one unit of length.** Maps may be in meters, kilometers or any other unit, and plots no longer name one.
+- **Clear errors for wrong inputs.** Each function checks its inputs with MATLAB's own functions, and each error has its own ID, such as `VGraph:costCalculate:badVGraph`.
+- **Dependencies in one file.** `dependencies.json` lists the libraries this repo needs.
+
+### Fixed
+- **Lines inside an obstacle, in concave mode.** `fcn_VGraph_clearAndBlockedPoints` called a line clear when it ran inside an obstacle from corner to corner. It is now blocked, as `fcn_VGraph_clearAndBlockedPointsGlobal` already did. That function gives the same graphs as before, and faster in concave mode.
+- **Files changed by running.** The main demo and the test scripts no longer change pictures or data in the repo.
+- **The full test suite** runs again with the newest DebugTools.
+- **Unfinished function.** `fcn_VGraph_findEdgeWeights` made its graph in concave mode by mistake; it now uses convex mode, the default.
+
+### What may break
+- **Code that calls `fcn_VGraph_clearAndBlockedPoints` with `isConcave` on** gets fewer clear points when an obstacle has a notch. In the output `D`, and in the details `fcn_VGraph_clearAndBlockedPointsGlobal` returns, the whole row of such a line is 1 or more.
+- **Code that looks for the text of an input error** finds other words.
+- **Removed:** the two old functions in `Functions/DEPRECATED`, which had BoundedAStar names, and the old add/remove demo.
+
+### Tested
+All 17 test scripts (331 cases) and all nine demos pass in MATLAB R2025b. Graphs, costs and room beside an edge are now compared with answers worked out by hand.
+
 ## VGraph_v2026_12_23
 
 Corrects wrong visibility graphs: between start and finish, and after an obstacle is added or removed. Everyone who plans paths with VGraph should update.

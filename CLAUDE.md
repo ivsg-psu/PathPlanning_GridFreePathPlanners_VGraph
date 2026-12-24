@@ -3,7 +3,7 @@
 
 **Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): reviews and merges into main (in branch mode Claude makes its own claude/ branches, KIT-D053; in owner-commits mode the owner makes them), approves exceptions, deletions and copies between repos. Skills say "the repo owner" and mean this person. -->
 
-**Session marker: 👀 VGraph**   <!-- One icon per project, from the list in the kit README; no two projects share one (KIT-D022). Every message starts with it, then the time. A second session on this project at the same time adds its role: 👀 VGraph·UI. -->
+**Session marker:  VGraph**   <!-- One icon per project, from the list in the kit README; no two projects share one (KIT-D022). Every message starts with it, then the time. A second session on this project at the same time adds its role:  VGraph·UI. -->
 
 **This file and `Documents/Claude/` are this project's rules and record.** Nothing else holds project rules (no copies in a Claude app project, no stray how-we-work files). If another document disagrees with this one, say so to the user.
 
@@ -25,7 +25,7 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-23, 330 of 330 cases).
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 331 of 331 cases; parts 1, 5, 7 and 8 go online).
 - Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
@@ -74,11 +74,11 @@ Running (checked 2026-12-23: neither the demos nor the tests change a tracked fi
 - The first install in a session overwrites `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest copy, and deletes older library versions in `Utilities/`. (from Installer/fcn_DebugTools_autoInstallRepos.m:332,401)
 - The suite appends to `script_test_fcn_VGraph_all_stdout.txt`, which git ignores. (Functions/script_test_all_functions.m:47)
 - MapGen refuses a concave polytope unless its non-convex input is set: `fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, 1)`.
-- In concave mode, `fcn_VGraph_clearAndBlockedPoints` calls lines inside an obstacle clear; only the whole-graph function removes them (W019).
+- A line inside an obstacle crosses no side. `fcn_VGraph_clearAndBlockedPoints` marks it by adding 1 to its whole row of `D`; the whole-graph function relies on that.
 
 Reading the code:
 - Known answers are in the BUG cases and in the TEST cases from 20911 on; most older cases check only types and sizes.
-- `isConcave`: any nonzero value turns concave mode on, not only 1; `fcn_VGraph_findEdgeWeights` passes -1 there, probably meant as `figNum` (W020).
+- `isConcave`: any nonzero value turns concave mode on, not only 1. A -1 meant as `figNum` does so when `isConcave` is left out: give both, `([]), (-1)`.
 - `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their calls to `fcn_VGraph_clearAndBlockedPoints`)
 - A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` rely on it, and a removal renumbers the IDs (W011).
 - `fcn_VGraph_addObstacle` gives an added obstacle's last vertex begin/end code 1, as its header says, where the table builder gives 2. No function here was found to depend on the difference.

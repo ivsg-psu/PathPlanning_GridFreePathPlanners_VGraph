@@ -21,16 +21,16 @@ demoStartPanel = 4; script_demo_VGraph_concaveObstacle
 | 2 of 6 | The setup: one U-shaped obstacle | The start is in the notch, which is free space |
 | 3 of 6 | Convex mode, the default | No line crosses the notch from corner to corner |
 | 4 of 6 | Concave mode | It adds 3 free lines across the notch (blue) |
-| 5 of 6 | 8 lines inside the obstacle (dashed) | They cross no side either; the graph function leaves them out |
+| 5 of 6 | 8 lines inside the obstacle (dashed) | They cross no side either, but they are blocked |
 | 6 of 6 | The summary | Convex mode can miss a free line, but never adds one through an obstacle |
 
 ## The idea
 
-A line between two corners of one obstacle may run inside it without crossing any side. Convex mode avoids that by letting a corner see only its neighbors on the same obstacle. That is right for convex obstacles, and too strict for a notch. Concave mode allows every such line that crosses no side; the graph function then removes each line whose middle point is inside an obstacle.
+A line between two corners of one obstacle may run inside it without crossing any side. Convex mode avoids that by letting a corner see only its neighbors on the same obstacle. That is right for convex obstacles, and too strict for a notch. Concave mode allows every such line that crosses no side, unless its middle point is inside an obstacle.
+
+`fcn_VGraph_clearAndBlockedPoints`, the function for a single point, does this check, so the graph function and it always agree. It marks a line inside an obstacle by a 1 or more in the line's whole row of the output `D`.
 
 Any value of `isConcave` other than 0 or `[]` turns concave mode on.
-
-**Take care:** `fcn_VGraph_clearAndBlockedPoints`, the function for a single point, has no such last step. In concave mode it calls the lines inside an obstacle clear.
 
 ```
 isConcave = 1;

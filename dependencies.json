@@ -1,14 +1,18 @@
 [
   {"Name": "MapGenClass",
    "URL": "https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary",
-   "Subfolders": ["Functions", "testFixtures", "GridMapGen"]},
+   "Subfolders": ["Functions", "testFixtures", "GridMapGen"],
+   "Prefix": "MapGen"},
   {"Name": "PathClass",
    "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
-   "Subfolders": ["Functions", "Data"]},
+   "Subfolders": ["Functions", "Data"],
+   "Prefix": "Path"},
   {"Name": "PlotRoad",
    "URL": "https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad",
-   "Subfolders": ["Functions", "Data"]},
+   "Subfolders": ["Functions", "Data"],
+   "Prefix": "plotRoad"},
   {"Name": "GeometryClass",
    "URL": "https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary",
-   "Subfolders": ["Functions", "Data"]}
+   "Subfolders": ["Functions", "Data"],
+   "Prefix": "geometry"}
 ]

@@ -39,6 +39,10 @@
 % - Added TEST case 20901: inputs of the wrong kind are rejected
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added BUG case 90004: in concave mode, lines inside an obstacle are
+%   % blocked
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -375,6 +379,44 @@ corners = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2];
 isConcave = 0;
 clear_pts = fcn_VGraph_clearAndBlockedPoints(square, corners(1,:), corners(2:4,:), (isConcave), (-1));
 assert(isequal(clear_pts(:,3), [2; 4]));
+
+%% BUG case: concave mode blocks lines inside an obstacle
+figNum = 90004;
+fprintf(1,'Figure: %.0f: BUG case, lines inside a U shape\n',figNum);
+
+%          10
+%   8---7      4---3
+%   |   |  9   |   |       corner 1 is at (0,0), corner 2 at (6,0)
+%   |   6------5   |       the notch goes from x = 2 to 4, down to y = 2
+%   1--------------2
+clear polytopes
+polytopes(1).vertices = [0 0; 6 0; 6 4; 4 4; 4 2; 2 2; 2 4; 0 4; 0 0];
+flagIsNonConvex = 1;
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, (flagIsNonConvex));
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [3 3], [3 6], -1);
+
+% By hand: what each point sees, apart from itself. Before the fix, the lines
+% inside the U (such as 1 to 5, and 2 to 4) were called clear too.
+seenByHand = {...
+    [2 8]; [1 3]; [2 4 10]; [3 5 6 7 9 10]; [4 6 7 9 10]; ...
+    [4 5 7 9 10]; [4 5 6 8 9 10]; [1 7 10]; [4 5 6 7 10]; [3 4 5 6 7 8 9]};
+
+isConcave = 1;
+for ith_from = 1:10
+    otherPoints = pointsWithData([1:ith_from-1, ith_from+1:10],:);
+    [clear_pts, blocked_pts, D, ~, ~, num_int] = fcn_VGraph_clearAndBlockedPoints(...
+        polytopes, pointsWithData(ith_from,:), otherPoints, (isConcave), (-1));
+    assert(isequal(clear_pts(:,3)', seenByHand{ith_from}));
+
+    % The other outputs say the same
+    assert(isequal(blocked_pts(:,3)', setdiff(otherPoints(:,3)', seenByHand{ith_from})));
+    assert(isequal(num_int, sum(D,2)));
+    assert(isequal(num_int==0, ismember(otherPoints(:,3), seenByHand{ith_from}')));
+end
+
+% A line from a point to itself is not inside anything
+clear_pts = fcn_VGraph_clearAndBlockedPoints(polytopes, pointsWithData(1,:), pointsWithData(1,:), (isConcave), (-1));
+assert(isequal(clear_pts, pointsWithData(1,:)));
 
 %% TEST case: inputs of the wrong kind give this function's own error
 figNum = 20901;

@@ -104,6 +104,10 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Input checks use MATLAB's own functions, not
 %   % fcn_DebugTools_checkInputsToFunctions
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The visibility graph is now made in convex mode and without plots. The
+%   % -1 meant as figNum was read as isConcave
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -200,7 +204,8 @@ end
 % pointsWithData = [xv' yv' [1:length(xv)]' obs_id beg_end];
 % pts : obs_id
 % want to form a matrix of 1 and 0 for visibility
-visibility_matrix = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData,-1);
+isConcave = [];
+visibility_matrix = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData,(isConcave),(-1));
 vGraph = visibility_matrix;
 
 % for each 1 in the visibility matrix...

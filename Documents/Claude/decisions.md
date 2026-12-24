@@ -65,3 +65,17 @@ Affects: W018. Until it is known, functions keep their inputs and outputs.
 "Please hold merge requests until tomorrow. Continue in unattended mode hereafter."
 Why: not stated.
 Affects: W017 (MRG4 is held; work goes on the same branch, and one request follows on 2026-12-24), and all other cards.
+
+## D012 · 2026-12-24 after 1:59 AM ET · Sean Brennan (clicked)
+The two old animations at the repo root are removed. In concave mode, the one-point function also blocks lines inside an obstacle; if a planner in BoundedAStar or Greedy relied on them, the function would stay and only warn. The two unfinished functions stay; only the -1 read as `isConcave` is corrected.  ← Q021 A, Q022 A, Q027 A, Q023 A
+Why: not stated.
+Affects: W019, W020.
+
+## D013 · 2026-12-24 after 1:59 AM ET · Sean Brennan
+Claude may read the MATLAB code of BoundedAStar and Greedy, read only (Q024 A). Test runs: "Use the libraries that are installed locally", so nothing is downloaded (Q025). All work goes on `claude/2026-12-23-demo-menu`, for one merge (Q026 A).
+Why: not stated.
+Affects: W017, W019. Note: the main demo looks for newer libraries online each time, so tests start the demo menu without it.
+
+## D014 · 2026-12-24 after 1:59 AM ET · Sean Brennan
+"Sean just reviewed them all - they look very good!" (the nine demos, Q028). Claude prepares a release together with the merge request (Q029 A).
+Affects: T001, W017.

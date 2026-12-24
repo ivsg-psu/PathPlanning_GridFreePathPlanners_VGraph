@@ -52,6 +52,9 @@
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
 % - Writes its animations into the temporary folder, not into the repo
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - A helper called fcn_VGraph_convertPolytopetoDedupedPoints by an old name
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -766,7 +769,7 @@ if 1==0
     tic;
     vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData);
     toc;
-    deduped_pts = fcn_convert_polytope_struct_to_deduped_points(pointsWithData);
+    deduped_pts = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData);
     % plot visibility graph edges
     if flag_do_plot && gap_size ==0
         for ith_fromIndex = 1:size(vGraph,1)
