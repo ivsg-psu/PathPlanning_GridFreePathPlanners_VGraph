@@ -56,6 +56,7 @@
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - A helper called fcn_VGraph_convertPolytopetoDedupedPoints by an old name
 % - Added BUG cases 90001 and 90002: maps whose obstacles touch
+% - Added BUG case 90003: a map without any obstacle
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -689,6 +690,19 @@ for isConcave = [0 1]
     vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
     assert(isequal(vGraph, vGraph'));
     assert(isequal(vGraph, expectedVGraph), 'Mode %.0f: %.0f entries differ', isConcave, nnz(vGraph~=expectedVGraph));
+end
+
+%% BUG case: graph of a map without any obstacle
+figNum = 90003;
+fprintf(1,'Figure: %.0f: BUG case, a map without any obstacle\n',figNum);
+
+pointsWithData = [0 0 1 -1 1; 4 4 2 -1 2];
+square = struct('xv', [0 1 1 0], 'yv', [0 0 1 1]);
+for noObstacles = {[], square([])}
+    for isConcave = [0 1]
+        vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(noObstacles{1}, pointsWithData, pointsWithData, (isConcave), (-1));
+        assert(isequal(vGraph, ones(2)));
+    end
 end
 
 %% TEST case: hand-checked graph of two squares between start and finish

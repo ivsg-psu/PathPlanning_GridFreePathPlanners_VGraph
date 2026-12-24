@@ -17,6 +17,7 @@ Corrects wrong visibility graphs where obstacles touch, and after adding or remo
 ### Fixed
 - **Lines through touching obstacles.** In convex mode, the default, `fcn_VGraph_clearAndBlockedPoints` and `fcn_VGraph_clearAndBlockedPointsGlobal` called a line clear when it ran through an obstacle to the corner of another one that touches it. A planner could cut through the obstacle.
 - **Gap-free maps from MapGen.** Their corners are rounded, so touching obstacles overlap by up to about 0.0000005 of the map. That could block the side between two obstacles by mistake, or let one corner see another but not the reverse.
+- **Maps without any obstacle** can be given as `[]`; before, that stopped the visibility functions with an error.
 - **Adding and removing on maps with a notch.** `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` lost the lines across a notch if the graph was made in concave mode. Both have a new optional input, `isConcave`, before `figNum`.
 - **Speed.** Both were slower than computing the graph from scratch. On a map of 40 obstacles, adding one now takes about 0.01 s, and removing one about 0.03 s; starting over takes about 0.1 s.
 - **Corners seen across a notch.** `fcn_VGraph_selfBlockedPoints` has the same new input.
@@ -30,7 +31,7 @@ Corrects wrong visibility graphs where obstacles touch, and after adding or remo
 - Calls to the other functions work as before: a call with `figNum` right after the required inputs is still understood.
 
 ### Tested
-All 18 test scripts (367 cases) and all twelve demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. Adding and removing were compared with starting over on random maps, with and without notches.
+All 18 test scripts (370 cases) and all twelve demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. Adding and removing were compared with starting over on random maps, with and without notches.
 
 ## VGraph_v2026_12_24
 

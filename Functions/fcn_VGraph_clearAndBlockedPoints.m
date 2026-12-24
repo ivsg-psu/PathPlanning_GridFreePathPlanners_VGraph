@@ -173,6 +173,8 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 %   % clear if one end was the corner of an obstacle that touches it
 % - Fixed bug where rounded corners of touching obstacles blocked the side
 %   % between them, or a corner in the same place, in one direction or both
+% - A map without any obstacle can be given as []. Before, that stopped with
+%   % an error
 
 % TO-DO:
 % 
@@ -306,6 +308,13 @@ end
 % end
 
 
+%% a map without any obstacle
+% It can be given as [] or as an empty structure array. From here on it is
+% the latter
+if isempty(polytopes)
+    polytopes = struct('xv', {}, 'yv', {});
+end
+
 %% convert to vector points
 [xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ] = fcn_INTERNAL_convertToVectorPoints(polytopes,start,finish);
 
@@ -326,9 +335,11 @@ D = D + isInside; % 1 is added to the whole row, as for "exceptions"
 % Where obstacles touch, their corners can be a hair apart, since the corners
 % that MapGen makes are rounded. A line that short can hit a side by rounding
 % alone, and then in one direction only
-lineLengths = hypot(xiQ - xiP, yiQ - yiP);
-sizeOfMap = max(max(xjP)-min(xjP), max(yjP)-min(yjP));
-D(lineLengths>0 & lineLengths<1e-5*sizeOfMap, :) = 0;
+if ~isempty(polytopes)
+    lineLengths = hypot(xiQ - xiP, yiQ - yiP);
+    sizeOfMap = max(max(xjP)-min(xjP), max(yjP)-min(yjP));
+    D(lineLengths>0 & lineLengths<1e-5*sizeOfMap, :) = 0;
+end
 
 %% find indices of clear and blocked paths
 num_int = sum(D,2); % 0s should corespond with a clear path to a vertex
@@ -376,7 +387,12 @@ if flag_do_plots
     plotFormat.LineStyle = '-';
     plotFormat.Color = [0 0 1];
     fillFormat = [1 0 0 0 0.5];
-    h_plot = fcn_MapGen_plotPolytopes(polytopes, (plotFormat),(fillFormat),(figNum)); %#ok<NASGU>
+    if ~isempty(polytopes)
+        h_plot = fcn_MapGen_plotPolytopes(polytopes, (plotFormat),(fillFormat),(figNum)); %#ok<NASGU>
+    else
+        figure(figNum);
+        hold on;
+    end
 
     % Plot start and end points
     plot([start(1) finish(1,1)],[start(2) finish(1,2)],'kx','linewidth',1)
@@ -491,10 +507,16 @@ for obs = 1:size(polytopes,2)
     lasts(cur_ind+jump) = 1;
     cur_ind = cur_ind+jump;
 end
-xjQ(1,lasts==1) = xjP(firsts==1);
-xjQ(1,lasts==0) = xjP(firsts==0);
-yjQ(1,lasts==1) = yjP(firsts==1);
-yjQ(1,lasts==0) = yjP(firsts==0);
+if isempty(polytopes)
+    % No sides: a row of none each, so that the matrices made from them have
+    % one row per line, and no columns
+    [xjP, yjP, xjQ, yjQ] = deal(zeros(1,0));
+else
+    xjQ(1,lasts==1) = xjP(firsts==1);
+    xjQ(1,lasts==0) = xjP(firsts==0);
+    yjQ(1,lasts==1) = yjP(firsts==1);
+    yjQ(1,lasts==0) = yjP(firsts==0);
+end
 
 xiQ = finish(:,1); % multiple possible ending points
 yiQ = finish(:,2);

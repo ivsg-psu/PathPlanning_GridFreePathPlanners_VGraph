@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-24)
-Next IDs: Q036 · S001 · W030 · D021 · T003 · B002 · L003 · R001
+Next IDs: Q036 · S001 · W031 · D021 · T003 · B003 · L003 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -46,6 +46,8 @@ Next IDs: Q036 · S001 · W030 · D021 · T003 · B002 · L003 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-24 W030 Answered REQ_AStar_W013. AStar found B001 on its own, for obstacles that touch at a corner only; its case is now BUG case 90007. On 150 random maps of touching squares, 0 of 46,912 clear lines run through an obstacle, and both modes agree. The receipt says Taken; once the release is out, it needs its Done line with the release name.
+- 2026-12-24 B002 Fixed: a map without any obstacle, given as `[]`, stopped `fcn_VGraph_clearAndBlockedPoints` and the whole-graph function (reported in REQ_AStar_W013). **Cause:** the code read fields of `[]`. **Fix:** an empty input becomes an empty structure array. **Guard:** BUG cases 90006 (one point) and 90003 (whole graph). Confirmed first by failing tests.
 - 2026-12-24 W025 The merge and release of everything from W021 on. Written before the merge, so that no second merge is needed to record it: if this line is on `main`, the merge is done. The release VGraph_v2026_12_24b follows it; to check it, look for that tag with `git log --tags --oneline`. Until it exists, installers still get VGraph_v2026_12_24, which has the faults of W021 and B001.
 - 2026-12-24 T002 Sean looked at demo 11's new panels and the solid lines: "They look good" (15:13).
 - 2026-12-24 B001 Fixed: in convex mode, lines through an obstacle were clear if one end was the corner of an obstacle that touches it. Found by Claude while studying W028; it is in every release so far. **Cause:** the rule for lines inside an obstacle compares obstacle IDs, and the corner of a touching obstacle has another ID. On gap-free maps from MapGen, rounded corners also blocked shared sides, or one direction of a line. **Fix:** `fcn_VGraph_clearAndBlockedPoints` checks for lines inside in both modes, and leaves out crossings that come from rounding. A point inside an obstacle still sees its corners in convex mode, since BoundedAStar's planner relies on it (read there). On 63 maps with gaps, 0 of 287,216 graph entries changed. **Guard:** BUG case 90005 and TEST case 20921 (one point), BUG cases 90001 and 90002 (whole graph). Confirmed first by failing tests.
