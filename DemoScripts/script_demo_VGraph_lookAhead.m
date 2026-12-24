@@ -205,7 +205,7 @@ if 3 == stage || 4 == stage
             lineColor = routeColor;
             lineName = 'The shortest route left';
         end
-        leftLine = plot(demoAxes, leftXY(:,1), leftXY(:,2), ':', 'Color', lineColor, 'LineWidth', 2.5, 'DisplayName', lineName);
+        leftLine = plot(demoAxes, leftXY(:,1), leftXY(:,2), '-', 'Color', lineColor, 'LineWidth', 2.5, 'DisplayName', lineName);
         if ith_next > 1
             set(leftLine, 'HandleVisibility', 'off');
         end

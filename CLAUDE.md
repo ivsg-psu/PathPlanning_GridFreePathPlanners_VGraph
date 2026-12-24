@@ -27,7 +27,7 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 349 of 349 cases; parts 1, 5, 7 and 8 go online).
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 367 of 367 cases; parts 1, 5, 7 and 8 go online).
 - Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
@@ -44,6 +44,7 @@ Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the 
 ## Conventions for this repo
 - Units: any one unit of length per map; plot labels name none (Sean Brennan, D008).
 - Input checks: MATLAB's own functions, each error with its own ID, `VGraph:<function>:<what>`; never `fcn_DebugTools_checkInputsToFunctions` (D008).
+- Demos draw solid lines only, told apart by color and width, never dotted or dashed (Sean Brennan, D019).
 - Tests write only into `tempdir`, and find data by name through the path (D008).
 - Axes: UNCONFIRMED; x and y in a plane, with no compass direction stated. (from README.md)
 - `vGraph(i,j)` is 1 when point j is visible from point i: rows are "from", columns are "to". (from Functions/fcn_VGraph_plotVGraph.m, README.md)
@@ -74,9 +75,12 @@ Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the 
 ## Gotchas
 Running (checked 2026-12-23: neither the demos nor the tests change a tracked file, but for the installer):
 - The first install in a session overwrites `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest copy, and deletes older library versions in `Utilities/`. (from Installer/fcn_DebugTools_autoInstallRepos.m:332,401)
+- `script_test_fcn_VGraph_demoPanels`, case 20017, counts frames by the clock and can fail when many MATLABs run at once (2026-12-24): run part 6 again on its own before looking for a fault.
 - The suite appends to `script_test_fcn_VGraph_all_stdout.txt`, which git ignores. (Functions/script_test_all_functions.m:47)
 - MapGen refuses a concave polytope unless its non-convex input is set: `fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, 1)`.
 - A line inside an obstacle crosses no side. `fcn_VGraph_clearAndBlockedPoints` marks it by adding 1 to its whole row of `D`; the whole-graph function relies on that.
+- In convex mode, a point inside an obstacle sees its corners, on purpose: BoundedAStar's bounded planner lets a path start inside. (TEST case 20921 of `fcn_VGraph_clearAndBlockedPoints`)
+- MapGen rounds the corners of gap-free maps, so touching obstacles overlap by up to about 5e-7 of the map. Compare places with a tolerance, and test with such a map (`haltonset`, [11 21]), not only with hand-made ones.
 
 Reading the code:
 - Known answers are in the BUG cases and in the TEST cases from 20911 on; most older cases check only types and sizes.

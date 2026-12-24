@@ -173,7 +173,7 @@ if stage >= 2
     fcn_INTERNAL_labelCorners(demoAxes, pointsWithData, 'k');
 end
 if stage >= 3
-    fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsThroughEdge, pointsWithData, '--', 'Color', throughColor, 'LineWidth', 1.5, ...
+    fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsThroughEdge, pointsWithData, '-', 'Color', throughColor, 'LineWidth', 1.5, ...
         'DisplayName', 'Lines through the obstacle');
 end
 if 3 == stage

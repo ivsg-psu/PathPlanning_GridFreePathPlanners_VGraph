@@ -42,8 +42,8 @@
 %   % see Documents/Documentation_VGraph_ReleaseNotes.md
 %
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - Adding and removing with notches, costs through obstacles, costs that
-%   % look ahead, release VGraph_v2026_12_24b: see
+% - Touching obstacles, adding and removing with notches, costs through
+%   % obstacles, costs that look ahead, release VGraph_v2026_12_24b: see
 %   % Documents/Documentation_VGraph_ReleaseNotes.md
 
 % TO-DO:
@@ -190,7 +190,7 @@ demoList = {
 	'script_demo_VGraph_roomToGrow',       'Find how far obstacles can grow before an edge is blocked', 'about 20 s';
 	'script_demo_VGraph_pointsInObstacles','Check points inside, on and outside an obstacle',   'about 20 s';
 	'script_demo_VGraph_throughOrAround',  'Decide between going through an obstacle and around it', 'about 20 s';
-	'script_demo_VGraph_sharedCorners',    'Find the corners that touching obstacles share',     'about 15 s';
+	'script_demo_VGraph_sharedCorners',    'Find the corners and sides that touching obstacles share', 'about 30 s';
 	'script_demo_VGraph_lookAhead',        'Judge each move by what is left to go',             'about 25 s';
 	};
 

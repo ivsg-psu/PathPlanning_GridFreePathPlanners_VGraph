@@ -65,6 +65,7 @@ Search for this, and you will find!
           <li><a href="#fcn_vgraph_polytopesgenerateallptstable">fcn_VGraph_polytopesGenerateAllPtsTable - turn polytope verticies, as well as user-defined startXY and finishXY, into an Nx5 table of pointsWithData of the form used by visibility calculations and path planners.</li>
           <li><a href="#fcn_vgraph_calculatepointsonlines">fcn_VGraph_calculatePointsOnLines - Checks if points are on polytope boundary lines, within a tolerance</li>
           <li><a href="#fcn_vgraph_convertpolytopetodedupedpoints">fcn_VGraph_convertPolytopetoDedupedPoints - associated duplicated points shared between polytopes to their respective polytopes</li>
+          <li><a href="#fcn_vgraph_classifysharededges">fcn_VGraph_classifySharedEdges - Finds the graph's edges along sides that touching obstacles share, and takes out those that are not traversable</li>
           <li><a href="#fcn_vgraph_findedgeweights">fcn_VGraph_findEdgeWeights - Calculates the cost of each straight move, around the obstacles and through them </li>
           <li><a href="#fcn_vgraph_selfblockedpoints">fcn_VGraph_selfBlockedPoints - determines the points blocked by the obstacle containing testPointData </li>
           <li><a href="#fcn_vgraph_polytopepointsinpolytopes">fcn_VGraph_polytopePointsInPolytopes - checks if start or finish point(s) are within polytopes </li>
@@ -440,6 +441,60 @@ each point has an associated list of polytopes to which it belongs
 </pre>
 
 See the demo script_demo_VGraph_sharedCorners. Path planners can use the shared corners to decide whether to count such "joints" as passable or not passable.
+
+<a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
+
+***
+
+#### fcn_VGraph_classifySharedEdges
+
+Where two obstacles touch along a side, the visibility graph has an edge along that shared side, between the obstacles. This function finds these edges, and classifies them as traversable or not: an edge that is not traversable is taken out of the graph. One answer can be given for the whole map, or one for each pair of obstacles.
+
+Obstacles that meet at a corner only have no shared side: a path can still go from one side of that corner to the other. See the demo script_demo_VGraph_sharedCorners.
+
+ **FORMAT:**
+
+```Matlab
+% FORMAT:
+%
+% [newVGraph, isSharedEdge] = fcn_VGraph_classifySharedEdges(...
+%     vGraph, pointsWithData, polytopes, (isTraversable), (figNum))
+%
+% INPUTS:
+%
+%     vGraph: the visibility graph as an nxn matrix, where n is the number of
+%       rows of pointsWithData
+%
+%     pointsWithData: the nx5 table of all points, as made by
+%       fcn_VGraph_polytopesGenerateAllPtsTable
+%
+%     polytopes: the structure array of obstacles, with the fields xv and yv.
+%       Obstacles may touch, but must not overlap
+%
+%     (optional inputs)
+%
+%     isTraversable: which shared edges can be used. Either 0: none (the
+%       default); 1: all; or a pxp matrix, where p is the number of
+%       obstacles: a 1 in position i,j and in position j,i lets the edges
+%       between obstacles i and j be used, a 0 does not
+%
+%     figNum: a figure number to plot results. If set to -1, skips any input
+%       checking or debugging, no figures will be generated, and sets up code
+%       to maximize speed.
+%
+% OUTPUTS:
+%
+%     newVGraph: the visibility graph, with 0 for the shared edges that are
+%       not traversable
+%
+%     isSharedEdge: an nxn matrix, true for each edge of vGraph that runs
+%       along a shared side, or along a part of one, traversable or not
+  ```
+
+<pre align="center">
+  <img src=".\Images\fcn_VGraph_classifySharedEdges.png" alt="fcn_VGraph_classifySharedEdges picture" width="400" height="300">
+  <figcaption>The function fcn_VGraph_classifySharedEdges, with a path allowed between obstacles 1 and 2 (green), and not between obstacles 1 and 3 (red).</figcaption>
+</pre>
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
@@ -1273,7 +1328,7 @@ Running script_demo_VGraph opens a menu of twelve demos. Each plays as a few pan
 | 8 | Find how far obstacles can grow before an edge is blocked | script_demo_VGraph_roomToGrow | [roomToGrow](Documents/Documentation_VGraph_DemoExplanation_roomToGrow.md) |
 | 9 | Check points inside, on and outside an obstacle | script_demo_VGraph_pointsInObstacles | [pointsInObstacles](Documents/Documentation_VGraph_DemoExplanation_pointsInObstacles.md) |
 | 10 | Decide between going through an obstacle and around it | script_demo_VGraph_throughOrAround | [throughOrAround](Documents/Documentation_VGraph_DemoExplanation_throughOrAround.md) |
-| 11 | Find the corners that touching obstacles share | script_demo_VGraph_sharedCorners | [sharedCorners](Documents/Documentation_VGraph_DemoExplanation_sharedCorners.md) |
+| 11 | Find the corners and sides that touching obstacles share | script_demo_VGraph_sharedCorners | [sharedCorners](Documents/Documentation_VGraph_DemoExplanation_sharedCorners.md) |
 | 12 | Judge each move by what is left to go | script_demo_VGraph_lookAhead | [lookAhead](Documents/Documentation_VGraph_DemoExplanation_lookAhead.md) |
 
 Once script_demo_VGraph has run, each demo can also be started by its name.

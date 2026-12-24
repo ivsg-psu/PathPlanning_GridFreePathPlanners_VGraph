@@ -100,3 +100,12 @@ Affects: W025, W026, W027.
 Both new costs include the length of the move itself. The text of Q031 B named only the route that is left.
 Why: the to-do item wants a greedy planner to give Dijkstra's answer, and only the sum does that. To get the route alone, subtract the 'movement distance' costs.
 Affects: W026.
+
+## D019 · 2026-12-24 14:39 ET · Sean Brennan
+Comments on the demos: "Avoid dotted lines in all demos", and "For demo 11, are we planning a follow-up to the Vgraph functionality that allows shared edges to either be classified as traversable or not? If so, would that be hard to build now? Asking as it would make sense to show this functionality as latter panels in demo 11."
+Affects: W028, W029.
+
+## D020 · 2026-12-24 about 14:50 ET · Claude, on its default; Sean may change it before the merge
+(1) Classifying shared edges is a function of its own, `fcn_VGraph_classifySharedEdges`, applied to a finished graph; without it, shared edges stay in the graph, as before. (2) Its default is "not traversable". (3) Dashed lines are made solid too, not only dotted ones.
+Why: (1) no existing call changes. (2) Who calls it wants edges taken out, and a gap of no width is no way for a vehicle.
+Affects: W028, W029.

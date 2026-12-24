@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-24)
-Next IDs: Q033 · S001 · W028 · D019 · T003 · B001 · L003 · R001
+Next IDs: Q036 · S001 · W030 · D021 · T003 · B002 · L003 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -17,25 +17,25 @@ Next IDs: Q033 · S001 · W028 · D019 · T003 · B001 · L003 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 14:13*
+*As of: 2026-12-24 15:02*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-### #1 Sean has seen the three new demos
-*Demos 10, 11 and 12 have been checked by code and as still pictures only.*
+### #1 Sean has seen demo 11 with its new panels
+*First look done: solid lines only, and shared edges in demo 11 (D019). Both are built; the new panels have been checked by code and as still pictures only.*
 - **Status:** Waiting
 - **Waits on:** Sean's look, on this branch, before the merge.
 - **Goal:** G2
-- **What:** Judge how the demos read and feel: order of the panels, wording, colors, speed.
+- **What:** Judge panels 5 to 7 of demo 11, and whether the solid lines stay easy to tell apart in demos 1, 3 to 8, 10 and 12.
 - **Why:** A fault found after the release would need another release (L002).
-- **How:** In a new MATLAB session, run `script_demo_VGraph` from the repo root on branch `claude/2026-12-24-clean-before-merge`, then choose 10, 11 and 12.
+- **How:** In a new MATLAB session, run `script_demo_VGraph` from the repo root on branch `claude/2026-12-24-clean-before-merge`, then choose 11, and any of the others.
 - **Then:** Claude fixes what Sean names, or closes this card.
 - **Next by:** Sean
-- **Next:** Play demos 10, 11 and 12.
+- **Next:** Play demo 11.
 - **Sean's part:** Light: look and comment.
 - **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-24 14:13
+- **As of:** 2026-12-24 15:02
 - **ID:** T002
 
 ### #2 The last fixes reach everyone
@@ -44,7 +44,7 @@ Next IDs: Q033 · S001 · W028 · D019 · T003 · B001 · L003 · R001
 - **Waits on:** T002.
 - **Goal:** G1
 - **What:** Merge `claude/2026-12-24-clean-before-merge`, then make the release, named for its day (VGraph_v2026_12_24b if made on 2026-12-24).
-- **Why:** The release VGraph_v2026_12_24 still has the faults that W021 fixes.
+- **Why:** The release VGraph_v2026_12_24 still has the faults that W021 and B001 fix.
 - **How:** Claude posts the merge request (MRG6) and the release notes once T002 is closed. The notes are in `Documents/Documentation_VGraph_ReleaseNotes.md`.
 - **Then:** Claude checks `main` and the tag, and closes this card.
 - **Next by:** Sean
@@ -78,6 +78,9 @@ Next IDs: Q033 · S001 · W028 · D019 · T003 · B001 · L003 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-24 B001 Fixed: in convex mode, lines through an obstacle were clear if one end was the corner of an obstacle that touches it. Found by Claude while studying W028; it is in every release so far. **Cause:** the rule for lines inside an obstacle compares obstacle IDs, and the corner of a touching obstacle has another ID. On gap-free maps from MapGen, rounded corners also blocked shared sides, or one direction of a line. **Fix:** `fcn_VGraph_clearAndBlockedPoints` checks for lines inside in both modes, and leaves out crossings that come from rounding. A point inside an obstacle still sees its corners in convex mode, since BoundedAStar's planner relies on it (read there). On 63 maps with gaps, 0 of 287,216 graph entries changed. **Guard:** BUG case 90005 and TEST case 20921 (one point), BUG cases 90001 and 90002 (whole graph). Confirmed first by failing tests.
+- 2026-12-24 W029 All demos draw solid lines only (D019): nine lines in nine demos changed.
+- 2026-12-24 W028 The new function `fcn_VGraph_classifySharedEdges` finds the edges along sides that touching obstacles share, and takes out those that are not traversable, for the whole map or per pair of obstacles (D019, D020). Demo 11 shows it in panels 5 to 7. Not covered: obstacles that meet at a corner only. Guard: its test script, 15 cases.
 - 2026-12-24 W027 A fresh install from an empty folder works (Q030 A): six libraries at their newest releases, then demo 1 played.
 - 2026-12-24 W026 `fcn_VGraph_costCalculate` has two more costs, which add what is left to go to each move (Q031, D018), and demo 12 shows them. A greedy planner with the real route found the shortest path on all 200 random maps tried; with the straight line it took a longer one on 114, by up to 33 %. Also fixed: plotting a graph without any edge, and a wrong line in the help. Confirmed first by failing tests. Guard: TEST cases 20912 to 20914 and BUG case 90001 in its test script.
 - 2026-12-24 W024 BoundedAStar confirmed the mistaken -1 and corrected it on a branch, as its own W018 (receipt read 13:59). By its test, the results of that script are the same either way. Its merge is BoundedAStar's work; nothing is left to do here.

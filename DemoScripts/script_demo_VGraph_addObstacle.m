@@ -173,7 +173,7 @@ if 2 == stage || 3 == stage
         'DisplayName', 'The graph before');
 elseif 4 == stage
     fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsKept, pointsWithData, '-', 'Color', oldGreen, 'LineWidth', 1, 'DisplayName', 'Kept');
-    fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsLost, pointsWithData, '--', 'Color', [0.85 0.33 0.1], 'LineWidth', 2, 'DisplayName', 'Now blocked');
+    fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsLost, pointsWithData, '-', 'Color', [0.85 0.33 0.1], 'LineWidth', 2, 'DisplayName', 'Now blocked');
 elseif 5 == stage
     fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsKept, pointsWithData, '-', 'Color', oldGreen, 'LineWidth', 1, 'DisplayName', 'Kept');
     fcn_INTERNAL_drawEdges(demoAxes, sceneData.IsGained, newPointsWithData, '-', 'Color', [0 0.3 0.9], 'LineWidth', 1.5, 'DisplayName', 'New');

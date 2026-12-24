@@ -55,6 +55,7 @@
 %
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - A helper called fcn_VGraph_convertPolytopetoDedupedPoints by an old name
+% - Added BUG cases 90001 and 90002: maps whose obstacles touch
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -633,7 +634,62 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG case: graphs of maps with touching obstacles agree with a second method
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case, maps with touching obstacles against a second method\n',figNum);
+
+% For automatic testing only: the same random maps every time, and the
+% random numbers put back afterward
+oldRandomState = rng(90001);
+numDifferent = [0 0];
+for ith_map = 1:6
+    % A sheet of 3 x 2 four-sided obstacles without any gap. Its 4 x 3 corners
+    % are moved a little, each once, so neighbors still share them
+    [cornerX, cornerY] = meshgrid(0:3, 0:2);
+    cornerX = cornerX + 0.25*(rand(3,4)-0.5);
+    cornerY = cornerY + 0.25*(rand(3,4)-0.5);
+    clear polytopes
+    for ith_poly = 1:6
+        column = mod(ith_poly-1,3) + 1;
+        row = floor((ith_poly-1)/3) + 1;
+        cornerIDs = sub2ind([3 4], [row row row+1 row+1 row], [column column+1 column+1 column column]);
+        polytopes(ith_poly).vertices = [cornerX(cornerIDs)' cornerY(cornerIDs)'];
+    end
+    polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+    pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-1 0.9+0.2*rand], [4 0.9+0.2*rand], -1);
+    expectedVGraph = fcn_INTERNAL_vGraphByCutting(polytopes, pointsWithData(:,1:2));
+    for isConcave = [0 1]
+        vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+        numDifferent(isConcave+1) = numDifferent(isConcave+1) + nnz(vGraph ~= expectedVGraph);
+    end
+end
+rng(oldRandomState);
+assert(isequal(numDifferent, [0 0]), 'Entries that differ, in convex and concave mode: %s', mat2str(numDifferent));
+
+%% BUG case: graph of a gap-free map from MapGen, whose corners are rounded
+figNum = 90002;
+fprintf(1,'Figure: %.0f: BUG case, a gap-free map with rounded corners\n',figNum);
+
+polytopes = fcn_MapGen_generatePolysFromSeedGeneratorNames('haltonset',[11 21]);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+
+% Without any gap, a corner sees only the corners in its own place, and those
+% at the other end of an obstacle's side. Corners in one place are up to about
+% 1e-6 apart here, on a map of size 1
+[~, ~, placeIDs] = uniquetol(pointsWithData(:,1:2), 1e-5, 'ByRows', true);
+isNextPlace = eye(max(placeIDs))==1;
+for ith_poly = 1:length(polytopes)
+    placesOfPoly = placeIDs(pointsWithData(:,4)==ith_poly);
+    nextPlaces = placesOfPoly([2:end 1]);
+    isNextPlace(sub2ind(size(isNextPlace), placesOfPoly, nextPlaces)) = true;
+    isNextPlace(sub2ind(size(isNextPlace), nextPlaces, placesOfPoly)) = true;
+end
+expectedVGraph = double(isNextPlace(placeIDs, placeIDs));
+for isConcave = [0 1]
+    vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+    assert(isequal(vGraph, vGraph'));
+    assert(isequal(vGraph, expectedVGraph), 'Mode %.0f: %.0f entries differ', isConcave, nnz(vGraph~=expectedVGraph));
+end
 
 %% TEST case: hand-checked graph of two squares between start and finish
 figNum = 20911;

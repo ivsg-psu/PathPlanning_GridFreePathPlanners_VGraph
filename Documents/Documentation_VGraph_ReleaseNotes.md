@@ -4,29 +4,33 @@ Newest first. The release in progress is written in the header of `script_demo_V
 
 ## VGraph_v2026_12_24b
 
-Adding and removing obstacles works on maps with notches and is much faster, and path planners can now weigh going through an obstacle against going around it.
+Corrects wrong visibility graphs where obstacles touch, and after adding or removing obstacles with a notch. Path planners can now choose whether to pass between touching obstacles, and weigh going through an obstacle against going around it. Everyone whose maps have touching obstacles should update.
 
 ### What's new
 - **Costs through obstacles.** `fcn_VGraph_findEdgeWeights` is finished. It gives each straight move its cost: its length in free space, and (1 + `cost`) times its length through one obstacle, from corner to corner.
 - **Shared corners.** `fcn_VGraph_convertPolytopetoDedupedPoints` is finished. It lists each corner once, with the obstacles that share it, and can now plot them.
 - **Costs that look ahead.** `fcn_VGraph_costCalculate` can now add what is left to go to each move: the straight line to the finish (`'movement plus distance from finish'`), or the shortest route (`'movement plus route to finish'`). With the second one, a greedy planner finds the shortest path.
-- **Three more demos**, 10 to 12, show these functions.
+- **Shared sides.** The new function `fcn_VGraph_classifySharedEdges` finds the edges that run between two touching obstacles, and takes out those that a path may not use: all of them, or those of the pairs you name.
+- **Three more demos**, 10 to 12, show these functions. The demos draw no dotted or dashed lines any more.
 - **No toolbox needed.** The functions no longer use the Mapping Toolbox.
 
 ### Fixed
+- **Lines through touching obstacles.** In convex mode, the default, `fcn_VGraph_clearAndBlockedPoints` and `fcn_VGraph_clearAndBlockedPointsGlobal` called a line clear when it ran through an obstacle to the corner of another one that touches it. A planner could cut through the obstacle.
+- **Gap-free maps from MapGen.** Their corners are rounded, so touching obstacles overlap by up to about 0.0000005 of the map. That could block the side between two obstacles by mistake, or let one corner see another but not the reverse.
 - **Adding and removing on maps with a notch.** `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` lost the lines across a notch if the graph was made in concave mode. Both have a new optional input, `isConcave`, before `figNum`.
-- **Speed.** Both were slower than computing the graph from scratch. On a map of 40 obstacles, adding one now takes 0.01 s instead of 0.25 s, and removing one 0.04 s instead of 1.2 s; starting over takes 0.07 s.
+- **Speed.** Both were slower than computing the graph from scratch. On a map of 40 obstacles, adding one now takes about 0.01 s, and removing one about 0.03 s; starting over takes about 0.1 s.
 - **Corners seen across a notch.** `fcn_VGraph_selfBlockedPoints` has the same new input.
 - **Removing the only obstacle** of a map works.
 - **Plotting a graph without any edge** with `fcn_VGraph_costCalculate` no longer stops with an error.
 - **Help text.** `'distance from finish'` is measured from the point a move leads to. The function always did so; its help said otherwise.
 
 ### What may break
+- **Maps with touching obstacles** get fewer edges in convex mode, since lines through an obstacle are gone. Paths on such maps can become longer. Maps with a gap between all obstacles give the same graphs as before.
 - **`fcn_VGraph_findEdgeWeights` gives other numbers.** Before, `cGraph` held the smaller `cost` field of the two points' obstacles, and 0 where there was no edge. Now it holds the cost of the move, and `Inf` where there is none.
 - Calls to the other functions work as before: a call with `figNum` right after the required inputs is still understood.
 
 ### Tested
-All 17 test scripts (349 cases) and all twelve demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. Adding and removing were compared with starting over on random maps, with and without notches.
+All 18 test scripts (367 cases) and all twelve demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. Adding and removing were compared with starting over on random maps, with and without notches.
 
 ## VGraph_v2026_12_24
 

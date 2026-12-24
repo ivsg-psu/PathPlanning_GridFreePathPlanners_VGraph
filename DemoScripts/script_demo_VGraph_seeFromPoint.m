@@ -157,7 +157,7 @@ if stage >= 3
     isClear = sceneData.IsClear & isShown;
     isBlocked = ~sceneData.IsClear & isShown;
     if any(isBlocked) && stage < 5
-        plot(demoAxes, reshape(lookX(:,isBlocked),[],1), reshape(lookY(:,isBlocked),[],1), ':', ...
+        plot(demoAxes, reshape(lookX(:,isBlocked),[],1), reshape(lookY(:,isBlocked),[],1), '-', ...
             'Color', blockedColor, 'LineWidth', 1.5, 'DisplayName', 'Blocked');
     end
     if any(isClear)

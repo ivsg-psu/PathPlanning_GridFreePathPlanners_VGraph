@@ -174,7 +174,7 @@ if stage >= 2 && stage <= 4
 end
 if 4 == stage
     for nextID = sceneData.NextIDs
-        remainingLine = plot(demoAxes, [pointsWithData(nextID,1) finishXY(1)], [pointsWithData(nextID,2) finishXY(2)], ':', ...
+        remainingLine = plot(demoAxes, [pointsWithData(nextID,1) finishXY(1)], [pointsWithData(nextID,2) finishXY(2)], '-', ...
             'Color', [0.85 0.33 0.1], 'LineWidth', 1.5, 'DisplayName', 'Straight on to the finish');
         if nextID ~= sceneData.NextIDs(1)
             set(remainingLine, 'HandleVisibility', 'off');
