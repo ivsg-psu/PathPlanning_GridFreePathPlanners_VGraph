@@ -25,7 +25,7 @@ Corrects wrong visibility graphs where obstacles touch, and after adding or remo
 - **Help text.** `'distance from finish'` is measured from the point a move leads to. The function always did so; its help said otherwise.
 
 ### What may break
-- **Maps with touching obstacles** get fewer edges in convex mode, since lines through an obstacle are gone. Paths on such maps can become longer. Maps with a gap between all obstacles give the same graphs as before.
+- **Maps with touching obstacles** get other graphs: lines through an obstacle are gone, and sides that rounding had blocked are open. Paths on such maps can become longer. Maps with a gap between all obstacles give the same graphs as before.
 - **`fcn_VGraph_findEdgeWeights` gives other numbers.** Before, `cGraph` held the smaller `cost` field of the two points' obstacles, and 0 where there was no edge. Now it holds the cost of the move, and `Inf` where there is none.
 - Calls to the other functions work as before: a call with `figNum` right after the required inputs is still understood.
 

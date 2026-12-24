@@ -17,43 +17,11 @@ Next IDs: Q036 · S001 · W030 · D021 · T003 · B002 · L003 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 15:02*
+*As of: 2026-12-24 15:13*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-### #1 Sean has seen demo 11 with its new panels
-*First look done: solid lines only, and shared edges in demo 11 (D019). Both are built; the new panels have been checked by code and as still pictures only.*
-- **Status:** Waiting
-- **Waits on:** Sean's look, on this branch, before the merge.
-- **Goal:** G2
-- **What:** Judge panels 5 to 7 of demo 11, and whether the solid lines stay easy to tell apart in demos 1, 3 to 8, 10 and 12.
-- **Why:** A fault found after the release would need another release (L002).
-- **How:** In a new MATLAB session, run `script_demo_VGraph` from the repo root on branch `claude/2026-12-24-clean-before-merge`, then choose 11, and any of the others.
-- **Then:** Claude fixes what Sean names, or closes this card.
-- **Next by:** Sean
-- **Next:** Play demo 11.
-- **Sean's part:** Light: look and comment.
-- **Duration:** Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-24 15:02
-- **ID:** T002
-
-### #2 The last fixes reach everyone
-*One merge and one release, only when nothing else is pending (L002).*
-- **Status:** Waiting
-- **Waits on:** T002.
-- **Goal:** G1
-- **What:** Merge `claude/2026-12-24-clean-before-merge`, then make the release, named for its day (VGraph_v2026_12_24b if made on 2026-12-24).
-- **Why:** The release VGraph_v2026_12_24 still has the faults that W021 and B001 fix.
-- **How:** Claude posts the merge request (MRG6) and the release notes once T002 is closed. The notes are in `Documents/Documentation_VGraph_ReleaseNotes.md`.
-- **Then:** Claude checks `main` and the tag, and closes this card.
-- **Next by:** Sean
-- **Next:** Merge and release, after T002.
-- **Sean's part:** Light: review, merge and release.
-- **Duration:** Sean 15 min
-- **Can start:** after T002
-- **As of:** 2026-12-24 14:13
-- **ID:** W025
+**No open cards once this file is on `main`.** Until then, one step is left, and it is Sean's: merge `claude/2026-12-24-clean-before-merge`, then make the release VGraph_v2026_12_24b (W025, under Finished).
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -78,6 +46,8 @@ Next IDs: Q036 · S001 · W030 · D021 · T003 · B002 · L003 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-24 W025 The merge and release of everything from W021 on. Written before the merge, so that no second merge is needed to record it: if this line is on `main`, the merge is done. The release VGraph_v2026_12_24b follows it; to check it, look for that tag with `git log --tags --oneline`. Until it exists, installers still get VGraph_v2026_12_24, which has the faults of W021 and B001.
+- 2026-12-24 T002 Sean looked at demo 11's new panels and the solid lines: "They look good" (15:13).
 - 2026-12-24 B001 Fixed: in convex mode, lines through an obstacle were clear if one end was the corner of an obstacle that touches it. Found by Claude while studying W028; it is in every release so far. **Cause:** the rule for lines inside an obstacle compares obstacle IDs, and the corner of a touching obstacle has another ID. On gap-free maps from MapGen, rounded corners also blocked shared sides, or one direction of a line. **Fix:** `fcn_VGraph_clearAndBlockedPoints` checks for lines inside in both modes, and leaves out crossings that come from rounding. A point inside an obstacle still sees its corners in convex mode, since BoundedAStar's planner relies on it (read there). On 63 maps with gaps, 0 of 287,216 graph entries changed. **Guard:** BUG case 90005 and TEST case 20921 (one point), BUG cases 90001 and 90002 (whole graph). Confirmed first by failing tests.
 - 2026-12-24 W029 All demos draw solid lines only (D019): nine lines in nine demos changed.
 - 2026-12-24 W028 The new function `fcn_VGraph_classifySharedEdges` finds the edges along sides that touching obstacles share, and takes out those that are not traversable, for the whole map or per pair of obstacles (D019, D020). Demo 11 shows it in panels 5 to 7. Not covered: obstacles that meet at a corner only. Guard: its test script, 15 cases.
