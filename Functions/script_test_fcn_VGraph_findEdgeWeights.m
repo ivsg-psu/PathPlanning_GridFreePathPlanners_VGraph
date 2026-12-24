@@ -51,10 +51,13 @@
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
 % - Finds its data through the path, and never writes into the repo
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added cases:
+%   % costs worked out by hand (TEST 20911 to 20914)
 
 % TO-DO:
-% - Need to finish function
-% - Need to add fastmode testing once function is working
+% - (add items here)
 
 
 %%%%%%%%%%%%%%§
@@ -175,13 +178,6 @@ assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','a
 
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
-
-%% TEST case: zero gap between polytopes
-figNum = 20001;
-titleString = sprintf('TEST case: zero gap between polytopes');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
-
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -313,6 +309,107 @@ end
 setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
 setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
 assert(isequal(errorIDs, expectedIDs));
+
+%% TEST case: hand-checked costs around and through two squares
+figNum = 20911;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked costs around and through\n',figNum);
+
+%      4-----3     8-----7
+%  9   |     |     |     |   10       corner 1 is at (0,0), corner 2 at (2,0)
+%      1-----2     5-----6
+clear polytopes
+polytopes(1).vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+polytopes(2).vertices = [4 0; 6 0; 6 2; 4 2; 4 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+polytopes(1).cost = 0.5; % half as hard again as free space
+polytopes(2).cost = 1;   % twice as hard as free space
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-2 1], [8 1], -1);
+gapSize = 2;
+
+% By hand: [from, to, cost]. The first 16 are free lines and cost their
+% length. The last four are the diagonals, through a square: 1 + cost times
+% their length
+edgesByHand = [...
+    1 2 2; 2 3 2; 3 4 2; 4 1 2; ...
+    5 6 2; 6 7 2; 7 8 2; 8 5 2; ...
+    2 5 2; 3 8 2; 2 8 sqrt(8); 3 5 sqrt(8); ...
+    9 1 sqrt(5); 9 4 sqrt(5); ...
+    10 6 sqrt(5); 10 7 sqrt(5); ...
+    1 3 1.5*sqrt(8); 2 4 1.5*sqrt(8); ...
+    5 7 2*sqrt(8); 6 8 2*sqrt(8)];
+expectedCosts = inf(10);
+expectedCosts(sub2ind([10 10], edgesByHand(:,1), edgesByHand(:,2))) = edgesByHand(:,3);
+expectedCosts = min(expectedCosts, expectedCosts');
+
+[cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData, gapSize, (-1));
+assert(isequal(isinf(cGraph), isinf(expectedCosts)));
+isEdge = ~isinf(expectedCosts);
+assert(max(abs(cGraph(isEdge) - expectedCosts(isEdge))) < 1e-9);
+
+% vGraph holds the free lines only
+assert(isequal(nnz(triu(vGraph,1)), 16));
+assert(isequal(vGraph(1,3), 0));
+
+%% TEST case: a planner goes through a cheap obstacle and around a costly one
+figNum = 20912;
+fprintf(1,'Figure: %.0f: TEST case, through or around\n',figNum);
+
+% From corner 1 at (0,0) to corner 3 at (3,3): around is 6, through is
+% 1 + cost times sqrt(18) = 4.24. Through is shorter below a cost of 0.414
+clear polytopes
+polytopes(1).vertices = [0 0; 3 0; 3 3; 0 3; 0 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+costsToTry = [0 0.4 0.45 2];
+for ith_cost = 1:length(costsToTry)
+    polytopes(1).cost = costsToTry(ith_cost);
+    edgeWeights = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData, 1, (-1));
+    edgeWeights(isinf(edgeWeights)) = 0; % digraph reads 0 as "no edge"
+    [pathIDs, pathLength] = shortestpath(digraph(edgeWeights), 1, 3);
+    assert(isequal(length(pathIDs)==2, costsToTry(ith_cost)<0.41));
+    assert(abs(pathLength - min(6, (1+costsToTry(ith_cost))*sqrt(18))) < 1e-9);
+end
+
+%% TEST case: touching obstacles share the cheaper cost
+figNum = 20913;
+fprintf(1,'Figure: %.0f: TEST case, touching obstacles\n',figNum);
+
+% Two squares with a common side, from (2,0) to (2,2). Each has its own copy
+% of the two shared corners: points 2 and 3, and points 5 and 8
+clear polytopes
+polytopes(1).vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+polytopes(2).vertices = [2 0; 4 0; 4 2; 2 2; 2 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+polytopes(1).cost = 0.5;
+polytopes(2).cost = 1;
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+gapSize = 0;
+cGraph = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData, gapSize, (-1));
+assert(abs(cGraph(1,3) - 1.5*sqrt(8)) < 1e-9); % through square 1
+assert(abs(cGraph(5,7) - 2*sqrt(8)) < 1e-9);   % through square 2
+assert(abs(cGraph(1,8) - 1.5*sqrt(8)) < 1e-9); % point 8 is the same corner as point 3
+assert(abs(cGraph(3,6) - 2*sqrt(8)) < 1e-9);   % point 3 is the same corner as point 8
+assert(abs(cGraph(2,3) - 2) < 1e-9);           % the common side is free
+assert(isinf(cGraph(1,7)));                    % through both squares: not a single obstacle
+
+%% TEST case: a line that leaves an obstacle through its notch is not a way through
+figNum = 20914;
+fprintf(1,'Figure: %.0f: TEST case, an obstacle with a notch\n',figNum);
+
+%   8---7      4---3
+%   |   |      |   |
+%   |   6------5   |
+%   1--------------2
+clear polytopes
+polytopes(1).vertices = [0 0; 6 0; 6 4; 4 4; 4 2; 2 2; 2 4; 0 4; 0 0];
+flagIsNonConvex = 1;
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, (flagIsNonConvex));
+polytopes(1).cost = 1;
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+cGraph = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData, 1, (-1));
+assert(abs(cGraph(4,7) - 2) < 1e-9);           % across the notch, in free space
+assert(abs(cGraph(1,5) - 2*sqrt(20)) < 1e-9);  % inside the U
+assert(isinf(cGraph(3,6)));                    % partly inside, partly in the notch
 
 %% Fail conditions
 if 1==0

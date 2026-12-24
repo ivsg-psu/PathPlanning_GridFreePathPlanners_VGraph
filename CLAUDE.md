@@ -26,13 +26,13 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 331 of 331 cases; parts 1, 5, 7 and 8 go online).
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 345 of 345 cases; parts 1, 5, 7 and 8 go online).
 - Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
 
 ## Layout (IVSG template release v1.7)
-- `DemoScripts/`: the nine demos of the menu, one script each; each has `Documents/Documentation_VGraph_DemoExplanation_<topic>.md` and a last-panel picture in `Images/`. Rules: the Templates repo's `Documentation_Templates_DemoScripts.md`.
+- `DemoScripts/`: the eleven demos of the menu, one script each; each has `Documents/Documentation_VGraph_DemoExplanation_<topic>.md` and a last-panel picture in `Images/`. Rules: the Templates repo's `Documentation_Templates_DemoScripts.md`.
 - `Documents/Documentation_VGraph_ReleaseNotes.md`: notes of past releases; the one in progress is in the header of `script_demo_VGraph.m`.
 
 ## Single sources ("one list in one place")
@@ -79,8 +79,8 @@ Running (checked 2026-12-23: neither the demos nor the tests change a tracked fi
 
 Reading the code:
 - Known answers are in the BUG cases and in the TEST cases from 20911 on; most older cases check only types and sizes.
-- `isConcave`: any nonzero value turns concave mode on, not only 1. A -1 meant as `figNum` does so when `isConcave` is left out: give both, `([]), (-1)`.
-- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with; on a concave map they lose edges across a notch (run 2026-12-24, W021). Their headers name an AABB (box) check that is commented out (W022).
-- A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` rely on it, and a removal renumbers the IDs (W011).
+- `isConcave`: any nonzero value turns concave mode on, not only 1. In `fcn_VGraph_clearAndBlockedPoints` and its global version, a -1 meant as `figNum` does so when `isConcave` is left out: give both, `([]), (-1)`.
+- `fcn_VGraph_addObstacle`, `fcn_VGraph_removeObstacle` and `fcn_VGraph_selfBlockedPoints` take `(isConcave), (figNum)` or, in the older way to call, `(figNum)` alone: a single option is always `figNum`. Give `isConcave` = 1 if the graph was made with it.
+- A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` relies on it, and a removal renumbers the IDs (W011).
 - `fcn_VGraph_addObstacle` gives an added obstacle's last vertex begin/end code 1, as its header says, where the table builder gives 2. No function here was found to depend on the difference.
-- `fcn_VGraph_findEdgeWeights` is unfinished, by its own TO-DO. (from its lines 105-107)
+- An obstacle's `cost` is the fraction by which moving inside is harder than in free space: a move through costs (1 + cost) times its length. (from fcn_MapGen_polytopesSetCosts, and both through planners of BoundedAStar)

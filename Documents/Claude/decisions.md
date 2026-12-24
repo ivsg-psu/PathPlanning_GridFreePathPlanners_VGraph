@@ -79,3 +79,12 @@ Affects: W017, W019. Note: the main demo looks for newer libraries online each t
 ## D014 · 2026-12-24 after 1:59 AM ET · Sean Brennan
 "Sean just reviewed them all - they look very good!" (the nine demos, Q028). Claude prepares a release together with the merge request (Q029 A).
 Affects: T001, W017.
+
+## D015 · 2026-12-24 02:53 ET · Sean Brennan
+"Hold on merging until evening activity is done. Please fix W021, W022, and W023 in unattended mode if possible. Sean wants there to be no pending work in this repo when it is archived."
+Affects: W021, W022, W023, W025.
+
+## D016 · 2026-12-24 about 3:00 AM ET · Claude, on its default while unattended; Sean may change it before the merge
+(1) The new input `isConcave` goes before `figNum`, and a call with a single option still means `figNum`. (2) `fcn_VGraph_findEdgeWeights` gives (1 + cost) times the length for a line through one obstacle, its length for a free line, and Inf for none.
+Why: (1) no caller breaks. (2) MapGen defines `cost` as the "fraction above free space traversal cost", and both through planners of BoundedAStar charge (1 + cost) times the distance.
+Affects: W021, W023. No caller of `fcn_VGraph_findEdgeWeights` is known, but 204 repos could not be checked.

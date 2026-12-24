@@ -1,12 +1,19 @@
-function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData, gapSize, varargin)
+function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData, gapSize, varargin) %#ok<INUSD>
 % fcn_VGraph_findEdgeWeights
 %
-% Finds costs associated with edges taking into account to/from pairs that
-% are on polytopes to inheret the minimum cost of either polytope. The
-% eventual goal is to allow edge "through" costs rather than perimeter "go
-% around" costs. The goal is to allow path planners to cut through
-% obstacles, at least from vertex to vertex, if cutting through is less
-% costly than going around. NOTE: this function is not yet done.
+% Finds the cost of every straight move between two points of the map, both
+% around the obstacles and through them, so that a path planner can cut
+% through an obstacle, from corner to corner, where that costs less than
+% going around.
+%
+% * A line in free space, or along the side of an obstacle, costs its
+%   length.
+% * A line through one obstacle, from one of its corners to another, costs
+%   (1 + cost) times its length, where cost is the obstacle's own field: the
+%   fraction by which moving inside is harder than in free space, as in
+%   fcn_MapGen_polytopesSetCosts.
+% * If obstacles touch and share both corners, the smallest cost counts.
+% * Any other line has no edge: its cost is Inf.
 %
 % FORMAT:
 % [cGraph, vGraph] = fcn_VGraph_findEdgeWeights...
@@ -14,17 +21,22 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 %
 % INPUTS:
 %
-%   polytopes:
+%   polytopes: a structure array of obstacles, with the fields vertices, xv,
+%       yv and cost, as made by the MapGen library. Obstacles may have
+%       notches
 %
-%   pointsWithData: the point matrix of all point that can be in the route, except the start and finish where
-%       each row is a single point vector with data
+%   pointsWithData: the table of all points that can be in the route, with or
+%       without the start and the finish, as made by
+%       fcn_VGraph_polytopesGenerateAllPtsTable. Each row is one point:
 %           x-coordinate
 %           y-coordinate
 %           point id
 %           obstacle id (-1 if none)
 %           is beginning/end of polytope (1 if yes, 0 if no)
 %
-%   gapSize: size of gaps between polytopes
+%   gapSize: size of gaps between polytopes. It does not change the result:
+%       touching obstacles are found from their corners. It is kept so that
+%       older calls still work
 %
 %   (optional inputs)
 %
@@ -36,17 +48,20 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 %
 % OUTPUTS:
 %
-%    cGraph: the cost graph matrix. A cost matrix is an nxn matrix where n is
-%      the number of points (nodes) in the map including the start and goal.
-%      The value of element i-j is the cost of routing from i to j.
+%    cGraph: the cost graph. This is an nxn matrix, where n is the number of
+%      rows of pointsWithData. The value of element i-j is the cost of moving
+%      in a straight line from i to j, and Inf if there is no such move, also
+%      on the diagonal. (MATLAB's digraph reads 0 as "no edge": change Inf
+%      to 0 first.)
 %
-%    vGraph: the original visibility matrix
-%    corresponding to pointsWithData and the polytopes passed into the fcn
+%    vGraph: the visibility graph of the same points: 1 for a line in free
+%      space, 0 for a blocked one. A line through an obstacle is 0 here, and
+%      has a cost in cGraph
 %
 % DEPENDENCIES:
 %
+% fcn_VGraph_clearAndBlockedPoints
 % fcn_VGraph_clearAndBlockedPointsGlobal
-% fcn_VGraph_convertPolytopetoDedupedPoints
 % fcn_MapGen_plotPolytopes
 %
 % EXAMPLES:
@@ -108,10 +123,18 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - The visibility graph is now made in convex mode and without plots. The
 %   % -1 meant as figNum was read as isConcave
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Finished the function. cGraph now holds the cost of each move, with
+%   % moves through one obstacle from corner to corner; before, it held the
+%   % smaller cost field of the two points' obstacles, and 0 for no edge
+% - Works with the start and the finish in the table, with touching
+%   % obstacles, and with notches
+% - No longer needs the Mapping Toolbox (extractfield)
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
-% - need to finish function. It's half done
+% - (add items here)
 
 %% Debugging and Input checks
 % Check if flag_max_speed set. This occurs if the figNum variable input
@@ -197,44 +220,45 @@ end
 %See: http://patorjk.com/software/taag/#p=display&f=Big&t=Main
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-% WARNING WORK IN PROGRESS FUNCTION
-% TODO if the visibility matrix is reduced, this should be modified to
-% find the min cost, of the two polytopes that are both members of pt 1
-% and pt 2
-% pointsWithData = [xv' yv' [1:length(xv)]' obs_id beg_end];
-% pts : obs_id
-% want to form a matrix of 1 and 0 for visibility
-isConcave = [];
-visibility_matrix = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData,(isConcave),(-1));
-vGraph = visibility_matrix;
+%% the free lines: each costs its length
+% Concave mode gives the same graph as convex mode for convex obstacles, and
+% also finds the lines across a notch
+isConcave = 1;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
 
-% for each 1 in the visibility matrix...
-[fromIndex, toIndex] = find(visibility_matrix==1);
+pointsXY = pointsWithData(:,1:2);
+numPoints = size(pointsXY,1);
+lineLengths = hypot(pointsXY(:,1) - pointsXY(:,1)', pointsXY(:,2) - pointsXY(:,2)');
 
-% find the point pairs that are visible to each other
-fromPoints = pointsWithData(fromIndex,:);
-toPoints = pointsWithData(toIndex,:);
+cGraph = inf(numPoints);
+cGraph(vGraph==1) = lineLengths(vGraph==1);
 
-% We only want to keep costs polys if BOTH points are on the poly, not one.
-% if only one point in the pair belongs to a certain polytope, this means
-% the edge does not go through or along that polytope thus that edge cost
-% cannot be used same_poly_edges = first_pts(:,4)==second_pts(:,4);
-first_pts_redux = fromPoints; %(first_pts(:,4)==second_pts(:,4),:);
-second_pts_redux = toPoints; %(first_pts(:,4)==second_pts(:,4),:);
+%% the lines through one obstacle, from corner to corner
+% Where obstacles touch, one place can have several rows in the table, one
+% per obstacle. So the corners of an obstacle are found by where they are,
+% not by the obstacle ID of the row.
+for ith_poly = 1:length(polytopes)
+    thisPolytope = polytopes(ith_poly);
+    cornersXY = round([thisPolytope.xv(:) thisPolytope.yv(:)], 5);
+    [isCorner, cornerIDs] = ismember(round(pointsXY,5), cornersXY, 'rows');
 
-% find the corresponding polytopes
-first_polys = polytopes(first_pts_redux(:,4));
-second_polys = polytopes(second_pts_redux(:,4));
+    % Which corners are joined by a line inside this obstacle? The visibility
+    % function marks such a line by 1 or more in its whole row of D
+    numCorners = size(cornersXY,1);
+    cornersWithData = [thisPolytope.xv(:) thisPolytope.yv(:) (1:numCorners)' ones(numCorners,1) zeros(numCorners,1)];
+    isThrough = false(numCorners);
+    for ith_corner = 1:numCorners
+        [~, ~, D] = fcn_VGraph_clearAndBlockedPoints(thisPolytope, cornersWithData(ith_corner,:), cornersWithData, (isConcave), (-1));
+        isThrough(ith_corner,:) = all(D>=1,2)';
+    end
 
-% find the corresponding costs
-first_traversal_costs = extractfield(first_polys,'cost');
-second_traversal_costs = extractfield(second_polys,'cost');
-% edges weights will be the minimum of the obstacles it spans
-min_traversal_costs = min(first_traversal_costs,second_traversal_costs);
-% explanation of the following line: https://www.mathworks.com/company/newsletters/articles/matrix-indexing-in-matlab.html
-idx = sub2ind(size(visibility_matrix), fromIndex, toIndex);
-visibility_matrix(idx) = min_traversal_costs;
-cGraph = visibility_matrix;
+    pointIDs = find(isCorner);
+    isThroughHere = isThrough(cornerIDs(pointIDs), cornerIDs(pointIDs));
+    costThrough = (1 + thisPolytope.cost) * lineLengths(pointIDs,pointIDs);
+    costThrough(~isThroughHere) = Inf;
+    cGraph(pointIDs,pointIDs) = min(cGraph(pointIDs,pointIDs), costThrough);
+end
+cGraph(logical(eye(numPoints))) = Inf; % staying in place is not a move
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -249,57 +273,47 @@ cGraph = visibility_matrix;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 if flag_do_plots
-    figure(figNum)
-    hold on
+    figureHandle = figure(figNum);
+    axesHandle = gca(figureHandle);
+    hold(axesHandle, 'on');
 
     % Plot polytopes
     plotFormat.Color = 'Blue';
     plotFormat.LineWidth = 2;
-    fcn_MapGen_plotPolytopes(polytopes, plotFormat, [1 0 0 0 1], figNum);
+    h_polytopes = fcn_MapGen_plotPolytopes(polytopes, plotFormat, [1 0 0 1 0.2], figNum);
+    set(h_polytopes, 'DisplayName', 'Obstacles');
 
-    % Plot vGraph edges
-    deduped_pts = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData);
-    vGraph = vGraph;
-    if gapSize ==0
-        for ith_from = 1:size(vGraph,1)
-            for jth_to = 1:size(vGraph,1)
-                if vGraph(ith_from,jth_to) == 1
-                    plot([deduped_pts(ith_from).x,deduped_pts(jth_to).x],[deduped_pts(ith_from).y,deduped_pts(jth_to).y],'g-','LineWidth',1)
-                end
-            end
-        end
-    end
-    if gapSize ~=0
-        for ith_from = 1:size(vGraph,1)
-            dataToPlot = [];
-            for jth_to = 1:size(vGraph,1)
-                if vGraph(ith_from,jth_to) == 1
-                    dataToPlot = [dataToPlot; pointsWithData(ith_from,1:2); pointsWithData(jth_to,1:2); nan(1,2)]; %#ok<AGROW>                    
-                end
-            end
-            plot(dataToPlot(:,1), dataToPlot(:,2),'g-','LineWidth',2)
-        end
+    % Plot the free lines, then the lines through an obstacle. The graph is
+    % the same in both directions, so its upper half is enough
+    isFree = triu(vGraph==1, 1);
+    isThroughAny = triu(~isinf(cGraph), 1) & ~isFree;
+    lineGroups = {isFree, [0 0.6 0], '-', 'Free: costs its length'; ...
+        isThroughAny, [0.85 0.33 0.1], '--', 'Through an obstacle: costs more'};
+    for ith_group = 1:2
+        [fromIndex, toIndex] = find(lineGroups{ith_group,1});
+        xData = [pointsXY(fromIndex,1) pointsXY(toIndex,1) nan(length(fromIndex),1)]';
+        yData = [pointsXY(fromIndex,2) pointsXY(toIndex,2) nan(length(fromIndex),1)]';
+        plot(axesHandle, xData(:), yData(:), lineGroups{ith_group,3}, 'Color', lineGroups{ith_group,2}, ...
+            'LineWidth', 1.5, 'DisplayName', lineGroups{ith_group,4});
     end
 
-    % Plot cgraph edges
-    % for symmetric we only ned upper triangular part
-    cgraph = cGraph;
-    cgraph_upper_tri = triu(cgraph,1);
-    [fromIndex, toIndex] = find(cgraph_upper_tri>0);
-    for ith_from = 1:size(fromIndex,1)
-        hold on;
-        txt = sprintf('%.2f',round(cgraph(fromIndex(ith_from),toIndex(ith_from)),2));
-        x1 = pointsWithData(fromIndex(ith_from),1);
-        x2 = pointsWithData(toIndex(ith_from),1);
-        y1 = pointsWithData(fromIndex(ith_from),2);
-        y2 = pointsWithData(toIndex(ith_from),2);
-        xbar = mean([x1, x2]);
-        ybar = mean([y1, y2]);
-        text(xbar, ybar, txt, 'clipping', 'off', 'Color', 'b');
+    % Write the cost on each line through an obstacle, a quarter of the way
+    % along it, since lines through the same obstacle cross near the middle
+    [fromIndex, toIndex] = find(isThroughAny);
+    for ith_line = 1:length(fromIndex)
+        labelXY = 0.75*pointsXY(fromIndex(ith_line),:) + 0.25*pointsXY(toIndex(ith_line),:);
+        text(axesHandle, labelXY(1), labelXY(2), sprintf('%.2f', cGraph(fromIndex(ith_line),toIndex(ith_line))), ...
+            'Clipping', 'off', 'Color', 'b', 'HorizontalAlignment', 'center', ...
+            'BackgroundColor', 'w', 'Margin', 1); % the fill is darker for a higher cost
     end
+    legend(axesHandle, 'Location', 'best');
+    xlabel(axesHandle, 'x');
+    ylabel(axesHandle, 'y');
+end % Ends plotting
+
+if flag_do_debug
+    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
-
-
 end % end function
 
 %% Functions follow

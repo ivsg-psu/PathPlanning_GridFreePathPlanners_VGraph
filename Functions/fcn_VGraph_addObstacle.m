@@ -4,8 +4,9 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 % fcn_VGraph_addObstacle
 %
 %   Recalculates the visibility graph after adding a polytope without
-%   recalculating the entire visibility graph.  This is accomplished using
-%   an AABB check as a coarse check. This function also recalculates the
+%   recalculating the entire visibility graph. Only the lines that the new
+%   obstacle could block, and the lines to and from its corners, are
+%   checked. This function also recalculates the
 %   pointsWithData, startPointData, finishPointData, and polytopes data
 %   structures as these are also affected by the addition of an obstacle.
 %   See the demo script_demo_VGraph_addObstacle for what changes in the
@@ -14,7 +15,7 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 % FORMAT:
 %     [newVGraph, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...
 %     fcn_VGraph_addObstacle(...
-%     vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAdd, (figNum))
+%     vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAdd, (isConcave), (figNum))
 %
 % INPUTS:
 %
@@ -42,6 +43,12 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 %
 %     (optional inputs)
 %
+%     isConcave: set a 1 if the graph was made with isConcave = 1, for
+%         obstacles with a notch. If left blank or set to 0, convex mode is
+%         used. To give it, give figNum after it too. A call with figNum
+%         right after the required inputs, as before this input existed,
+%         still works.
+%
 %     figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
 %         up code to maximize speed. As well, if given, this forces the
@@ -66,7 +73,6 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 %
 % DEPENDENCIES:
 %
-%     fcn_MapGen_isCrossingAABB from the MapGen repo
 %     fcn_VGraph_clearAndBlockedPoints
 %
 % EXAMPLES:
@@ -145,18 +151,25 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 % - Plot labels no longer name a unit: maps may use any one unit
 % - Header points to the demo of this function, not to slides
 % - Took out input checks that were commented out
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the isConcave input. Before, a graph made in concave mode lost its
+%   % edges across a notch
+% - Faster: checks only the lines that the new obstacle could block, and all
+%   % lines from one point in one call
+% - Checks the pointsWithData input
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
-% - make sure input checking is working correctly
+% - (add items here)
 
 %% Debugging and Input checks
 % Check if flag_max_speed set. This occurs if the figNum variable input
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 7; % The largest Number of argument inputs to the function
+MAX_NARGIN = 8; % The largest Number of argument inputs to the function
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (nargin>=7 && isequal(varargin{end},-1)) % figNum is the last input in both ways to call
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -199,12 +212,27 @@ if 0==flag_max_speed
     if flag_check_inputs
         % Are there the right number of inputs?
         narginchk(6,MAX_NARGIN);
+
+        % Check the pointsWithData input, make sure it has 5 columns
+        if ~isnumeric(pointsWithData) || ~ismatrix(pointsWithData) || size(pointsWithData,2)~=5 || any(isnan(pointsWithData),'all')
+            error('VGraph:addObstacle:badPointsWithData', 'pointsWithData must be an N x 5 matrix of numbers, without NaN.');
+        end
+    end
+end
+
+% The options are (isConcave), (figNum). In the older way to call, figNum
+% alone follows the required inputs, so a single option is figNum
+isConcave = 0; % Default is convex mode
+if 8 == nargin
+    temp = varargin{1};
+    if ~isempty(temp)
+        isConcave = temp;
     end
 end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
+if (0==flag_max_speed) && (nargin > 6)
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp;
@@ -237,9 +265,6 @@ old_obstacle_point_count = old_point_count - start_and_finish_count;
 
 %% add polytope
 newPolytopes = [polytopes, polytopeToAdd]; % append new polytope to polytope struct array
-% form AABB for added polytope
-% polytope_vertices = [[polytopeToAdd.xv]',[polytopeToAdd.yv]'];
-% AABB = [min(polytopeToAdd.xv) min(polytopeToAdd.yv) max(polytopeToAdd.xv) max(polytopeToAdd.yv)];
 
 
 % remake pointsWithData table
@@ -321,42 +346,35 @@ else
     F = [];
 end
 newVGraph = [A, B, D; B', C, E; D', E', F];
-%% fill in values for new vGraph based on aabb coarse check first
-% find which new points cross the AABB
-% NOTE: commented this out because function is deprecated.
-% isInside = fcn_MapGen_isCrossingAABB(AABB, [newPointsWithData; startPointData; finishPointData]);
-isInside = true(length(newPointsWithData(:,1)),1);
-
-
-% need to note edges that are 1 in new vGraph (i.e. they are unblocked) and cross the AABB
-[r,c] = find(isInside & newVGraph);
-% also need to note edges that go to any point but either start or end on the new obstacle
-idx_of_new_obs = (old_point_count - start_and_finish_count + 1):(old_point_count - start_and_finish_count + new_point_tot); % ids of new points
-idx_of_pointsWithData = 1:size(newVGraph,1); % ids of all points
-combos_of_idx_of_new_obs = combinations(idx_of_new_obs,idx_of_pointsWithData); % every combination of a new point with some other points
-array_of_combos_of_idx_of_new_obs = table2array(combos_of_idx_of_new_obs); % convert from table to array
-% append the list of new edges to the list of edges possibly blocked by the new obstacle because they cross the AABB
-% Both directions are needed: from the new points, and to the new points
-r = [r;array_of_combos_of_idx_of_new_obs(:,1);array_of_combos_of_idx_of_new_obs(:,2)];
-c = [c;array_of_combos_of_idx_of_new_obs(:,2);array_of_combos_of_idx_of_new_obs(:,1)];
-% every point always sees itself, so those edges stay 1 and are not checked
-isSelfEdge = (r==c);
-r(isSelfEdge) = [];
-c(isSelfEdge) = [];
-%% check only  specific edges method
-% TODO @sjharnett use global function and check from each start to all finishes for that start
-for i = 1:length(r)
-    [~,~,D] = fcn_VGraph_clearAndBlockedPoints(newPolytopes, newPointsWithData(r(i),:), newPointsWithData(c(i),:));
-    visibility_scalar = sum(D);
-    assert(isequal(size(visibility_scalar),[1 1]))
-    if ~visibility_scalar
-        newVGraph(r(i),c(i)) = 1;
-    else
-        newVGraph(r(i),c(i)) = 0;
+%% block the old edges that the added obstacle crosses
+% A line that was blocked stays blocked, and only the added obstacle can
+% block one that was clear. So each clear line is checked against that
+% obstacle alone, and only if it comes near it.
+numNewPoints = size(newVGraph,1);
+isAddedPoint = false(numNewPoints,1);
+isAddedPoint(addedPointIDs) = true;
+for ith_from = find(~isAddedPoint)'
+    isToCheck = (newVGraph(ith_from,:)'==1) & ~isAddedPoint & ...
+        fcn_INTERNAL_touchesBox(newPointsWithData(ith_from,1:2), newPointsWithData(:,1:2), polytopeToAdd);
+    isToCheck(ith_from) = false; % every point sees itself
+    toCheck = find(isToCheck);
+    if ~isempty(toCheck)
+        [~,~,~,~,~,num_int] = fcn_VGraph_clearAndBlockedPoints(polytopeToAdd, ...
+            newPointsWithData(ith_from,:), newPointsWithData(toCheck,:), (isConcave), (-1));
+        newVGraph(ith_from,toCheck(num_int~=0)) = 0;
     end
 end
 
-% sprintf('num checks was %i',length(r))
+%% find the edges of the added obstacle's corners
+% These lines can be blocked by any obstacle. If one point sees another, the
+% other sees it too, so each line is checked once and written in both places.
+for ith_from = addedPointIDs
+    [~,~,~,~,~,num_int] = fcn_VGraph_clearAndBlockedPoints(newPolytopes, ...
+        newPointsWithData(ith_from,:), newPointsWithData, (isConcave), (-1));
+    newVGraph(ith_from,:) = (num_int==0)';
+    newVGraph(:,ith_from) = (num_int==0);
+    newVGraph(ith_from,ith_from) = 1; % every point sees itself
+end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -424,3 +442,13 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_touchesBox
+function touchesBox = fcn_INTERNAL_touchesBox(fromXY, toXY, obstacle)
+% A quick test: which lines, from one point to each row of toXY, could touch
+% the obstacle? A line whose own box (its smallest and largest x and y) is
+% apart from the box around the obstacle cannot.
+boxSmallest = [min(obstacle.xv) min(obstacle.yv)];
+boxLargest  = [max(obstacle.xv) max(obstacle.yv)];
+touchesBox = all(min(fromXY, toXY) <= boxLargest & max(fromXY, toXY) >= boxSmallest, 2);
+end % Ends fcn_INTERNAL_touchesBox

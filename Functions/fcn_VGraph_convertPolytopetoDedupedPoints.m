@@ -1,4 +1,6 @@
 function unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData, varargin)
+% fcn_VGraph_convertPolytopetoDedupedPoints
+%
 % this function takes in the table of all points, which in a fully tiled
 % field contains repeated points when a vertex belongs to multiple
 % polytopes, and returns a points data structure without duplicates, where
@@ -6,7 +8,7 @@ function unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoint
 %
 % FORMAT:
 %
-% unique_deduped_points_struct = fcn_BoundedAStar_convertPolytopetoDedupedPoints(pointsWithData, (figNum))
+% unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData, (figNum))
 %
 % INPUTS:
 %     pointsWithData: p-by-5 matrix of all the possible origination points for
@@ -36,10 +38,18 @@ function unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoint
 % number of unique points in
 %   the field with fields .x and .y for the x and y coordintes of the
 %   point, respectively and .polys containing a list of all the polytope
-%   ids this point is a vertex of
+%   ids this point is a vertex of (-1 for the start and the finish). The
+%   points are sorted by x, then by y. Points whose x and y agree when
+%   rounded to 5 decimals count as one.
 %
-% Examples:
-%      see script_test_fcn_BoundedAStar_convertPolytopetoDedupedPoints
+% DEPENDENCIES:
+%
+%      (none)
+%
+% EXAMPLES:
+%
+% See the script: script_test_fcn_VGraph_convertPolytopetoDedupedPoints
+% for a full test suite.
 %
 % This function was written on in 2022 by Stephen Harnett
 % Questions or comments? sjharnett@psu.edu
@@ -81,6 +91,11 @@ function unique_deduped_points_struct = fcn_VGraph_convertPolytopetoDedupedPoint
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Input checks use MATLAB's own functions, not
 %   % fcn_DebugTools_checkInputsToFunctions
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Finished: plots the points, with those shared by obstacles marked
+% - No longer needs the Mapping Toolbox (extractfield)
+% - Faster: finds the repeated points once, not once per point
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -169,27 +184,17 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
 
-deduped_points_struct = [];
-for i = 1:size(pointsWithData,1)
-    deduped_points_struct(i).x = pointsWithData(i,1);
-    deduped_points_struct(i).y = pointsWithData(i,2);
-    same_x_idx = find(round(pointsWithData(:,1),5)==round(pointsWithData(i,1),5));
-    same_y_idx = find(round(pointsWithData(:,2),5)==round(pointsWithData(i,2),5));
-    
-    % find ids that have both same x and y
-    same_point_idx = intersect(same_x_idx,same_y_idx);
+% Points that agree when rounded are the same point. For each row,
+% uniquePointIDs says which of the unique points it is
+[~, firstRows, uniquePointIDs] = unique(round(pointsWithData(:,1:2),5), 'rows');
+numUniquePoints = length(firstRows);
 
-    % make a list of obstacles with the same point
-    % find indecies of rows for same_point_idx and column 4
-    idx = sub2ind(size(pointsWithData), same_point_idx, 4.*ones(size(same_point_idx,1),size(same_point_idx,2)));
-    % go to these ids and store in obstalce list
-    obs_on_cur_pt = pointsWithData(idx);
-    deduped_points_struct(i).polys = obs_on_cur_pt;
+unique_deduped_points_struct = struct('x', cell(1,numUniquePoints), 'y', [], 'polys', []);
+for ith_point = 1:numUniquePoints
+    unique_deduped_points_struct(ith_point).x = pointsWithData(firstRows(ith_point),1);
+    unique_deduped_points_struct(ith_point).y = pointsWithData(firstRows(ith_point),2);
+    unique_deduped_points_struct(ith_point).polys = pointsWithData(uniquePointIDs==ith_point,4);
 end
-x_y_pairs = [round(extractfield(deduped_points_struct,'x'),5);round(extractfield(deduped_points_struct,'y'),5)]';
-[C,unique_pair_idxs,ic] = unique(x_y_pairs,'rows');
-unique_pairs = x_y_pairs(unique_pair_idxs,:);
-unique_deduped_points_struct = deduped_points_struct(unique_pair_idxs);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -204,8 +209,27 @@ unique_deduped_points_struct = deduped_points_struct(unique_pair_idxs);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 if flag_do_plots
+    figureHandle = figure(figNum);
+    axesHandle = gca(figureHandle);
+    hold(axesHandle, 'on');
+    grid(axesHandle, 'on');
 
-end
+    uniqueXY = [[unique_deduped_points_struct.x]' [unique_deduped_points_struct.y]'];
+    numObstacles = cellfun(@(polys) sum(polys>0), {unique_deduped_points_struct.polys}');
+    isShared = numObstacles>1;
+
+    plot(axesHandle, uniqueXY(~isShared,1), uniqueXY(~isShared,2), 'b.', 'MarkerSize', 15, ...
+        'DisplayName', 'On one obstacle, or on none', 'Tag', 'singlePoints');
+    plot(axesHandle, uniqueXY(isShared,1), uniqueXY(isShared,2), 'ro', 'MarkerSize', 9, 'LineWidth', 2, ...
+        'DisplayName', 'Shared by obstacles', 'Tag', 'sharedPoints');
+    for ith_point = find(isShared)'
+        text(axesHandle, uniqueXY(ith_point,1), uniqueXY(ith_point,2), ...
+            sprintf('  %s', strjoin(string(unique_deduped_points_struct(ith_point).polys), ', ')), 'Color', 'r');
+    end
+    xlabel(axesHandle, 'x');
+    ylabel(axesHandle, 'y');
+    legend(axesHandle, 'Location', 'best');
+end % Ends plotting
 
 
 end
