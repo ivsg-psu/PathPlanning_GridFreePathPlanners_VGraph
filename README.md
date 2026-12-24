@@ -845,8 +845,9 @@ rather than local intersection truth tables.
 #### fcn_VGraph_addObstacle
 
 Recalculates the visibility graph after adding a polytope without
-recalculating the entire visibility graph.  This is accomplished using
-an AABB check as a coarse check. This function also recalculates the
+recalculating the entire visibility graph.  Only the old edges and the
+lines to and from the new points are checked, always in convex mode.
+This function also recalculates the
 pointsWithData, startPointData, finishPointData, and polytopes data
 structures as these are also affected by the addition of an obstacle.
 See the demo script_demo_VGraph_addObstacle for what changes in the graph.
@@ -921,8 +922,8 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 #### fcn_VGraph_removeObstacle
 
   Recalculates the visibility graph after deleting a polytope without
-  recalculating the entire visibility graph.  This is accomplished using
-  an AABB check as a coarse check. This function also recalculates the
+  recalculating the entire visibility graph.  Only the lines that were
+  blocked are checked, always in convex mode. This function also recalculates the
   pointsWithData, startPointData, finishPointData, and polytopes data
   structures as these are also affected by the removal of an obstacle.
 

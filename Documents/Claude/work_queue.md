@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-24)
-Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L002 · R001
+Next IDs: Q030 · S001 · W025 · D015 · T002 · B001 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -17,11 +17,74 @@ Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L002 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 02:48*
+*As of: 2026-12-24 02:50*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-*No open cards.*
+### #1 Adding or removing an obstacle keeps the edges across a notch
+*Confirmed by a run on a U shape: with a graph made in concave mode, adding an obstacle loses the 3 lines across the notch, and removing one that blocked them does not bring them back. No wrong edge appears. In convex mode both functions are right.*
+- **Status:** Now
+- **Goal:** G1
+- **What:** `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode. They need to know the mode of the graph they update. `fcn_VGraph_selfBlockedPoints` also assumes convex obstacles (its own TO-DO).
+- **Why:** Routes stay safe but can be longer than needed, and the graph differs from one computed from scratch.
+- **How:** A new optional input `isConcave`. `figNum` is the last input today, so where the new one goes decides whether callers must change. Failing tests first, on the maps of `claudeRun_concaveAddRemove`.
+- **Then:** Tests, merge, release.
+- **Next by:** Claude
+- **Next:** Ask Sean where the new input goes.
+- **Sean's part:** Light: one decision.
+- **Duration:** Claude 30 min, Sean 2 min
+- **Can start:** now
+- **As of:** 2026-12-24 02:50
+- **ID:** W021
+
+### #2 Updating the graph is worth it: faster than starting over
+*The headers of the add and remove functions name a quick box check, but it is commented out in both. They check lines one pair at a time.*
+- **Status:** Someday
+- **Goal:** G1
+- **What:** Measure both against computing the graph from scratch; then check all lines of a point in one call, and skip lines that cannot touch the obstacle. Correct the headers.
+- **Why:** An update that is slower than starting over has no use. The speed has not been measured.
+- **How:** Together with W021, since both change the same lines.
+- **Then:** Tests that the graphs stay the same.
+- **Next by:** Claude
+- **Next:** Measure on maps of 10, 50 and 200 obstacles.
+- **Sean's part:** Unattended: none beyond the merge.
+- **Duration:** Claude 45 min
+- **Can start:** with W021
+- **As of:** 2026-12-24 02:50
+- **ID:** W022
+
+### #3 The two unfinished functions are finished
+*Sean keeps both (D012). `fcn_VGraph_findEdgeWeights` is "half done" by its own TO-DO; `fcn_VGraph_convertPolytopetoDedupedPoints` plots nothing yet.*
+- **Status:** Someday
+- **Goal:** G1
+- **What:** Decide what each should give, then finish and test it.
+- **Why:** No test checks their results, and they need the Mapping Toolbox.
+- **How:** The main demo's TO-DO asks the same question.
+- **Then:** A demo for each, as for the other functions.
+- **Next by:** Sean
+- **Next:** Say what they are for, when a planner needs them.
+- **Sean's part:** Heavy: says what the results should be.
+- **Duration:** Claude 1 h, Sean 15 min
+- **Can start:** when needed
+- **As of:** 2026-12-24 02:50
+- **ID:** W023
+
+### #4 BoundedAStar knows of a call that turns concave mode on by mistake
+*One of its scripts gives -1 to `fcn_VGraph_clearAndBlockedPoints` where `isConcave` goes. Sent as REQ_VGraph_W024.*
+- **Status:** Waiting
+- **Waits on:** BoundedAStar's receipt.
+- **Goal:** G1
+- **What:** BoundedAStar corrects the call, or declines.
+- **Why:** The script runs in concave mode, and not in fast mode as meant.
+- **How:** The request names the script and the line.
+- **Then:** Claude reads the receipt and closes this card.
+- **Next by:** BoundedAStar
+- **Next:** Answer the request.
+- **Sean's part:** Unattended: none.
+- **Duration:** Claude 5 min
+- **Can start:** when the receipt arrives
+- **As of:** 2026-12-24 02:50
+- **ID:** W024
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*

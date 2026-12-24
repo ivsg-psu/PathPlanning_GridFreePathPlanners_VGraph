@@ -80,7 +80,7 @@ Running (checked 2026-12-23: neither the demos nor the tests change a tracked fi
 Reading the code:
 - Known answers are in the BUG cases and in the TEST cases from 20911 on; most older cases check only types and sizes.
 - `isConcave`: any nonzero value turns concave mode on, not only 1. A -1 meant as `figNum` does so when `isConcave` is left out: give both, `([]), (-1)`.
-- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with. (from their calls to `fcn_VGraph_clearAndBlockedPoints`)
+- `fcn_VGraph_addObstacle` and `fcn_VGraph_removeObstacle` always use convex mode, whatever mode the graph was made with; on a concave map they lose edges across a notch (run 2026-12-24, W021). Their headers name an AABB (box) check that is commented out (W022).
 - A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` and `fcn_VGraph_findEdgeWeights` rely on it, and a removal renumbers the IDs (W011).
 - `fcn_VGraph_addObstacle` gives an added obstacle's last vertex begin/end code 1, as its header says, where the table builder gives 2. No function here was found to depend on the difference.
 - `fcn_VGraph_findEdgeWeights` is unfinished, by its own TO-DO. (from its lines 105-107)
