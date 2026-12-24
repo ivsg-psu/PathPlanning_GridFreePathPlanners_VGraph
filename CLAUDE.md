@@ -14,6 +14,7 @@
 - GitHub: ivsg-psu/PathPlanning_GridFreePathPlanners_VGraph
 - **Git mode: branch mode**   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json. To switch modes, the repo owner runs the kit's update_repo_kit.ps1 -GitMode branch (or owner): it changes this line and the settings together, keeping the repo's own rules. Details: skill git-workflow. -->
 - **No uncommitted changes in a branch that is being merged** (Sean Brennan, L001). Right before posting a merge request, Claude runs `git status` and settles every file it lists: Claude's own changes are committed; for a change Claude did not make, Claude asks Sean first (a clickable question: commit it, or Sean discards it in GitHub Desktop). The request goes out only when `git status` lists nothing, and says so.
+- **A release only when nothing is pending** (Sean Brennan, L002): Claude asks for a release only when every task that can be done is done, no bug is known, and all demos and tests have passed, with Sean's look at new demos included.
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: no LargeData/ yet; Claude reminds them after major data changes and weekly.
 
 ## Purpose
@@ -26,13 +27,13 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 345 of 345 cases; parts 1, 5, 7 and 8 go online).
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-24, 349 of 349 cases; parts 1, 5, 7 and 8 go online).
 - Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
 
 ## Layout (IVSG template release v1.7)
-- `DemoScripts/`: the eleven demos of the menu, one script each; each has `Documents/Documentation_VGraph_DemoExplanation_<topic>.md` and a last-panel picture in `Images/`. Rules: the Templates repo's `Documentation_Templates_DemoScripts.md`.
+- `DemoScripts/`: the twelve demos of the menu, one script each; each has `Documents/Documentation_VGraph_DemoExplanation_<topic>.md` and a last-panel picture in `Images/`. Rules: the Templates repo's `Documentation_Templates_DemoScripts.md`.
 - `Documents/Documentation_VGraph_ReleaseNotes.md`: notes of past releases; the one in progress is in the header of `script_demo_VGraph.m`.
 
 ## Single sources ("one list in one place")

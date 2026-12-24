@@ -1092,7 +1092,7 @@ structure. See the demo script_demo_VGraph_roomToGrow for what the numbers mean.
 
 #### fcn_VGraph_costCalculate
 
-The function fcn_VGraph_costCalculate calculates a cost graph given the visibility graph, the point data, and optional user-specified cost criteria.
+The function fcn_VGraph_costCalculate calculates a cost graph given the visibility graph, the point data, and optional user-specified cost criteria. See the demos script_demo_VGraph_edgeCosts and script_demo_VGraph_lookAhead.
 
 <pre align="center">
   <img src=".\Images\fcn_VGraph_costCalculate.png" alt="fcn_VGraph_costCalculate picture" width="400" height="300">
@@ -1137,14 +1137,25 @@ The function fcn_VGraph_costCalculate calculates a cost graph given the visibili
 %      modeString: a string allowing user to specify the cost criterion.
 %      Allowable values include:
 %
-%          'distance from finish': the cost of a to/from edge is specified
-%          as the distance of the "from" destination to the finish. This is
-%          typically the heruistic cost for A-star, greedy, and similar
-%          planners.
+%          'distance from finish' (the default): the straight-line distance
+%          from the "to" point of the edge to the finish. This is typically
+%          the heuristic cost for A-star, greedy, and similar planners.
 %
 %          'movement distance': the distance between the from and to point
 %          on each edge is the cost of the edge. This is the cost according
 %          to classic path planners.
+%
+%          'movement plus distance from finish': the sum of the two above.
+%          It is a guess of the whole way to the finish by this edge, since
+%          obstacles can block the straight line. The guess is never too long.
+%
+%          'movement plus route to finish': the length of the edge, plus the
+%          length of the shortest route along the graph from its "to" point
+%          to the finish. A greedy planner that uses it finds the shortest
+%          path, as Dijkstra's algorithm does. Inf if no route leads from
+%          the "to" point to the finish.
+%
+%          The finish is the last row of pointsWithData.
 % 
 %      figNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
@@ -1248,7 +1259,7 @@ for any function to view function details.
 
 ### Demos
 
-Running script_demo_VGraph opens a menu of eleven demos. Each plays as a few panels in one figure: the arrow keys step through them, and q ends the demo. Click a demo in the menu, type its number, or press Enter for the next one not yet shown.
+Running script_demo_VGraph opens a menu of twelve demos. Each plays as a few panels in one figure: the arrow keys step through them, and q ends the demo. Click a demo in the menu, type its number, or press Enter for the next one not yet shown.
 
 | # | Demo | Script | Explained in |
 |---|---|---|---|
@@ -1263,6 +1274,7 @@ Running script_demo_VGraph opens a menu of eleven demos. Each plays as a few pan
 | 9 | Check points inside, on and outside an obstacle | script_demo_VGraph_pointsInObstacles | [pointsInObstacles](Documents/Documentation_VGraph_DemoExplanation_pointsInObstacles.md) |
 | 10 | Decide between going through an obstacle and around it | script_demo_VGraph_throughOrAround | [throughOrAround](Documents/Documentation_VGraph_DemoExplanation_throughOrAround.md) |
 | 11 | Find the corners that touching obstacles share | script_demo_VGraph_sharedCorners | [sharedCorners](Documents/Documentation_VGraph_DemoExplanation_sharedCorners.md) |
+| 12 | Judge each move by what is left to go | script_demo_VGraph_lookAhead | [lookAhead](Documents/Documentation_VGraph_DemoExplanation_lookAhead.md) |
 
 Once script_demo_VGraph has run, each demo can also be started by its name.
 

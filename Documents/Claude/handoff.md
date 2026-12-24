@@ -1,11 +1,10 @@
-# Handoff — 2026-12-24 13:59 ET
-Was doing: closing the repo for archiving (D015). All cards are finished; everything is on branch `claude/2026-12-24-clean-before-merge`.
+# Handoff — 2026-12-24 14:13 ET
+Was doing: clearing everything that is pending before one last release (D017, L002). All of Claude's work is on branch `claude/2026-12-24-clean-before-merge`.
 Files touched (uncommitted): none
 Running now: nothing
-Next step: if this file is on `main`, the merge is done: check that the tag VGraph_v2026_12_24b exists (`git log --tags --oneline`); if not, ask Sean for that release (notes in `Documents/Documentation_VGraph_ReleaseNotes.md`). After that nothing is open; new work starts with a new card.
-Open questions: none. D016 holds two choices Claude made on its default; they stand unless Sean changes them.
-Waiting on the user: the merge, then the release. Nothing waits on another repo: BoundedAStar took REQ_VGraph_W024 as its W018, and its Done receipt will need only a line in `Requests\VGraph\seen.txt`.
-Not checked: an install from an empty folder with the newest `dependencies.json` (it goes online; Sean asked for local libraries only, Q025), and demos 10 and 11 on a real screen.
-Gotchas found this session: tests run in scratch copies with `claudeRun_parallel({'claudeRun_suite2(2)', ...})` in `Project_VGraph\scratch\`: parts 2, 3, 4, 6 are the tests, 9 to 11 the eleven demos through the menu, 12 the checks before a release; 1, 5, 7, 8 start the main demo, which goes online. The demo scripts are generated from `Project_VGraph\scratch\demos\` by `claudeRun_makeDemos`; edit the sources there, or stop generating and edit the scripts.
+Next step: Sean looks at demos 10, 11 and 12 on that branch (T002). Then Claude fixes what Sean names, and posts the merge request (MRG6) and the release notes (W025).
+Open questions: none. D016 and D018 hold choices Claude made on its default; they stand unless Sean changes them.
+Waiting on the user: T002, then the merge, then the release. Nothing waits on another repo: BoundedAStar took REQ_VGraph_W024 as its W018, and its Done receipt will need only a line in `Requests\VGraph\seen.txt`.
+Gotchas found this session: tests run in scratch copies with `claudeRun_parallel({'claudeRun_suite2(2)', ...})` in `Project_VGraph\scratch\`: parts 2, 3, 4, 6 are the tests, 9, 10, 11, 13 the twelve demos through the menu, 12 the checks before a release; 1, 5, 7, 8 start the main demo, which goes online. The demo scripts are generated from `Project_VGraph\scratch\demos\` by `claudeRun_makeDemos`; edit the sources there, or stop generating and edit the scripts.
 Commit message ready: none
 Context not carried over: none

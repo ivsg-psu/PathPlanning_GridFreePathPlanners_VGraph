@@ -88,3 +88,15 @@ Affects: W021, W022, W023, W025.
 (1) The new input `isConcave` goes before `figNum`, and a call with a single option still means `figNum`. (2) `fcn_VGraph_findEdgeWeights` gives (1 + cost) times the length for a line through one obstacle, its length for a free line, and Inf for none.
 Why: (1) no caller breaks. (2) MapGen defines `cost` as the "fraction above free space traversal cost", and both through planners of BoundedAStar charge (1 + cost) times the distance.
 Affects: W021, W023. No caller of `fcn_VGraph_findEdgeWeights` is known, but 204 repos could not be checked.
+
+## D017 · 2026-12-24 14:02 to 14:06 ET · Sean Brennan
+"Let's not do a release until all the pending tasking that we can do has been done. For example, we may discover issues in doing the demos that would, again, require another release. Generally, releases should be done when there's no known bugs and all demos and testing have passed." (L002)
+- Q030 A: one fresh install that downloads the newest libraries into a scratch copy.
+- Q031 "A and B as options. If results are quite different between options, perhaps we can illustrate this with another demo."
+- Q032 A: renaming functions and joining X and Y inputs stay ideas in the code's to-do lists, not in this release.
+Affects: W025, W026, W027.
+
+## D018 · 2026-12-24 about 14:07 ET · Claude, on its default; Sean may change it before the merge
+Both new costs include the length of the move itself. The text of Q031 B named only the route that is left.
+Why: the to-do item wants a greedy planner to give Dijkstra's answer, and only the sum does that. To get the route alone, subtract the 'movement distance' costs.
+Affects: W026.

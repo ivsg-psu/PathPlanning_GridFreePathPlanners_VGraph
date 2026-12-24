@@ -26,7 +26,7 @@ demoStartPanel = 4; script_demo_VGraph_edgeCosts
 
 ## The idea
 
-A visibility graph says which moves are possible, not which are good. The cost graph `cGraph` has the same size, with a cost for each edge and `Inf` where there is no edge. MATLAB's `digraph` reads 0 as "no edge", so the demo changes `Inf` to 0 before it calls `shortestpath`.
+A visibility graph says which moves are possible, not which are good. The cost graph `cGraph` has the same size, with a cost for each edge and `Inf` where there is no edge. MATLAB's `digraph` reads 0 as "no edge", so the demo changes `Inf` to 0 before it calls `shortestpath`. The function has two more costs, which add what is left to go to each move: see demo 12.
 
 ```
 costOfMoving = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement distance'), (-1));

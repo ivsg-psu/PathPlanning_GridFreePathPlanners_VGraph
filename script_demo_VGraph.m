@@ -42,16 +42,13 @@
 %   % see Documents/Documentation_VGraph_ReleaseNotes.md
 %
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - Adding and removing with notches, costs through obstacles, release
-%   % VGraph_v2026_12_24b: see
+% - Adding and removing with notches, costs through obstacles, costs that
+%   % look ahead, release VGraph_v2026_12_24b: see
 %   % Documents/Documentation_VGraph_ReleaseNotes.md
 
 % TO-DO:
 %
 % 2025_11_17 by Sean Brennan, sbrennan@psu.edu
-% - In: fcn_VGraph_costCalculate
-%   % * need to add total distance of "to" point to goal as an option
-%   % * then, show in Greedy planner that this produces Djkstra's algorithm
 % - Need to deprecate functions to make classes of functions more clear:
 %   % * Classes would be: plot, cost, visibility, modify, support?
 %   % * modify(VisibilityObstacleAdd)
@@ -194,6 +191,7 @@ demoList = {
 	'script_demo_VGraph_pointsInObstacles','Check points inside, on and outside an obstacle',   'about 20 s';
 	'script_demo_VGraph_throughOrAround',  'Decide between going through an obstacle and around it', 'about 20 s';
 	'script_demo_VGraph_sharedCorners',    'Find the corners that touching obstacles share',     'about 15 s';
+	'script_demo_VGraph_lookAhead',        'Judge each move by what is left to go',             'about 25 s';
 	};
 
 if flagShowDemoMenu

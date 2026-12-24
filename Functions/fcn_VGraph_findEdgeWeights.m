@@ -23,7 +23,8 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 %
 %   polytopes: a structure array of obstacles, with the fields vertices, xv,
 %       yv and cost, as made by the MapGen library. Obstacles may have
-%       notches
+%       notches, and may touch, but must not overlap: a line through an
+%       overlap would be charged for one obstacle only
 %
 %   pointsWithData: the table of all points that can be in the route, with or
 %       without the start and the finish, as made by

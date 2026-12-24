@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-24)
-Next IDs: Q030 · S001 · W026 · D017 · T002 · B001 · L002 · R001
+Next IDs: Q033 · S001 · W028 · D019 · T003 · B001 · L003 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -17,11 +17,43 @@ Next IDs: Q030 · S001 · W026 · D017 · T002 · B001 · L002 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 13:59*
+*As of: 2026-12-24 14:13*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-**No open cards once this file is on `main`.** Until then, one step is left, and it is Sean's: merge `claude/2026-12-24-clean-before-merge`, then make the release VGraph_v2026_12_24b (W025, under Finished).
+### #1 Sean has seen the three new demos
+*Demos 10, 11 and 12 have been checked by code and as still pictures only.*
+- **Status:** Waiting
+- **Waits on:** Sean's look, on this branch, before the merge.
+- **Goal:** G2
+- **What:** Judge how the demos read and feel: order of the panels, wording, colors, speed.
+- **Why:** A fault found after the release would need another release (L002).
+- **How:** In a new MATLAB session, run `script_demo_VGraph` from the repo root on branch `claude/2026-12-24-clean-before-merge`, then choose 10, 11 and 12.
+- **Then:** Claude fixes what Sean names, or closes this card.
+- **Next by:** Sean
+- **Next:** Play demos 10, 11 and 12.
+- **Sean's part:** Light: look and comment.
+- **Duration:** Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-24 14:13
+- **ID:** T002
+
+### #2 The last fixes reach everyone
+*One merge and one release, only when nothing else is pending (L002).*
+- **Status:** Waiting
+- **Waits on:** T002.
+- **Goal:** G1
+- **What:** Merge `claude/2026-12-24-clean-before-merge`, then make the release, named for its day (VGraph_v2026_12_24b if made on 2026-12-24).
+- **Why:** The release VGraph_v2026_12_24 still has the faults that W021 fixes.
+- **How:** Claude posts the merge request (MRG6) and the release notes once T002 is closed. The notes are in `Documents/Documentation_VGraph_ReleaseNotes.md`.
+- **Then:** Claude checks `main` and the tag, and closes this card.
+- **Next by:** Sean
+- **Next:** Merge and release, after T002.
+- **Sean's part:** Light: review, merge and release.
+- **Duration:** Sean 15 min
+- **Can start:** after T002
+- **As of:** 2026-12-24 14:13
+- **ID:** W025
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -40,12 +72,14 @@ Next IDs: Q030 · S001 · W026 · D017 · T002 · B001 · L002 · R001
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L001 (Sean, 2026-12-24 02:47) "please add a rule to leave no uncommitted changes in a branch if it's being merged." → proposed layer: skill `git-workflow` §2 and §3 step 3, for all repos; in force here now (CLAUDE.md, Git). Why: MRG5 was posted while four files from the old main demo were still uncommitted, and Sean had to ask what to do with them.
+- L002 (Sean, 2026-12-24 14:02) "Generally, releases should be done when there's no known bugs and all demos and testing have passed." → proposed layer: skill `git-workflow` §3 step 8, for all repos; in force here now (CLAUDE.md, Git). Why: Claude asked for a release while two new demos had not been seen and a fresh install had not been tested.
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
-- 2026-12-24 W025 The merge of W021 to W023 and the rule L001. Written before the merge, so that no second merge is needed to record it: if this line is on `main`, the merge is done. The release VGraph_v2026_12_24b follows it; to check it, look for that tag with `git log --tags --oneline`. Until it exists, installers still get VGraph_v2026_12_24, which has the faults of W021.
+- 2026-12-24 W027 A fresh install from an empty folder works (Q030 A): six libraries at their newest releases, then demo 1 played.
+- 2026-12-24 W026 `fcn_VGraph_costCalculate` has two more costs, which add what is left to go to each move (Q031, D018), and demo 12 shows them. A greedy planner with the real route found the shortest path on all 200 random maps tried; with the straight line it took a longer one on 114, by up to 33 %. Also fixed: plotting a graph without any edge, and a wrong line in the help. Confirmed first by failing tests. Guard: TEST cases 20912 to 20914 and BUG case 90001 in its test script.
 - 2026-12-24 W024 BoundedAStar confirmed the mistaken -1 and corrected it on a branch, as its own W018 (receipt read 13:59). By its test, the results of that script are the same either way. Its merge is BoundedAStar's work; nothing is left to do here.
 - 2026-12-24 W023 Both functions are finished (on the branch of W025). `fcn_VGraph_findEdgeWeights`: a free line costs its length, a line through one obstacle (1 + cost) times its length. The meaning of `cost` was taken from MapGen and from both through planners of BoundedAStar, not decided anew. `fcn_VGraph_convertPolytopetoDedupedPoints` now plots; its result was right. No toolbox is needed any more. Demos 10 and 11 are new. Guard: TEST cases from 20911 on in both test scripts.
 - 2026-12-24 W022 Measured: updating the graph was slower than starting over (40 obstacles: add 0.25 s, remove 1.2 s, starting over 0.07 s). Now add takes 0.01 s and remove 0.04 s; with 90 obstacles 0.02 s and 0.12 s against 0.68 s.
