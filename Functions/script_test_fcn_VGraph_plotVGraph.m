@@ -35,7 +35,11 @@
 % - Updated formatting to Markdown on Rev history
 % - Cleaned up variable naming in all functions
 %   % all_+pts to pointsWithData
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
+% - Writes its animations into the temporary folder, not into the repo
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -101,12 +105,12 @@ assert(all(ishandle(h_plot)));
 assert(isequal(1,length(h_plot))); 
 
 % Check variable values
-assert(isequal(h_plot.Parent,gca)); % The parent of the plot is the axes
-assert(isequal(h_plot.Parent.Parent,gcf)); % The parent of the axes is the current figure
+assert(isgraphics(h_plot.Parent,'axes')); % The parent of the plot is the axes
+assert(isgraphics(h_plot.Parent.Parent,'figure')); % The parent of the axes is the current figure
 assert(isequal(h_plot.Parent.Parent.Number,figNum)); % The current figure is this figure
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: clear and blocked edges of convex polytope, with default optional inputs
 figNum = 10002;
@@ -149,12 +153,12 @@ assert(all(ishandle(h_plot)));
 assert(isequal(1,length(h_plot))); 
 
 % Check variable values
-assert(isequal(h_plot.Parent,gca)); % The parent of the plot is the axes
-assert(isequal(h_plot.Parent.Parent,gcf)); % The parent of the axes is the current figure
+assert(isgraphics(h_plot.Parent,'axes')); % The parent of the plot is the axes
+assert(isgraphics(h_plot.Parent.Parent,'figure')); % The parent of the axes is the current figure
 assert(isequal(h_plot.Parent.Parent.Number,figNum)); % The current figure is this figure
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% DEMO case: clear and blocked edges of convex polytope, with specified start index
@@ -198,12 +202,12 @@ assert(all(ishandle(h_plot)));
 assert(isequal(1,length(h_plot))); 
 
 % Check variable values
-assert(isequal(h_plot.Parent,gca)); % The parent of the plot is the axes
-assert(isequal(h_plot.Parent.Parent,gcf)); % The parent of the axes is the current figure
+assert(isgraphics(h_plot.Parent,'axes')); % The parent of the plot is the axes
+assert(isgraphics(h_plot.Parent.Parent,'figure')); % The parent of the axes is the current figure
 assert(isequal(h_plot.Parent.Parent.Number,figNum)); % The current figure is this figure
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% DEMO case: clear and blocked edges of convex polytope, with specified start and end index
@@ -247,12 +251,12 @@ assert(all(ishandle(h_plot)));
 assert(isequal(1,length(h_plot))); 
 
 % Check variable values
-assert(isequal(h_plot.Parent,gca)); % The parent of the plot is the axes
-assert(isequal(h_plot.Parent.Parent,gcf)); % The parent of the axes is the current figure
+assert(isgraphics(h_plot.Parent,'axes')); % The parent of the plot is the axes
+assert(isgraphics(h_plot.Parent.Parent,'figure')); % The parent of the axes is the current figure
 assert(isequal(h_plot.Parent.Parent.Number,figNum)); % The current figure is this figure
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 
@@ -284,7 +288,7 @@ text(pointsWithData(1:end-2,1)+addNudge,pointsWithData(1:end-2,2)+addNudge,strin
 
 % Call plotting function
 selectedFromToIndices = [];
-saveFile = fullfile(pwd,'Images','fcn_VGraph_plotVGraph.gif');
+saveFile = fullfile(tempdir,'fcn_VGraph_plotVGraph.gif');
 h_plot = fcn_VGraph_plotVGraph(vGraph, pointsWithData, 'g-', (selectedFromToIndices), (saveFile), (figNum));
 axis(goodAxis);
 
@@ -298,12 +302,12 @@ assert(isequal(length(pointsWithData(:,1)),length(h_plot)));
 
 % Check variable values
 currentHandle = get(h_plot(1));
-assert(isequal(currentHandle.Parent,gca)); % The parent of the plot is the axes
-assert(isequal(currentHandle.Parent.Parent,gcf)); % The parent of the axes is the current figure
+assert(isgraphics(currentHandle.Parent,'axes')); % The parent of the plot is the axes
+assert(isgraphics(currentHandle.Parent.Parent,'figure')); % The parent of the axes is the current figure
 assert(isequal(currentHandle.Parent.Parent.Number,figNum)); % The current figure is this figure
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -390,12 +394,12 @@ assert(all(ishandle(h_plot)));
 assert(isequal(1,length(h_plot))); 
 
 % Check variable values
-assert(isequal(h_plot.Parent,gca)); % The parent of the plot is the axes
-assert(isequal(h_plot.Parent.Parent,gcf)); % The parent of the axes is the current figure
+assert(isgraphics(h_plot.Parent,'axes')); % The parent of the plot is the axes
+assert(isgraphics(h_plot.Parent.Parent,'figure')); % The parent of the axes is the current figure
 assert(isequal(h_plot.Parent.Parent.Number,figNum)); % The current figure is this figure
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Basic fast mode - NO FIGURE, FAST MODE
@@ -437,12 +441,12 @@ assert(all(ishandle(h_plot)));
 assert(isequal(1,length(h_plot))); 
 
 % Check variable values
-assert(isequal(h_plot.Parent,gca)); % The parent of the plot is the axes
-assert(isequal(h_plot.Parent.Parent,gcf)); % The parent of the axes is the current figure
+assert(isgraphics(h_plot.Parent,'axes')); % The parent of the plot is the axes
+assert(isgraphics(h_plot.Parent.Parent,'figure')); % The parent of the axes is the current figure
 assert(isequal(h_plot.Parent.Parent.Number,figNum)); % The current figure is this figure
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
@@ -591,8 +595,8 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes
 
 %% fcn_INTERNAL_loadExampleData_fcn_VGraph_plotVGraph

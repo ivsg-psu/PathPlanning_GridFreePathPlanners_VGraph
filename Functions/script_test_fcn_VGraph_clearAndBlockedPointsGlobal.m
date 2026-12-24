@@ -46,6 +46,15 @@
 % - Updated formatting to Markdown on Rev history
 % - Cleaned up variable naming in all functions
 %   % vis+ibilityMatrix to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST cases from 20911 on: answers worked out by hand
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
+% - Writes its animations into the temporary folder, not into the repo
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - A helper called fcn_VGraph_convertPolytopetoDedupedPoints by an old name
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -108,7 +117,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: clear and blocked edges of two convex polytopes
 figNum = 10002;
@@ -147,7 +156,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check this manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: clear and blocked edges of concave polytope
 figNum = 10002;
@@ -185,7 +194,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check this manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: compute a complex visibility graph
 figNum = 10003;
@@ -215,8 +224,8 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [km]')
-ylabel('y [km]')
+xlabel('x')
+ylabel('y')
 
 
 % generate pointsWithData table
@@ -230,7 +239,7 @@ isConcave = [];
 [vGraph, visibilityDetailsEachFromPoint] = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData,(isConcave),(-1));
 
 % Specify the output file name and animated GIF parameters
-filename = fullfile(pwd,'Images','fcn_VGraph_clearAndBlockedPointsGlobal_vGraphAnimation.gif'); 
+filename = fullfile(tempdir,'fcn_VGraph_clearAndBlockedPointsGlobal_vGraphAnimation.gif'); 
 delayTime = 0.1; % Delay between frames in seconds
 loopCount = Inf; % Loop indefinitely (0 for no loop)
 
@@ -292,7 +301,7 @@ assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
 % Check this manually
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -358,7 +367,7 @@ sgtitle(titleString, 'Interpreter','none');
 assert(~isequal(vGraphNoGaps, vGraphWithGaps))
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% TEST case: zero gap between polytopes, make sure visibility is same as very small gap
 figNum = 20002;
@@ -395,8 +404,8 @@ if flag_do_plot
     box on
     axis square
     axis(axes_limits);
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
 
     plotFormat.Color = [1 0 0]; % edge line plotting
     plotFormat.LineStyle = '-';
@@ -451,7 +460,7 @@ assert(isnumeric(vGraphWithGaps));
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -626,6 +635,106 @@ assert(~any(figHandles==figNum));
 
 %% BUG
 
+%% TEST case: hand-checked graph of two squares between start and finish
+figNum = 20911;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked graph of two squares\n',figNum);
+
+%      4-----3     8-----7
+%  9   |     |     |     |   10       corner 1 is at (0,0), corner 2 at (2,0)
+%      1-----2     5-----6
+clear polytopes
+polytopes(1).vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+polytopes(2).vertices = [4 0; 6 0; 6 2; 4 2; 4 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-2 1], [8 1], -1);
+
+% By hand: the sides of each square; the four lines across the gap; and the
+% two near corners from the start and from the finish. Every other line runs
+% through a square, or through a corner on its way.
+expectedEdges = [...
+    1 2; 2 3; 3 4; 4 1; ...
+    5 6; 6 7; 7 8; 8 5; ...
+    2 5; 3 8; 2 8; 3 5; ...
+    9 1; 9 4; ...
+    10 6; 10 7];
+expectedVGraph = eye(10); % Every point sees itself
+expectedVGraph(sub2ind([10 10], expectedEdges(:,1), expectedEdges(:,2))) = 1;
+expectedVGraph(sub2ind([10 10], expectedEdges(:,2), expectedEdges(:,1))) = 1;
+
+% Call the function. For convex obstacles, both modes give the same graph
+isConcave = 0;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+assert(isequal(vGraph, expectedVGraph));
+isConcave = 1;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+assert(isequal(vGraph, expectedVGraph));
+
+%% TEST case: hand-checked graph of a U shape, in convex and in concave mode
+figNum = 20912;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked graph of a U shape\n',figNum);
+
+%          10
+%   8---7      4---3
+%   |   |  9   |   |       corner 1 is at (0,0), corner 2 at (6,0)
+%   |   6------5   |       the notch goes from x = 2 to 4, down to y = 2
+%   1--------------2
+clear polytopes
+polytopes(1).vertices = [0 0; 6 0; 6 4; 4 4; 4 2; 2 2; 2 4; 0 4; 0 0];
+flagIsNonConvex = 1;
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, (flagIsNonConvex));
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [3 3], [3 6], -1);
+
+% By hand: the 8 sides; the start (9) sees the corners of the notch and the
+% finish; the finish (10) sees the top and the notch
+convexEdges = [...
+    1 2; 2 3; 3 4; 4 5; 5 6; 6 7; 7 8; 8 1; ...
+    9 4; 9 5; 9 6; 9 7; 9 10; ...
+    10 3; 10 4; 10 5; 10 6; 10 7; 10 8];
+% Concave mode adds the three lines across the notch, and no line inside the U
+concaveEdges = [convexEdges; 4 7; 4 6; 5 7];
+
+isConcave = 0;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+[toIndices, fromIndices] = find(triu(vGraph,1)');
+assert(isequal([fromIndices toIndices], sortrows(sort(convexEdges,2))));
+assert(isequal(vGraph, vGraph'));
+
+isConcave = 1;
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
+[toIndices, fromIndices] = find(triu(vGraph,1)');
+assert(isequal([fromIndices toIndices], sortrows(sort(concaveEdges,2))));
+assert(isequal(vGraph, vGraph'));
+
+%% TEST case: graphs of random maps agree with a second method
+figNum = 20913;
+fprintf(1,'Figure: %.0f: TEST case, random maps against a second method\n',figNum);
+
+% For automatic testing only: the same random maps every time, and the
+% random numbers put back afterward
+oldRandomState = rng(20913);
+numDifferent = 0;
+for ith_map = 1:8
+    % Six convex obstacles, each inside its own circle, so none overlap
+    clear polytopes
+    for ith_poly = 1:6
+        numCorners = randi([3 6]);
+        cornerAngles = 2*pi*((0:numCorners-1)' + 0.6*rand(numCorners,1))/numCorners;
+        centerXY = [mod(ith_poly-1,3) floor((ith_poly-1)/3)] + 0.1*rand(1,2);
+        cornersXY = centerXY + 0.44*[cos(cornerAngles) sin(cornerAngles)];
+        polytopes(ith_poly).vertices = [cornersXY; cornersXY(1,:)];
+    end
+    polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+    pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-1 rand], [3 rand], -1);
+    vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, ([]), (-1));
+
+    % The second method cuts each line with each obstacle, and measures the
+    % part of the line that is inside
+    expectedVGraph = fcn_INTERNAL_vGraphByCutting(polytopes, pointsWithData(:,1:2));
+    numDifferent = numDifferent + nnz(vGraph ~= expectedVGraph);
+end
+rng(oldRandomState);
+assert(isequal(numDifferent, 0));
+
 %% Fail conditions
 if 1==0
 
@@ -649,8 +758,8 @@ if 1==0
         fcn_MapGen_plotPolytopes(polytopes,fig,line_spec,line_width,axes_limits,axis_style);
         hold on
         box on
-        xlabel('x [km]')
-        ylabel('y [km]')
+        xlabel('x')
+        ylabel('y')
     end
 
     % generate pointsWithData table
@@ -660,7 +769,7 @@ if 1==0
     tic;
     vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData);
     toc;
-    deduped_pts = fcn_convert_polytope_struct_to_deduped_points(pointsWithData);
+    deduped_pts = fcn_VGraph_convertPolytopetoDedupedPoints(pointsWithData);
     % plot visibility graph edges
     if flag_do_plot && gap_size ==0
         for ith_fromIndex = 1:size(vGraph,1)
@@ -695,3 +804,40 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_vGraphByCutting
+function vGraph = fcn_INTERNAL_vGraphByCutting(polytopes, pointsXY)
+% A second way to find the visibility graph, for convex obstacles only. It
+% shares no code with the library. Each obstacle is the overlap of the half
+% planes to the left of its sides (its corners go counter-clockwise). Going
+% along a line from fraction 0 to 1, each half plane cuts off one end; what is
+% left is the part inside the obstacle. The line is blocked if any is left.
+numPoints = size(pointsXY,1);
+tolerance = 1e-9;
+vGraph = ones(numPoints);
+for ith_from = 1:numPoints
+    for jth_to = 1:numPoints
+        lineVector = pointsXY(jth_to,:) - pointsXY(ith_from,:);
+        for ith_poly = 1:length(polytopes)
+            corners = polytopes(ith_poly).vertices(1:end-1,:);
+            sides = diff(polytopes(ith_poly).vertices);
+            sides = sides./vecnorm(sides,2,2);
+            toStart = pointsXY(ith_from,:) - corners;
+            % Distance inside each half plane, at the line's start, and how it
+            % changes along the line
+            depthAtStart = sides(:,1).*toStart(:,2) - sides(:,2).*toStart(:,1);
+            depthChange  = sides(:,1)*lineVector(2) - sides(:,2)*lineVector(1);
+            isParallel = abs(depthChange) < tolerance;
+            if any(isParallel & depthAtStart < tolerance)
+                continue % The line runs outside or along one of the sides
+            end
+            crossings = -depthAtStart./depthChange;
+            enters = max([0; crossings(~isParallel & depthChange>0)]);
+            leaves = min([1; crossings(~isParallel & depthChange<0)]);
+            if leaves - enters > tolerance
+                vGraph(ith_from,jth_to) = 0;
+            end
+        end
+    end
+end
+end % Ends fcn_INTERNAL_vGraphByCutting

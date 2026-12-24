@@ -34,6 +34,15 @@
 %
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added BUG cases 90001 to 90003: start and finish on a clear map
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST case 20901: inputs of the wrong kind are rejected
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added BUG case 90004: in concave mode, lines inside an obstacle are
+%   % blocked
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -99,7 +108,7 @@ Npolys = 100;
 assert(isequal(Npolys,length(polytopes))); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -370,6 +379,86 @@ corners = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2];
 isConcave = 0;
 clear_pts = fcn_VGraph_clearAndBlockedPoints(square, corners(1,:), corners(2:4,:), (isConcave), (-1));
 assert(isequal(clear_pts(:,3), [2; 4]));
+
+%% BUG case: concave mode blocks lines inside an obstacle
+figNum = 90004;
+fprintf(1,'Figure: %.0f: BUG case, lines inside a U shape\n',figNum);
+
+%          10
+%   8---7      4---3
+%   |   |  9   |   |       corner 1 is at (0,0), corner 2 at (6,0)
+%   |   6------5   |       the notch goes from x = 2 to 4, down to y = 2
+%   1--------------2
+clear polytopes
+polytopes(1).vertices = [0 0; 6 0; 6 4; 4 4; 4 2; 2 2; 2 4; 0 4; 0 0];
+flagIsNonConvex = 1;
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, (flagIsNonConvex));
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [3 3], [3 6], -1);
+
+% By hand: what each point sees, apart from itself. Before the fix, the lines
+% inside the U (such as 1 to 5, and 2 to 4) were called clear too.
+seenByHand = {...
+    [2 8]; [1 3]; [2 4 10]; [3 5 6 7 9 10]; [4 6 7 9 10]; ...
+    [4 5 7 9 10]; [4 5 6 8 9 10]; [1 7 10]; [4 5 6 7 10]; [3 4 5 6 7 8 9]};
+
+isConcave = 1;
+for ith_from = 1:10
+    otherPoints = pointsWithData([1:ith_from-1, ith_from+1:10],:);
+    [clear_pts, blocked_pts, D, ~, ~, num_int] = fcn_VGraph_clearAndBlockedPoints(...
+        polytopes, pointsWithData(ith_from,:), otherPoints, (isConcave), (-1));
+    assert(isequal(clear_pts(:,3)', seenByHand{ith_from}));
+
+    % The other outputs say the same
+    assert(isequal(blocked_pts(:,3)', setdiff(otherPoints(:,3)', seenByHand{ith_from})));
+    assert(isequal(num_int, sum(D,2)));
+    assert(isequal(num_int==0, ismember(otherPoints(:,3), seenByHand{ith_from}')));
+end
+
+% A line from a point to itself is not inside anything
+clear_pts = fcn_VGraph_clearAndBlockedPoints(polytopes, pointsWithData(1,:), pointsWithData(1,:), (isConcave), (-1));
+assert(isequal(clear_pts, pointsWithData(1,:)));
+
+%% TEST case: inputs of the wrong kind give this function's own error
+figNum = 20901;
+fprintf(1,'Figure: %.0f: TEST case, inputs of the wrong kind\n',figNum);
+
+square.vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+square.xv = [0 1 1 0];
+square.yv = [0 0 1 1];
+square.cost = 0.4;
+goodPoints = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2]; % [x y point_id obs_id beg_end]
+
+% Each row: bad inputs, a call that uses one of them, and the error it must give
+cases = {...
+    {goodPoints(:,1:4), [goodPoints goodPoints(:,1)], nan(4,5), zeros(0,5), num2cell(goodPoints), goodPoints>0, 'text'}, ...
+    @(badInput) fcn_VGraph_clearAndBlockedPoints(square, badInput, goodPoints), ...
+    'VGraph:clearAndBlockedPoints:badStart';...
+    {goodPoints(:,1:4), [goodPoints goodPoints(:,1)], nan(4,5), zeros(0,5), num2cell(goodPoints), goodPoints>0, 'text'}, ...
+    @(badInput) fcn_VGraph_clearAndBlockedPoints(square, goodPoints(1,:), badInput), ...
+    'VGraph:clearAndBlockedPoints:badFinish'};
+
+% For automatic testing only: turn the input checks on, and put the setting back afterward
+oldCheckFlag = getenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS');
+oldDebugFlag = getenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG');
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS','1');
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG','0');
+errorIDs = {};
+expectedIDs = {};
+for ith_case = 1:size(cases,1)
+    for ith_bad = 1:length(cases{ith_case,1})
+        thisID = '(no error)';
+        try
+            cases{ith_case,2}(cases{ith_case,1}{ith_bad});
+        catch ME
+            thisID = ME.identifier;
+        end
+        errorIDs{end+1} = thisID; %#ok<SAGROW>
+        expectedIDs{end+1} = cases{ith_case,3}; %#ok<SAGROW>
+    end
+end
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
+assert(isequal(errorIDs, expectedIDs));
 
 %% Fail conditions
 if 1==0

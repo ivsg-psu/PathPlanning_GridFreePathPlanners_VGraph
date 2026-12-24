@@ -80,7 +80,7 @@ function [pointsWithData, startPointData, finishPointData] = ...
 %
 % DEPENDENCIES:
 %
-%     fcn_DebugTools_checkInputsToFunctions
+%     (none)
 %
 % EXAMPLES:
 %
@@ -136,7 +136,11 @@ function [pointsWithData, startPointData, finishPointData] = ...
 %
 % 2025_11_17 by Sean Brennan, sbrennan@psu.edu
 % - Updated formatting to Markdown on Rev history
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
+% - Plot labels no longer name a unit: maps may use any one unit
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -219,14 +223,16 @@ end
 
 if ~isempty(startXY)
     % Check the startXY input, make sure it has 2 columns
-    fcn_DebugTools_checkInputsToFunctions(...
-        startXY, '2column_of_numbers');
+    if ~isnumeric(startXY) || ~ismatrix(startXY) || isempty(startXY) || size(startXY,2)~=2 || any(isnan(startXY),'all')
+        error('VGraph:polytopesGenerateAllPtsTable:badStartXY', 'startXY must be an N x 2 matrix of numbers, without NaN.');
+    end
 end
 
 if ~isempty(finishXY)
     % Check the finishXY input, make sure it has 2 columns
-    fcn_DebugTools_checkInputsToFunctions(...
-        finishXY, '2column_of_numbers');
+    if ~isnumeric(finishXY) || ~ismatrix(finishXY) || isempty(finishXY) || size(finishXY,2)~=2 || any(isnan(finishXY),'all')
+        error('VGraph:polytopesGenerateAllPtsTable:badFinishXY', 'finishXY must be an N x 2 matrix of numbers, without NaN.');
+    end
 end
 
 % Does user want to show the plots?
@@ -407,6 +413,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes

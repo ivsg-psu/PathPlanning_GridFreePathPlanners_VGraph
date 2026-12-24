@@ -26,7 +26,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added BUG cases 90001 to 90004: the result is compared with a vGraph
 %   % computed from scratch
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
+% - Finds its data through the path, and never writes into the repo
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -60,7 +64,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
 dataFileName = 'DATA_fcn_VGraph_addObstacle_polytopeMapForTesting.mat';
-fullDataFileWithPath = fullfile(pwd,'Data',dataFileName);
+fullDataFileWithPath = which(dataFileName); % The Data folder is on the path
 if exist(fullDataFileWithPath, 'file')
     load(fullDataFileWithPath,'polytopes');
 else
@@ -78,7 +82,6 @@ else
         polytopes(ith_poly).cost = 0.4;
     end
 
-    save(fullDataFileWithPath,'polytopes');
 
 end
 
@@ -131,7 +134,7 @@ assert(size(newPolytopes,1)==1);
 assert(size(newPolytopes,2)==size(polytopes,2)+1); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -184,7 +187,7 @@ fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
 dataFileName = 'DATA_fcn_VGraph_addObstacle_polytopeMapForTesting.mat';
-fullDataFileWithPath = fullfile(pwd,'Data',dataFileName);
+fullDataFileWithPath = which(dataFileName); % The Data folder is on the path
 if exist(fullDataFileWithPath, 'file')
     load(fullDataFileWithPath,'polytopes');
 else
@@ -202,7 +205,6 @@ else
         polytopes(ith_poly).cost = 0.4;
     end
 
-    save(fullDataFileWithPath,'polytopes');
 
 end
 
@@ -264,7 +266,7 @@ figure(figNum); close(figNum);
 
 
 dataFileName = 'DATA_fcn_VGraph_addObstacle_polytopeMapForTesting.mat';
-fullDataFileWithPath = fullfile(pwd,'Data',dataFileName);
+fullDataFileWithPath = which(dataFileName); % The Data folder is on the path
 if exist(fullDataFileWithPath, 'file')
     load(fullDataFileWithPath,'polytopes');
 else
@@ -282,7 +284,6 @@ else
         polytopes(ith_poly).cost = 0.4;
     end
 
-    save(fullDataFileWithPath,'polytopes');
 
 end
 
@@ -345,7 +346,7 @@ close(figNum);
 
 
 dataFileName = 'DATA_fcn_VGraph_addObstacle_polytopeMapForTesting.mat';
-fullDataFileWithPath = fullfile(pwd,'Data',dataFileName);
+fullDataFileWithPath = which(dataFileName); % The Data folder is on the path
 if exist(fullDataFileWithPath, 'file')
     load(fullDataFileWithPath,'polytopes');
 else
@@ -363,7 +364,6 @@ else
         polytopes(ith_poly).cost = 0.4;
     end
 
-    save(fullDataFileWithPath,'polytopes');
 
 end
 

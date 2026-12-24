@@ -8,9 +8,8 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 %   an AABB check as a coarse check. This function also recalculates the
 %   pointsWithData, startPointData, finishPointData, and polytopes data
 %   structures as these are also affected by the addition of an obstacle.
-%   See vGraph_modification section of
-%   Documentation/bounded_astar_documentation.pptx for pseudocode and
-%   algorithm description
+%   See the demo script_demo_VGraph_addObstacle for what changes in the
+%   graph.
 %
 % FORMAT:
 %     [newVGraph, newPointsWithData, newStartPointData, newFinishPointData, newPolytopes] = ...
@@ -69,14 +68,13 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 %
 %     fcn_MapGen_isCrossingAABB from the MapGen repo
 %     fcn_VGraph_clearAndBlockedPoints
-%     fcn_DebugTools_checkInputsToFunctions
 %
 % EXAMPLES:
 %
 % See the scripts: 
 %
 %     script_test_fcn_VGraph_addObstacle
-%     script_demo_vGraphAddRemoveObstacles
+%     script_demo_VGraph_addObstacle
 %
 % for a full test suite.
 %
@@ -142,6 +140,11 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, polytopeToAd
 %   %   % start and finish last and their IDs equal to their row numbers
 %   % * edges from old points to the added points are now checked
 %   % * the diagonal stays 1
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Plot labels no longer name a unit: maps may use any one unit
+% - Header points to the demo of this function, not to slides
+% - Took out input checks that were commented out
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -196,18 +199,6 @@ if 0==flag_max_speed
     if flag_check_inputs
         % Are there the right number of inputs?
         narginchk(6,MAX_NARGIN);
-
-        % % Check the startPointData input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     startPointData, '5column_of_numbers');
-        % 
-        % % Check the finishPointData input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     finishPointData, '5column_of_numbers');
-        % 
-        % % Check the pointsWithData input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     pointsWithData, '5column_of_numbers');
     end
 end
 
@@ -388,8 +379,8 @@ if flag_do_plots
     title('Previous map')
     fcn_MapGen_plotPolytopes(polytopes,'b',[1 0 0 0 0.5],figNum);
     box on
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
      % Plot new vGraph
     for i = 1:size(vGraph,1)
         for j = 1:size(vGraph,1)
@@ -405,8 +396,8 @@ if flag_do_plots
     fcn_MapGen_plotPolytopes(newPolytopes,'b',[1 0 0 0 0.5],figNum);
     fcn_MapGen_plotPolytopes(polytopeToAdd,'y',[1 0 0 0 0.5],figNum);
     box on
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
        
     % Plot new vGraph
     for i = 1:size(newVGraph,1)

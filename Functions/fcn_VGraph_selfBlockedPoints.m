@@ -46,7 +46,7 @@ function [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
 %
 % DEPENDENCIES:
 %
-% fcn_DebugTools_checkInputsToFunctions
+% (none)
 %
 % EXAMPLES:
 %
@@ -89,6 +89,10 @@ function [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
 % 2025_11_07 by Sean Brennan, sbrennan@psu.edu
 % - Renamed fcn_Visibility_selfBlockedPoints to fcn_VGraph_selfBlockedPoints
 % - Cleared extra figure command out of Inputs section
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
 
 % TO-DO:
 % 2025_11_03 by Sean Brennan, sbrennan@psu.edu
@@ -153,12 +157,14 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check the testPointData input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            testPointData, '5column_of_numbers');
+        if ~isnumeric(testPointData) || ~ismatrix(testPointData) || isempty(testPointData) || size(testPointData,2)~=5 || any(isnan(testPointData),'all')
+            error('VGraph:selfBlockedPoints:badTestPointData', 'testPointData must be an N x 5 matrix of numbers, without NaN.');
+        end
 
         % Check the pointsWithData input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            pointsWithData, '5column_of_numbers');
+        if ~isnumeric(pointsWithData) || ~ismatrix(pointsWithData) || isempty(pointsWithData) || size(pointsWithData,2)~=5 || any(isnan(pointsWithData),'all')
+            error('VGraph:selfBlockedPoints:badPointsWithData', 'pointsWithData must be an N x 5 matrix of numbers, without NaN.');
+        end
 
     end
 end

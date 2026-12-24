@@ -62,7 +62,6 @@ function [flagsAtLeastOnePointIsInPoly, startPolys, finishPolys, flagsStartIsInP
 %
 % DEPENDENCIES:
 %   
-%   fcn_DebugTools_checkInputsToFunctions
 %   inpolygon
 %   fcn_MapGen_plotPolytopes
 %
@@ -126,6 +125,10 @@ function [flagsAtLeastOnePointIsInPoly, startPolys, finishPolys, flagsStartIsInP
 %   % was 0
 % - Fixed bug where flagsStartIsInPoly and flagsFinishIsInPoly were not set
 %   % when flagThrowError was 1 and no point was inside
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -182,10 +185,14 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check the startXY input, make sure it is [Nx2]
-        fcn_DebugTools_checkInputsToFunctions(startXY, '2column_of_numbers');
+        if ~isnumeric(startXY) || ~ismatrix(startXY) || isempty(startXY) || size(startXY,2)~=2 || any(isnan(startXY),'all')
+            error('VGraph:polytopePointsInPolytopes:badStartXY', 'startXY must be an N x 2 matrix of numbers, without NaN.');
+        end
 
         % Check the startXY input, make sure it is [Nx2]
-        fcn_DebugTools_checkInputsToFunctions(finishXY, '2column_of_numbers');
+        if ~isnumeric(finishXY) || ~ismatrix(finishXY) || isempty(finishXY) || size(finishXY,2)~=2 || any(isnan(finishXY),'all')
+            error('VGraph:polytopePointsInPolytopes:badFinishXY', 'finishXY must be an N x 2 matrix of numbers, without NaN.');
+        end
 
         % Check the polytopes input, make sure it is numeric
         assert(isstruct(polytopes));

@@ -35,6 +35,12 @@ octave-workspace
 Utilities/
 LargeData/
 
+# The demo menu's memory of which demos were shown (one per computer)
+Data/answersSoFar_*.mat
+
+# The test suite's log
+script_test_fcn_VGraph_all_stdout.txt
+
 # --- Claude_BrennanStarterKit (core) ---
 # Personal Claude notes and settings for this repo (one per computer and person)
 CLAUDE.local.md

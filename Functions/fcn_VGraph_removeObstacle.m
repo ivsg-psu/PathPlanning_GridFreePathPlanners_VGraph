@@ -8,9 +8,8 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 %   pointsWithData, startPointData, finishPointData, and polytopes data
 %   structures as these are also affected by the removal of an obstacle.
 % 
-%   See vGraph_modification section of
-%   Documentation/bounded_astar_documentation.pptx for pseudocode and
-%   algorithm description
+%   See the demo script_demo_VGraph_removeObstacle for what changes in the
+%   graph.
 %
 % FORMAT:
 %
@@ -75,7 +74,7 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 % See the scripts: 
 %
 %     script_test_fcn_VGraph_removeObstacle and 
-%     script_demo_VGraph_AddRemoveObstacles
+%     script_demo_VGraph_removeObstacle
 %
 % for a full test suite.
 %
@@ -136,6 +135,12 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 %   % another obstacle with the same x or y
 % - Fixed bug where the obstacle IDs in newPointsWithData kept their old
 %   % values, and no longer matched the order of newPolytopes
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
+% - Plot labels no longer name a unit: maps may use any one unit
+% - Header points to the demo of this function, not to slides
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -192,17 +197,10 @@ if 0==flag_max_speed
         % Are there the right number of inputs?
         narginchk(6,MAX_NARGIN);
 
-        % % Check the startPointData input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     startPointData, '5column_of_numbers');
-        % 
-        % % Check the finishPointData input, make sure it has 5 columns
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     finishPointData, '5column_of_numbers');
-
         % Check the pointsWithData input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            pointsWithData, '5column_of_numbers');
+        if ~isnumeric(pointsWithData) || ~ismatrix(pointsWithData) || isempty(pointsWithData) || size(pointsWithData,2)~=5 || any(isnan(pointsWithData),'all')
+            error('VGraph:removeObstacle:badPointsWithData', 'pointsWithData must be an N x 5 matrix of numbers, without NaN.');
+        end
     end
 end
 
@@ -319,8 +317,8 @@ if flag_do_plots
     title('Previous map')
     fcn_MapGen_plotPolytopes(polytopes,'b',[1 0 0 0 0.5],figNum);
     box on
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
      % Plot new vGraph
     for i = 1:size(vGraph,1)
         for j = 1:size(vGraph,1)
@@ -335,8 +333,8 @@ if flag_do_plots
     title('Updated map')
     fcn_MapGen_plotPolytopes(newPolytopes,'b',[1 0 0 0 0.5],figNum);
     box on
-    xlabel('x [km]')
-    ylabel('y [km]')
+    xlabel('x')
+    ylabel('y')
        
     % Plot new vGraph
     for i = 1:size(newVGraph,1)

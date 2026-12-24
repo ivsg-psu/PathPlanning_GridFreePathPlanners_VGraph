@@ -11,6 +11,12 @@
 % - Cleaned up variable naming in all functions
 %   % fig+_num to figNum
 %   % vis+ibilityMatrix to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST case 20901: inputs of the wrong kind are rejected
+% - Added TEST cases from 20911 on: answers worked out by hand
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
 
 % TO-DO:
 % - set up fast mode tests
@@ -74,7 +80,7 @@ assert(round(max(cGraph(~isinf(cGraph)),[],'all'))==8);
 assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==0); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 
@@ -115,7 +121,7 @@ assert(round(max(cGraph(~isinf(cGraph)),[],'all'))==8);
 assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==0); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three polytopes, cost calculation based on "distance to finish"
 figNum = 10003;
@@ -154,7 +160,7 @@ assert(size(cGraph,1)==Npoints);
 % assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==0); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -213,7 +219,7 @@ assert(round(max(cGraph(~isinf(cGraph)),[],'all'))==8);
 assert(round(min(cGraph(~isinf(cGraph)),[],'all'))==1); 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -387,6 +393,96 @@ assert(~any(figHandles==figNum));
 % close all;
 
 %% BUG 
+
+%% TEST case: inputs of the wrong kind give this function's own error
+figNum = 20901;
+fprintf(1,'Figure: %.0f: TEST case, inputs of the wrong kind\n',figNum);
+
+square.vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+square.xv = [0 1 1 0];
+square.yv = [0 0 1 1];
+square.cost = 0.4;
+goodPoints = [0 0 1 1 1; 1 0 2 1 0; 1 1 3 1 0; 0 1 4 1 2]; % [x y point_id obs_id beg_end]
+
+% Each row: bad inputs, a call that uses one of them, and the error it must give
+cases = {...
+    {ones(4,2), nan(4), {1, 2, 3}, true(4), 'text'}, ...
+    @(badInput) fcn_VGraph_costCalculate(badInput, goodPoints), ...
+    'VGraph:costCalculate:badVGraph';...
+    {goodPoints(:,1:4), [goodPoints goodPoints(:,1)], nan(4,5), zeros(0,5), num2cell(goodPoints), goodPoints>0, 'text', goodPoints(1:3,:)}, ...
+    @(badInput) fcn_VGraph_costCalculate(ones(4), badInput), ...
+    'VGraph:costCalculate:badPointsWithData'};
+
+% For automatic testing only: turn the input checks on, and put the setting back afterward
+oldCheckFlag = getenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS');
+oldDebugFlag = getenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG');
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS','1');
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG','0');
+errorIDs = {};
+expectedIDs = {};
+for ith_case = 1:size(cases,1)
+    for ith_bad = 1:length(cases{ith_case,1})
+        thisID = '(no error)';
+        try
+            cases{ith_case,2}(cases{ith_case,1}{ith_bad});
+        catch ME
+            thisID = ME.identifier;
+        end
+        errorIDs{end+1} = thisID; %#ok<SAGROW>
+        expectedIDs{end+1} = cases{ith_case,3}; %#ok<SAGROW>
+    end
+end
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
+assert(isequal(errorIDs, expectedIDs));
+
+%% TEST case: hand-checked costs for two squares between start and finish
+figNum = 20911;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked costs\n',figNum);
+
+%      4-----3     8-----7
+%  9   |     |     |     |   10       corner 1 is at (0,0), corner 2 at (2,0)
+%      1-----2     5-----6
+pointsWithData = [...
+    0 0 1 1 1; 2 0 2 1 0; 2 2 3 1 0; 0 2 4 1 2; ...
+    4 0 5 2 1; 6 0 6 2 0; 6 2 7 2 0; 4 2 8 2 2; ...
+    -2 1 9 -1 1; 8 1 10 -1 2];
+
+% By hand: [from, to, length] of every edge
+edgesByHand = [...
+    1 2 2; 2 3 2; 3 4 2; 4 1 2; ...
+    5 6 2; 6 7 2; 7 8 2; 8 5 2; ...
+    2 5 2; 3 8 2; 2 8 sqrt(8); 3 5 sqrt(8); ...
+    9 1 sqrt(5); 9 4 sqrt(5); ...
+    10 6 sqrt(5); 10 7 sqrt(5)];
+edgesByHand = [edgesByHand; edgesByHand(:,[2 1 3])]; % Both directions
+edgePositions = sub2ind([10 10], edgesByHand(:,1), edgesByHand(:,2));
+vGraph = eye(10);
+vGraph(edgePositions) = 1;
+
+% Movement distance: each edge costs its own length, all else costs Inf
+expectedCosts = inf(10);
+expectedCosts(edgePositions) = edgesByHand(:,3);
+cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement distance'), (-1));
+assert(isequal(isinf(cGraph), isinf(expectedCosts)));
+assert(max(abs(cGraph(edgePositions) - expectedCosts(edgePositions))) < 1e-9);
+
+% The shortest path goes along the bottom, or along the top: two slanted
+% lines, two squares' sides and the gap between them
+edgeWeights = cGraph;
+edgeWeights(isinf(edgeWeights)) = 0; % digraph reads 0 as "no edge"
+[pathIDs, pathLength] = shortestpath(digraph(edgeWeights), 9, 10);
+assert(isequal(pathIDs, [9 1 2 5 6 10]) || isequal(pathIDs, [9 4 3 8 7 10]));
+assert(abs(pathLength - (6 + 2*sqrt(5))) < 1e-9);
+
+% Distance from finish: each edge costs the distance from its "to" point to
+% the finish at (8,1), by hand
+distancesByHand = sqrt([65 37 37 65 17 5 5 17 100 0]);
+expectedCosts = inf(10);
+expectedCosts(edgePositions) = distancesByHand(edgesByHand(:,2));
+cGraph = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('distance from finish'), (-1));
+assert(isequal(isinf(cGraph), isinf(expectedCosts)));
+assert(max(abs(cGraph(edgePositions) - expectedCosts(edgePositions))) < 1e-9);
 
 %% Fail conditions
 if 1==0
@@ -651,6 +747,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes

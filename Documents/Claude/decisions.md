@@ -36,3 +36,46 @@ Affects: W010. Note: running the demo also fetched a sixth library, GPSClass_v20
 VGraph is released after BoundedAStar has fixed its B001 and shown in a scratch copy that both fixes work together (option B).  ← Q007
 Why: not stated in the message.
 Affects: W015, W016.
+
+## D006 · 2026-12-23 after 3:51 AM ET · Sean Brennan (clicked)
+How the demo and README work is done: Claude may read the Templates repo and copy its shared files, renamed; it may download the newest IVSG libraries (indirect ones too) from GitHub's ivsg-psu into scratch copies, by the lab's installer; one branch and one merge request at the end; of the five files the old main demo had changed on `main`, Claude commits only the installer, and Sean discards the other four. "A, and fix main demo to use new demo menu, avoiding creation of new files in future runs."  ← Q008 A, Q009 A, Q010 A, Q011
+Why: the work runs unattended.
+Affects: W017.
+
+## D007 · 2026-12-23 after 3:51 AM ET · Sean Brennan (clicked)
+VGraph moves to the whole Templates layout v1.7. The menu holds nine demos: one point's view, the whole graph, concave obstacles, the points table, adding, removing, edge costs, room to grow, points in obstacles. The menu replaces the 13 examples in the main demo. The old add/remove demo is removed.  ← Q012 A, Q013 A, Q014 A, Q015 A
+Why: not stated.
+Affects: W017, W005.
+
+## D008 · 2026-12-23 after 3:51 AM ET · Sean Brennan (clicked)
+Code: all DebugTools input checks are replaced now by MATLAB's own checks. Tests write into a temporary folder, and the test log is no longer tracked. Maps may use any one unit, and plot labels name none.  ← Q016 B, Q018 A, Q001 A
+Why: not stated.
+Affects: W017, W004.
+
+## D009 · 2026-12-23 after 3:51 AM ET · Sean Brennan (clicked)
+Documents and removals: the README is corrected and keeps its layout; the release notes get their own file, `Documents/Documentation_VGraph_ReleaseNotes.md`; pointers to the BoundedAStar slides are removed; `Documents/LapsLibrary.pptx`, the two Laps zip files and `Functions/DEPRECATED` are removed.  ← Q017 A, Q019 A, Q020 A, Q004 A, Q005 A
+Why: not stated.
+Affects: W006, W017.
+
+## D010 · 2026-12-23 after 3:51 AM ET · Sean Brennan
+Which repos call VGraph: "Not sure, but might check with RepoCensus".  ← Q003
+Affects: W018. Until it is known, functions keep their inputs and outputs.
+
+## D011 · 2026-12-23 05:04 ET · Sean Brennan
+"Please hold merge requests until tomorrow. Continue in unattended mode hereafter."
+Why: not stated.
+Affects: W017 (MRG4 is held; work goes on the same branch, and one request follows on 2026-12-24), and all other cards.
+
+## D012 · 2026-12-24 after 1:59 AM ET · Sean Brennan (clicked)
+The two old animations at the repo root are removed. In concave mode, the one-point function also blocks lines inside an obstacle; if a planner in BoundedAStar or Greedy relied on them, the function would stay and only warn. The two unfinished functions stay; only the -1 read as `isConcave` is corrected.  ← Q021 A, Q022 A, Q027 A, Q023 A
+Why: not stated.
+Affects: W019, W020.
+
+## D013 · 2026-12-24 after 1:59 AM ET · Sean Brennan
+Claude may read the MATLAB code of BoundedAStar and Greedy, read only (Q024 A). Test runs: "Use the libraries that are installed locally", so nothing is downloaded (Q025). All work goes on `claude/2026-12-23-demo-menu`, for one merge (Q026 A).
+Why: not stated.
+Affects: W017, W019. Note: the main demo looks for newer libraries online each time, so tests start the demo menu without it.
+
+## D014 · 2026-12-24 after 1:59 AM ET · Sean Brennan
+"Sean just reviewed them all - they look very good!" (the nine demos, Q028). Claude prepares a release together with the merge request (Q029 A).
+Affects: T001, W017.

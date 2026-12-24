@@ -38,13 +38,11 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 %   (optional inputs)
 %
 %   isConcave: set a 1 to allow for concave (i.e. non-convex) obstacles. If
-%   this is left
-%       blank or set to anyting other than 1, the function defaults to the
+%       this is left blank or set to 0, the function defaults to the
 %       convex behavior which is more conservative (i.e. setting the flag
 %       wrong incorrectly may result in suboptimal paths but not
-%       collisions). For background on what this flag does, see slides 9-14
-%       here (for IVSG members):
-%       //IVSG/Theses/2025_Harnett_PhD/Weekly%20Updates/HARNETT_WEEKLY_UPDATE_JAN08_2024.pptx
+%       collisions). For what this flag does, see the demo
+%       script_demo_VGraph_concaveObstacle
 %
 %   figNum: a figure number to plot results. If set to -1, skips any
 %       input checking or debugging, no figures will be generated, and sets
@@ -57,13 +55,15 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 %   clear_pts: finish points that are not blocked by any obstacle with the
 %   same information as FINISH
 %
-%   blocked_pts: finish points that are not blocked by any obstacle with the
+%   blocked_pts: finish points that are blocked by an obstacle with the
 %   same information as FINISH
 %
 %   D: m-by-n intersection array, where m = number of finish points
 %       and n = number of polytope edges, where 1 indicates that an
 %       intersection occures between the START and FINISH point on the
-%       corresponding polytope edge and 0 indicates no intersection
+%       corresponding polytope edge and 0 indicates no intersection. A line
+%       that runs inside a polytope from one of its corners to another
+%       crosses no edge, but is blocked: its whole row is 1 or more
 %
 %   di: m-by-n intersection array, where each value gives the percentage of
 %   how far along the path from START to FINISH the intersection occurs
@@ -100,7 +100,7 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 %
 % DEPENDENCIES:
 %
-%   fcn_DebugTools_checkInputsToFunctions
+%   (none)
 %
 % EXAMPLES:
 %
@@ -157,6 +157,16 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Fixed bug where start and finish blocked each other on a clear map, in
 %   % convex mode, because both have obstacle ID -1
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
+% - Corrected what the header says about isConcave
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed bug where, in concave mode, lines inside an obstacle were called
+%   % clear. The check was only in fcn_VGraph_clearAndBlockedPointsGlobal
+% - Header points to the demo of isConcave, not to slides
 
 % TO-DO:
 % 
@@ -220,12 +230,14 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check the start input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            start, '5column_of_numbers');
+        if ~isnumeric(start) || ~ismatrix(start) || isempty(start) || size(start,2)~=5 || any(isnan(start),'all')
+            error('VGraph:clearAndBlockedPoints:badStart', 'start must be an N x 5 matrix of numbers, without NaN.');
+        end
 
         % Check the finish input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            finish, '5column_of_numbers');
+        if ~isnumeric(finish) || ~ismatrix(finish) || isempty(finish) || size(finish,2)~=5 || any(isnan(finish),'all')
+            error('VGraph:clearAndBlockedPoints:badFinish', 'finish must be an N x 5 matrix of numbers, without NaN.');
+        end
 
     end
 end
@@ -293,6 +305,15 @@ end
 
 %% calculate intersection check matrices
 [D,di,dj] = fcn_INTERNAL_calculateIntersectionMatrices(xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ,start,finish,isConcave);
+
+%% in concave mode, block the lines that run inside an obstacle
+% Convex mode has its own rule for these lines (see "exceptions" in the
+% function above). In concave mode, a line between two corners of an obstacle
+% may run inside it and still cross none of its sides.
+if isConcave
+    isInside = fcn_INTERNAL_isLineInsidePolytope(polytopes, xiP, yiP, xiQ, yiQ, sum(D,2)==0);
+    D = D + isInside; % 1 is added to the whole row, as convex mode does
+end
 
 %% find indices of clear and blocked paths
 num_int = sum(D,2); % 0s should corespond with a clear path to a vertex
@@ -595,3 +616,37 @@ D = ((di<1-acc).*(di>acc)).*((dj<=1).*(dj>=0))+exceptions+midpoints;
 % point is on the line between two points.
 end % Ends fcn_INTERNAL_calculateIntersectionMatrices
 
+%% fcn_INTERNAL_isLineInsidePolytope
+function isInside = fcn_INTERNAL_isLineInsidePolytope(polytopes, xiP, yiP, xiQ, yiQ, crossesNothing)
+% Finds the lines that run inside a polytope. Only lines that cross no side
+% need checking (crossesNothing): such a line is inside a polytope as a
+% whole or not at all, so its middle point tells.
+%
+% isInside: m-by-1 logical, one row per line from (xiP,yiP) to (xiQ,yiQ)
+xMiddle = (xiP + xiQ)/2;
+yMiddle = (yiP + yiQ)/2;
+hasLength = (xiP~=xiQ) | (yiP~=yiQ); % a point seen from itself is not a line
+isInside = false(size(xMiddle));
+for ith_poly = 1:length(polytopes)
+    toCheck = find(crossesNothing & hasLength & ~isInside);
+    if isempty(toCheck)
+        break
+    end
+    xCorners = polytopes(ith_poly).xv;
+    yCorners = polytopes(ith_poly).yv;
+    [isIn, isOn] = inpolygon(xMiddle(toCheck), yMiddle(toCheck), xCorners, yCorners);
+
+    % A line along a side is not inside. Rounding can put its middle point a
+    % hair inside, so points this close to a side count as on it.
+    tolerance = 1e-10*max(1, max(abs([xCorners yCorners])));
+    for ith_candidate = find(isIn & ~isOn)'
+        xSides = xCorners([2:end 1]) - xCorners;
+        ySides = yCorners([2:end 1]) - yCorners;
+        xFrom = xMiddle(toCheck(ith_candidate)) - xCorners;
+        yFrom = yMiddle(toCheck(ith_candidate)) - yCorners;
+        fractionAlong = min(max((xFrom.*xSides + yFrom.*ySides)./(xSides.^2 + ySides.^2), 0), 1);
+        distances = hypot(xFrom - fractionAlong.*xSides, yFrom - fractionAlong.*ySides);
+        isInside(toCheck(ith_candidate)) = min(distances) > tolerance;
+    end
+end
+end % Ends fcn_INTERNAL_isLineInsidePolytope

@@ -42,6 +42,12 @@
 %   % fig+_num to figNum
 %   % vis+ibilityMatrix to vGraph
 %   % all_+pts to pointsWithData
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST cases from 20911 on: answers worked out by hand
+% - Checks that a case's own figure has a plot, not that it is the current
+%   % figure, which fails at random in hidden runs
+% - Writes its animations into the temporary folder, not into the repo
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -83,7 +89,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 mode = '2d';
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -111,7 +117,7 @@ roundedValueToTest = round(valueToTest,2);
 assert(isequal(roundedValueToTest,0.97));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Two polytopes with clear space right down middle, all edges
 figNum = 10002;
@@ -150,7 +156,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % Nothing to check
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three polytopes with clear space right down middle, all edges
 figNum = 10003;
@@ -190,7 +196,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % Nothing to check
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three polytopes, MECC paper
 figNum = 10004;
@@ -206,7 +212,7 @@ dataSetNumber = 3; % Three polytopes, MECC paper
 mode = '2d';
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [11 2];
-plottingOptions.filename = 'ThreePolytopesMECC.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'ThreePolytopesMECC.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -234,7 +240,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % assert(isequal(roundedValueToTest,0.97));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% DEMO case: Three rectangles, MECC paper
 figNum = 10005;
@@ -278,7 +284,7 @@ assert(size(dilation_robustness_matrix,1)==Npoints);
 % assert(isequal(roundedValueToTest,0.97));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 
 
@@ -316,7 +322,7 @@ mode = '2d';
 
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [5 8];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -345,7 +351,7 @@ roundedValueToTest = round(valueToTest,2);
 assert(isinf(roundedValueToTest));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -378,7 +384,7 @@ mode = '2d';
 
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -420,7 +426,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 mode = '2d';
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
 dilation_robustness_matrix = ...
@@ -464,7 +470,7 @@ mode = '2d';
 
 plottingOptions.axis = goodAxis;
 plottingOptions.selectedFromToToPlot = [1 6];
-plottingOptions.filename = 'dilationAnimation.gif'; % Specify the output file name
+plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
  
 Niterations = 1;
@@ -529,6 +535,35 @@ assert(~any(figHandles==figNum));
 % close all;
 
 %% BUG 
+
+%% TEST case: hand-checked room to the left and right of an edge
+figNum = 20911;
+fprintf(1,'Figure: %.0f: TEST case, hand-checked room beside an edge\n',figNum);
+
+% A corridor along the x axis: the obstacle above starts 1 away from it, the
+% obstacle below 2 away
+clear polytopes
+polytopes(1).vertices = [0 1; 4 1; 4 3; 0 3; 0 1];
+polytopes(2).vertices = [0 -4; 4 -4; 4 -2; 0 -2; 0 -4];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+[pointsWithData, startPointData, finishPointData] = ...
+    fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-2 0], [6 0], -1);
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, ([]), (-1));
+
+mode = '2d';
+plottingOptions = [];
+dilation_robustness_matrix = fcn_VGraph_generateDilationRobustnessMatrix(...
+    pointsWithData(1:end-2,:), startPointData, finishPointData, vGraph, mode, polytopes, (plottingOptions), (-1));
+
+% From the start (point 9) to the finish (point 10), left is up: 1 of room
+% there, and 2 to the right. Looking back, the two sides change places.
+assert(abs(dilation_robustness_matrix(9,10,1) - 1) < 1e-9);
+assert(abs(dilation_robustness_matrix(9,10,2) - 2) < 1e-9);
+assert(abs(dilation_robustness_matrix(10,9,1) - 2) < 1e-9);
+assert(abs(dilation_robustness_matrix(10,9,2) - 1) < 1e-9);
+
+% The bottom side of the obstacle above (points 1 to 2) has no room on its left
+assert(abs(dilation_robustness_matrix(1,2,1)) < 1e-9);
 
 %% Fail conditions
 if 1==0
@@ -789,6 +824,6 @@ fcn_MapGen_plotPolytopes(polytopes,(plotFormat),(fillFormat),(figNum));
 hold on
 box on
 % axis([-0.1 1.1 -0.1 1.1]);
-xlabel('x [m]');
-ylabel('y [m]');
+xlabel('x');
+ylabel('y');
 end % Ends fcn_INTERNAL_plotPolytopes

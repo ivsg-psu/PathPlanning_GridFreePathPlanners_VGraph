@@ -45,7 +45,6 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 %
 % DEPENDENCIES:
 %
-% fcn_DebugTools_checkInputsToFunctions
 % fcn_VGraph_clearAndBlockedPointsGlobal
 % fcn_VGraph_convertPolytopetoDedupedPoints
 % fcn_MapGen_plotPolytopes
@@ -101,6 +100,14 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 %   % cos+tGraph to cGraph
 %   % vgra+ph to vGraph
 %   % visib+ilityGraph to vGraph
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Input checks use MATLAB's own functions, not
+%   % fcn_DebugTools_checkInputsToFunctions
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The visibility graph is now made in convex mode and without plots. The
+%   % -1 meant as figNum was read as isConcave
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -160,8 +167,9 @@ if 0==flag_max_speed
         assert(isstruct(polytopes));
 
         % Check the pointsWithData input, make sure it has 5 columns
-        fcn_DebugTools_checkInputsToFunctions(...
-            pointsWithData, '5column_of_numbers');
+        if ~isnumeric(pointsWithData) || ~ismatrix(pointsWithData) || isempty(pointsWithData) || size(pointsWithData,2)~=5 || any(isnan(pointsWithData),'all')
+            error('VGraph:findEdgeWeights:badPointsWithData', 'pointsWithData must be an N x 5 matrix of numbers, without NaN.');
+        end
 
     end
 end
@@ -196,7 +204,8 @@ end
 % pointsWithData = [xv' yv' [1:length(xv)]' obs_id beg_end];
 % pts : obs_id
 % want to form a matrix of 1 and 0 for visibility
-visibility_matrix = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData,-1);
+isConcave = [];
+visibility_matrix = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes,pointsWithData,pointsWithData,(isConcave),(-1));
 vGraph = visibility_matrix;
 
 % for each 1 in the visibility matrix...
