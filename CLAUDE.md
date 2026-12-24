@@ -13,6 +13,7 @@
 ## Git
 - GitHub: ivsg-psu/PathPlanning_GridFreePathPlanners_VGraph
 - **Git mode: branch mode**   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json. To switch modes, the repo owner runs the kit's update_repo_kit.ps1 -GitMode branch (or owner): it changes this line and the settings together, keeping the repo's own rules. Details: skill git-workflow. -->
+- **No uncommitted changes in a branch that is being merged** (Sean Brennan, L001). Right before posting a merge request, Claude runs `git status` and settles every file it lists: Claude's own changes are committed; for a change Claude did not make, Claude asks Sean first (a clickable question: commit it, or Sean discards it in GitHub Desktop). The request goes out only when `git status` lists nothing, and says so.
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: no LargeData/ yet; Claude reminds them after major data changes and weekly.
 
 ## Purpose

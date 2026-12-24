@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-24)
-Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L001 · R001
+Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -22,20 +22,20 @@ Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L001 · R001
 *The order below is Claude's proposal.*
 
 ### #1 The demos, the README and the concave-mode fix reach everyone
-*All cards' work is on one branch. In scratch copies, with the libraries installed here: 331 of 331 test cases and all nine demos pass, and so do the checks of the lab's release check. Sean has seen the demos: "they look very good!"*
+*Merged by Sean (ae69c5a); `main` holds the same files as the branch. The release is left. In scratch copies, with the libraries installed here: 331 of 331 test cases and all nine demos pass, and so do the checks of the lab's release check. Sean has seen the demos: "they look very good!"*
 - **Status:** Waiting
-- **Waits on:** Sean's merge of `claude/2026-12-23-demo-menu`, then the release by Sean.
+- **Waits on:** the release VGraph_v2026_12_24, by Sean.
 - **Goal:** G2
-- **What:** One merge (decisions D006 to D014), then the release VGraph_v2026_12_24.
+- **What:** The release, from `main`.
 - **Why:** Other repos get VGraph only through its releases.
-- **How:** Claude's message has the merge request (MRG5) and the release notes to paste.
-- **Then:** Claude checks that `main` holds the branch, and closes this card.
+- **How:** The notes to paste are in Claude's message of 2026-12-24, 2:40 AM, and in `Documents/Documentation_VGraph_ReleaseNotes.md`.
+- **Then:** Claude closes this card.
 - **Next by:** Sean
-- **Next:** Discard the four old demo outputs in GitHub Desktop, review, merge, then make the release.
-- **Sean's part:** Light: review, merge and release.
-- **Duration:** Sean 20 min
+- **Next:** Make the release on GitHub.
+- **Sean's part:** Light: make the release.
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-24 02:39
+- **As of:** 2026-12-24 02:47
 - **ID:** W017
 
 ## Waiting on the user
@@ -54,7 +54,7 @@ Next IDs: Q030 · S001 · W021 · D015 · T002 · B001 · L001 · R001
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- L001 (Sean, 2026-12-24 02:47) "please add a rule to leave no uncommitted changes in a branch if it's being merged." → proposed layer: skill `git-workflow` §2 and §3 step 3, for all repos; in force here now (CLAUDE.md, Git). Why: MRG5 was posted while four files from the old main demo were still uncommitted, and Sean had to ask what to do with them.
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
