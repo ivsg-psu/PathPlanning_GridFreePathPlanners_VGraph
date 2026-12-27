@@ -24,7 +24,7 @@
 % - Added BUG case 90001: plotting a graph without any edge
 
 % TO-DO:
-% - set up fast mode tests
+% - (add items here)
 
 
 %% Set up the workspace

@@ -129,6 +129,9 @@ function [flagsAtLeastOnePointIsInPoly, startPolys, finishPolys, flagsStartIsInP
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Input checks use MATLAB's own functions, not
 %   % fcn_DebugTools_checkInputsToFunctions
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Plot labels name no unit: plotting the polytopes had put one back
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -350,8 +353,10 @@ if flag_do_plots
     rangeY = temp(4)-temp(3);
     biggerAxis = [temp(1)-rangeX*0.2 temp(2)+rangeX*0.2 temp(3)-rangeY*0.2 temp(4)+rangeY*0.2];
     axis(biggerAxis);
+    xlabel('x'); % plotting the polytopes writes a unit there
+    ylabel('y');
 
-end 
+end
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

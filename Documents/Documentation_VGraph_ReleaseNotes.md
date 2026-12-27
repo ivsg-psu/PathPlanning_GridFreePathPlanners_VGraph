@@ -2,6 +2,57 @@
 
 Newest first. The release in progress is written in the header of `script_demo_VGraph.m` until it is released.
 
+## VGraph_v2026_12_26
+
+Visibility graphs for maps whose obstacles move. Three functions come here from the BoundedAStar library, with five faults corrected. The functions for maps that stand still give the same results as before.
+
+### What's new
+- **Moving obstacles.** `fcn_VGraph_3dGraphGlobal` makes the visibility graph with time as the third dimension: which points can be reached from which, forward in time, below a speed limit, and not through an obstacle. Without a speed limit, the third dimension can be anything, such as height.
+- **Adding points.** `fcn_VGraph_3dGraphAddPoints` adds points to such a graph without starting over.
+- **The check behind both.** `fcn_VGraph_3dEdgesThroughObstacles` tells which straight lines go through an obstacle.
+- **Demo 13** shows them: a box moves between a start and a finish.
+- **When is it best to arrive?** Demo 13 also answers this with one search: every goal point, here one place at several times, is linked at a cost of 0 to one virtual point, and the search goes there. It works for any set of goals and any cost.
+- **Outside code.** `TriangleRayIntersection`, by Jaroslaw Tuszynski, comes with these functions, in its own folder with its own BSD license.
+- **Demos in small windows.** From the lab's template v1.10: a plot's title no longer touches the text above it, and color bars no longer shrink the plot.
+
+### Fixed, compared with BoundedAStar's versions
+- **Maps with small numbers.** The old functions missed surfaces when coordinates were small, for example a map in kilometers instead of meters. Lines through an obstacle were then in the graph. In a test, this began with a map 2 units wide.
+- **Obstacles given by their walls only.** The old check called a line free when it was inside an obstacle and left it by outlasting it.
+- **One added point.** Adding a single point stopped with an error.
+- **No speed limit.** The help offered it, but it stopped with an error.
+- **Obstacles left out.** Without the obstacles' corners (`timeSpacePolytopes`), the old functions gave an unsafe graph, with a warning or with none. That is now an error.
+
+### Fixed in this library
+- **Plotting an edge that is not in the graph.** `fcn_VGraph_plotVGraph` now leaves it out, and `fcn_VGraph_generateDilationRobustnessMatrix` names it in a clear error. Both stopped with an unclear one.
+- **An animation of one point.** `fcn_VGraph_plotVGraph` can animate any selected point, not only the first.
+- **Plots.** Five functions still wrote a unit of length on their plots, though a map may use any: the labels now name none. All plots draw solid lines, told apart by color and width. The pictures in the README are redrawn.
+- **One entry less in `dependencies.json`.** PathClass is no longer listed: MapGenClass now asks for it itself.
+
+### Moving from the BoundedAStar functions
+
+| Old name | New name | Other inputs |
+|---|---|---|
+| `fcn_Visibility_3dGraphGlobal` | `fcn_VGraph_3dGraphGlobal` | `dt`, which was not used, is gone. The figure number is given as `FigNum=figNum` |
+| `fcn_Visibility_3dGraphAddPoints` | `fcn_VGraph_3dGraphAddPoints` | the same first six inputs as the function above, then the new points and the old graph. `timeSpacePolytopes` is required. The figure number is given as `FigNum=figNum` |
+| `fcn_Visibility_3dEdgesThroughObstacles` | `fcn_VGraph_3dEdgesThroughObstacles` | the same |
+
+A call in the old order stops with an error; it does not give a wrong graph.
+
+### How to update
+Run `script_demo_VGraph` in the repo, or the main demo of the library you use: the installer fetches the newest release.
+
+### What may break
+- **A wrong `isConcave` is now an error.** Five functions take only 0, 1 or empty for it: `fcn_VGraph_clearAndBlockedPoints`, `fcn_VGraph_clearAndBlockedPointsGlobal`, `fcn_VGraph_addObstacle`, `fcn_VGraph_removeObstacle` and `fcn_VGraph_selfBlockedPoints`. Before, any other number turned concave mode on without a word. If you see this error, a figure number is probably one position too early, as in `fcn_VGraph_clearAndBlockedPoints(polytopes, start, finish, -1)`. Write `..., finish, [], -1)` instead. A figure number of 1 in that place still counts as `isConcave` = 1: the function cannot tell the two apart.
+- Apart from this error, no result of a function already here changed. In a figure less than 720 pixels tall, a demo's plot is slightly shorter.
+- **Corner numbers, from the MapGen library.** Its releases since MapGenClass_v2026_12_25 turn a clockwise list of corners around in all fields. If your code lists an obstacle clockwise and picks its corners by number, those numbers now mean other corners. List corners counter-clockwise.
+
+### Good to know
+- A line that only grazes an obstacle away from the points of the map, or that needs exactly the speed limit, can be in the graph or not, by rounding. Neither goes through an obstacle.
+- An obstacle that turns or changes its shape has bent walls. Two triangles per wall are then only close to it, and so is the answer.
+
+### Tested
+All 21 test scripts (444 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
+
 ## VGraph_v2026_12_24b
 
 Corrects wrong visibility graphs where obstacles touch, and after adding or removing obstacles with a notch. Path planners can now choose whether to pass between touching obstacles, and weigh going through an obstacle against going around it. Everyone whose maps have touching obstacles should update.

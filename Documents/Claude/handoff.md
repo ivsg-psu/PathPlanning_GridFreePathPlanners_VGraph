@@ -1,11 +1,11 @@
-# Handoff — 2026-12-24 15:16 ET
-Was doing: closing the repo for archiving (D015, D017). All cards are finished, no bug is known, and Sean has seen all demos. Everything is on branch `claude/2026-12-24-clean-before-merge`.
+# Handoff — after the release VGraph_v2026_12_26 (written 2026-12-27 00:29 ET, just before the merge)
+Was doing: nothing is under way; ready to shut down. The release brings the three 3D visibility functions from BoundedAStar, demo 13, an error for a wrong `isConcave`, and template v1.10.
 Files touched (uncommitted): none
 Running now: nothing
-Next step: if this file is on `main`, the merge is done: check that the tag VGraph_v2026_12_24b exists (`git log --tags --oneline`); if not, ask Sean for that release (notes in `Documents/Documentation_VGraph_ReleaseNotes.md`). Then add the Done line with the release name to `Requests\AStar\RCPT_VGraph_for_AStar_W013.md` (W030), if it is not there yet. After that nothing is open; new work starts with a new card.
-Open questions: none. D016, D018 and D020 hold choices Claude made on its default; they stand unless Sean changes them.
-Waiting on the user: the merge, then the release. Nothing waits on another repo: BoundedAStar took REQ_VGraph_W024 as its W018, and its Done receipt will need only a line in `Requests\VGraph\seen.txt`.
-Not checked: BoundedAStar's own tests with the new graphs for touching obstacles (B001). Its planner code was read, not run.
-Gotchas found this session: tests run in scratch copies with `claudeRun_parallel({'claudeRun_suite2(2)', ...})` in `Project_VGraph\scratch\`: parts 2, 3, 4, 6 are the tests, 9, 10, 11, 13 the twelve demos through the menu, 12 the checks before a release; 1, 5, 7, 8 start the main demo, which goes online. The demo scripts are generated from `Project_VGraph\scratch\demos\` by `claudeRun_makeDemos`; edit the sources there, or stop generating and edit the scripts.
+Next step: check once that the release exists (`gh release list --limit 3`: VGraph_v2026_12_26 is there and marked Latest). If not, the merge or the release did not happen: ask Sean, and correct the Done line in `Requests\BoundedAStar\RCPT_VGraph_for_BoundedAStar_W030.md`. New work starts with a new card and a new branch from `main`.
+Open questions: none. D022, D023 and D026 hold choices Claude made on its default; Sean confirmed D022 (Q036 A).
+Waiting on the user: nothing for this repo's code. Two chores: the review of `Project_VGraph\delete_ready.txt` (the test copies of 2026-12-27), and one kit update for the read rule of Q038.
+Not checked: BoundedAStar's own tests with the new functions: it compares after installing the release. Whether Greedy, which calls `fcn_VGraph_clearAndBlockedPointsGlobal`, gives a wrong `isConcave`: it would now stop with an error that says what to do.
+Gotchas found this session: tests run in scratch copies with `claudeRun_w031suite` in `Project_VGraph\scratch\`: the main demo, all tests, the thirteen demos through the menu, and the checks before a release, in about 5 minutes. It uses the libraries in this repo's `Utilities/` (since `suite2` was cleaned up on 2026-12-27); before a release, look for newer ones, since users get the newest. Other scripts there may still name the old copy `suite2\p5_223617`; without it their tests fail for want of MapGen, not for a fault in the code. `claudeRun_w031compare` compares the 3D functions with the old ones, `claudeRun_w031mutants` breaks them on purpose. Demo 13 is written by hand; the other twelve are generated from `Project_VGraph\scratch\demos\` by `claudeRun_makeDemos`, which would drop the 2026_12_27 history lines of demos 7 and 12.
 Commit message ready: none
 Context not carried over: none

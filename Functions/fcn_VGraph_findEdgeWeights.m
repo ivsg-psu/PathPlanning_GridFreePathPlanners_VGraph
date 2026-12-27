@@ -132,6 +132,9 @@ function [cGraph, vGraph] = fcn_VGraph_findEdgeWeights(polytopes, pointsWithData
 % - Works with the start and the finish in the table, with touching
 %   % obstacles, and with notches
 % - No longer needs the Mapping Toolbox (extractfield)
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Its plot draws solid lines only
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -289,7 +292,7 @@ if flag_do_plots
     isFree = triu(vGraph==1, 1);
     isThroughAny = triu(~isinf(cGraph), 1) & ~isFree;
     lineGroups = {isFree, [0 0.6 0], '-', 'Free: costs its length'; ...
-        isThroughAny, [0.85 0.33 0.1], '--', 'Through an obstacle: costs more'};
+        isThroughAny, [0.85 0.33 0.1], '-', 'Through an obstacle: costs more'};
     for ith_group = 1:2
         [fromIndex, toIndex] = find(lineGroups{ith_group,1});
         xData = [pointsXY(fromIndex,1) pointsXY(toIndex,1) nan(length(fromIndex),1)]';

@@ -48,6 +48,11 @@
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
 % - Writes its animations into the temporary folder, not into the repo
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Lists all corners counter-clockwise: since MapGenClass_v2026_12_25, MapGen
+%   % turns a clockwise list around, which gave the corners other numbers
+% - Added BUG case 90001
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -75,9 +80,9 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: Two polytopes with clear space right down middle, edge 1 to 6 only
+%% DEMO case: Two polytopes with clear space right down middle, edge 1 to 8 only
 figNum = 10001;
-titleString = sprintf('DEMO case: Two polytopes with clear space right down middle, edge 1 to 6 only');
+titleString = sprintf('DEMO case: Two polytopes with clear space right down middle, edge 1 to 8 only');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
@@ -88,7 +93,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 % Set options
 mode = '2d';
 plottingOptions.axis = goodAxis;
-plottingOptions.selectedFromToToPlot = [1 6];
+plottingOptions.selectedFromToToPlot = [1 8];
 plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
@@ -211,7 +216,7 @@ dataSetNumber = 3; % Three polytopes, MECC paper
 % Set options
 mode = '2d';
 plottingOptions.axis = goodAxis;
-plottingOptions.selectedFromToToPlot = [11 2];
+plottingOptions.selectedFromToToPlot = [9 3];
 plottingOptions.filename = fullfile(tempdir,'ThreePolytopesMECC.gif'); % Specify the output file name
 
 % Call the function
@@ -307,9 +312,9 @@ assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','a
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: Two polytopes with clear space right down middle, edge 5 to 8 on polytope
+%% TEST case: Two polytopes with clear space right down middle, edge 5 to 6 on polytope
 figNum = 20001;
-titleString = sprintf('TEST case: Two polytopes with clear space right down middle, edge 5 to 8 on polytope');
+titleString = sprintf('TEST case: Two polytopes with clear space right down middle, edge 5 to 6 on polytope');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
@@ -321,7 +326,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 mode = '2d';
 
 plottingOptions.axis = goodAxis;
-plottingOptions.selectedFromToToPlot = [5 8];
+plottingOptions.selectedFromToToPlot = [5 6];
 plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
@@ -383,7 +388,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 mode = '2d';
 
 plottingOptions.axis = goodAxis;
-plottingOptions.selectedFromToToPlot = [1 6];
+plottingOptions.selectedFromToToPlot = [1 8];
 plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
@@ -425,7 +430,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 [pointsWithData, start, finish, vGraph, polytopes, goodAxis] = fcn_INTERNAL_loadExampleData(dataSetNumber);
 mode = '2d';
 plottingOptions.axis = goodAxis;
-plottingOptions.selectedFromToToPlot = [1 6];
+plottingOptions.selectedFromToToPlot = [1 8];
 plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
 % Call the function
@@ -469,7 +474,7 @@ dataSetNumber = 1; % Two polytopes with clear space right down middle
 mode = '2d';
 
 plottingOptions.axis = goodAxis;
-plottingOptions.selectedFromToToPlot = [1 6];
+plottingOptions.selectedFromToToPlot = [1 8];
 plottingOptions.filename = fullfile(tempdir,'dilationAnimation.gif'); % Specify the output file name
 
  
@@ -534,7 +539,29 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case: selecting an edge to plot that is not in the graph (B006)
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case, selecting an edge that is not in the graph\n',figNum);
+
+% Points 1 and 6 are at (0,0) and (3,-3), with the second obstacle between
+% them. Before, this stopped with "Unrecognized function or variable"
+[pointsWithData, start, finish, vGraph, polytopes, goodAxis] = fcn_INTERNAL_loadExampleData(1);
+assert(vGraph(1,6)==0);
+clear plottingOptions
+plottingOptions.axis = goodAxis;
+plottingOptions.selectedFromToToPlot = [1 6];
+plottingOptions.filename = [];
+thisID = '(no error)';
+try
+    fcn_VGraph_generateDilationRobustnessMatrix(pointsWithData, start, finish, vGraph, '2d', polytopes, (plottingOptions), (figNum));
+catch ME
+    thisID = ME.identifier;
+end
+assert(strcmp(thisID, 'VGraph:generateDilationRobustnessMatrix:badSelectedEdge'));
+
+% Without a plot, a blocked edge has no room, as before
+dilation_robustness_matrix = fcn_VGraph_generateDilationRobustnessMatrix(pointsWithData, start, finish, vGraph, '2d', polytopes, (plottingOptions), (-1));
+assert(isequal(squeeze(dilation_robustness_matrix(1,6,:)), [0; 0]));
 
 %% TEST case: hand-checked room to the left and right of an edge
 figNum = 20911;
@@ -651,7 +678,7 @@ switch dataSetNumber
         % Two polytopes with clear space right down middle
         clear polytopes
         polytopes(1).vertices = [0 0; 4,0; 4 2; 2 2.5; 0 0];
-        polytopes(2).vertices = [0 -1; 4 -1; 5 -2; 3 -3; 0 -1];
+        polytopes(2).vertices = [0 -1; 3 -3; 5 -2; 4 -1; 0 -1]; % counter-clockwise, or MapGen turns the order around
         polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
         goodAxis = [-3 7 -4 4];
         start = [-2 -0.5];
@@ -688,7 +715,7 @@ switch dataSetNumber
         clear polytopes
         polytopes(1).vertices = [0 0; 4,0; 4 1; 1 1; 0 0];
         polytopes(2).vertices = [1.5 1.5; 4 1.5; 4 2; 2 2.5; 1.5 1.5];
-        polytopes(3).vertices = [0 -1; 4 -1; 3 -3; 0 -1];
+        polytopes(3).vertices = [0 -1; 3 -3; 4 -1; 0 -1];
         polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
         goodAxis = [-3 7 -4 4];
 
@@ -724,9 +751,9 @@ switch dataSetNumber
         % fcn_VGraph_plotVGraph(vGraph, [pointsWithData; start; finish], 'g-');
     case 3 % Three polytopes for MECC paper
         clear polytopes
-        polytopes(1).vertices = [-10 5; 2 2; -5 -5; -10 5];
-        polytopes(2).vertices = [-1 -10; 10 2; 30 2; 40 -10; -1 -10];
-        polytopes(3).vertices = [9 7; 7 15; 35 15; 30 7; 9 7];
+        polytopes(1).vertices = [-10 5; -5 -5; 2 2; -10 5];
+        polytopes(2).vertices = [-1 -10; 40 -10; 30 2; 10 2; -1 -10];
+        polytopes(3).vertices = [9 7; 30 7; 35 15; 7 15; 9 7];
         
         polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
         goodAxis = [-20 50 -15 20];

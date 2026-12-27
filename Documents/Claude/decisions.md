@@ -109,3 +109,43 @@ Affects: W028, W029.
 (1) Classifying shared edges is a function of its own, `fcn_VGraph_classifySharedEdges`, applied to a finished graph; without it, shared edges stay in the graph, as before. (2) Its default is "not traversable". (3) Dashed lines are made solid too, not only dotted ones.
 Why: (1) no existing call changes. (2) Who calls it wants edges taken out, and a gap of no width is no way for a vehicle.
 Affects: W028, W029.
+
+## D021 · 2026-12-26 21:52 ET · Sean Brennan, in the Kit's chat (its Q353) and passed on by the Kit's session
+"Q353: start both": VGraph takes BoundedAStar's request W030: move the three 3D visibility functions here with tests, and prepare a release. No merge, release or download is approved by this.
+Why: not stated in the message.
+Affects: W031.
+
+## D022 · 2026-12-26 about 22:05 ET · Claude, on its default; Sean may change it before the merge (Q036)
+(1) The names proposed by BoundedAStar are kept: `fcn_VGraph_3dGraphGlobal`, `fcn_VGraph_3dGraphAddPoints`, `fcn_VGraph_3dEdgesThroughObstacles`, a family of three. (2) The unused input `dt` is gone. (3) `timeSpacePolytopes` is required; obstacles without it are an error, also in fast mode. (4) `fcn_VGraph_3dGraphAddPoints` takes the first six inputs of the whole-graph function, in the same order. (5) The figure number is given by name, `FigNum=`. (6) No progress windows.
+Why: the names are new here, so no call exists that could break; BoundedAStar keeps the old names as relay files. A call in the old order always stops with an error (checked, 7 kinds of call). (6) The new functions are faster, and nothing else in this repo opens windows.
+Affects: W031.
+
+## D023 · 2026-12-26 about 22:20 ET · Claude, on its default; Sean may change it before the merge
+The repo moves from template v1.7 to v1.10 in the same release: the setup block, the installer copy, and the demo player with its test. DebugTools is not listed in `dependencies.json`, although the test runner calls it: the installer brings it whenever the list has an entry, and the lab's release check warns when it is listed here.
+Why: a release should hold all known changes (KIT-D082), and the update breaks nothing known.
+Affects: W033.
+
+## D024 · 2026-12-26 between 22:33 and 22:36 ET · Sean Brennan (clicked)
+- The moved 3D functions keep the inputs Claude gave them (D022).  ← Q036 A, clicked in the Kit's chat and passed on
+- One fresh install that downloads the lab's libraries into an empty scratch copy: "Yes, once".  ← Q037 A, also clicked in VGraph's session
+- VGraph's sessions may always read BoundedAStar's folder, read only; it is recorded in `CLAUDE.local.md`.  ← Q038 A, also clicked in VGraph's session
+Why: not stated.
+Affects: W031.
+
+## D025 · 2026-12-26 22:41 ET · Sean Brennan, in the Kit's chat (answer to T003) and passed on by the Kit's session
+"For Vgraph demo 13, suggest showing after last panel the method wherein someone can use the possible paths to perform minimum cost calculations This consists of creating a virtual point that is connected to all the final endpoints time valued locations with a 0 cost for that last connection. A path planner is then called to go from the start point to the virtual point with a minimum cost specification. The resulting path is thus the one that minimizes the cost over all possible interception trajectories. And the point in time that it passes through the goal point is the point that minimizes the cost. This use of a virtual goal point that is connected to an entire sequence of points is a very powerful tool that is likely to be reused in many different forms hereafter. And this demo is a very good place to start exposing this idea."  ← T003
+Affects: W034, T003b. Claude's choices: the first seven panels stay; three costs are shown (distance, time, and a mix that picks a time in between); MATLAB's own `shortestpath` is the planner; the method stays inside the demo for now, as `fcn_INTERNAL_findBestArrival`.
+
+## D026 · 2026-12-26 about 23:15 ET · Claude, after two remarks of Sean Brennan on another repo's demo, passed on by the Kit's session; Sean may change it before the merge
+Demo 13 names a unit on every axis and every number: meters and seconds. Sean, 23:02: "Avoid dotted lines in demos" (as D019 here), and a distance without a unit was hard to understand there.
+Why: D008 (plot labels name no unit) stays for the functions and for demos 1 to 12, whose maps may be in any unit. Demo 13 mixes distance, time and speed, so its numbers need units.
+Affects: W034, T003b.
+
+## D027 · 2026-12-26 23:35 ET · Sean Brennan, in the Kit's chat (answer to T003b) and passed on by the Kit's session
+"It looks good, and nice use of different cost valuations to show that each generates a different path, yet still using essentially the same visibility graph and path-planning tool. The only issue is one line: "So an A* planner must guess the way to the nearest goal point, or use 0" This makes little sense - there's no guessing involved at all, it's all mechanistic. A better closing line: "Each different cost valuation generates a different path, while using the same visibility graph and path-planning tool." (feel free to reword, especially to get it shorter)"  ← T003b
+Affects: demo 13, and its explanation, which now says what A*'s heuristic is: a lower bound. The README and the help of `fcn_VGraph_costCalculate` say so too, in place of "guess". Demos 7 and 12 followed (D028).
+
+## D028 · 2026-12-27 00:26 ET · Sean Brennan
+Before the merge, in the Kit's chat (its Q360, passed on by the Kit's session): "Fixes first". In this chat: "Yes, both lines (Recommended)" ← Q039, and "Yes, remove both (Recommended)" ← Q040.
+So: five functions refuse an `isConcave` other than 0, 1 or empty (W037); demos 7 and 12 no longer say "guess"; `CLAUDE.md` gives no count of cases, and its line on `isConcave` matches the code; `Images/ThreePolytopesMECC.gif` and `Images/dilationAnimation.gif`, which nothing showed, are removed.
+Claude's choice, on its default: the new check runs in every mode, also with `figNum` = -1 and with input checks turned off, because the mistake it catches is a -1 in the wrong place.

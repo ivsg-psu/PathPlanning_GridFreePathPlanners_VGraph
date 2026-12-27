@@ -8,8 +8,8 @@
 % If you have questions or comments, please contact Sean Brennan at
 % sbrennan@psu.edu
 %
-% IVSG template: main demo v1.8 (2026-12-22)
-% IVSG template release: v1.7 (2026-12-22)
+% IVSG template: main demo v1.9 (2026-12-23)
+% IVSG template release: v1.10 (2026-12-24)
 %
 % The purpose of the Visibility Graph, or VGraph, code repo is to calculate
 % the "visibility" of one point to another given a map containing
@@ -44,6 +44,10 @@
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Touching obstacles, adding and removing with notches, costs through
 %   % obstacles, costs that look ahead, release VGraph_v2026_12_24b: see
+%   % Documents/Documentation_VGraph_ReleaseNotes.md
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Visibility graphs with moving obstacles, release VGraph_v2026_12_26: see
 %   % Documents/Documentation_VGraph_ReleaseNotes.md
 
 % TO-DO:
@@ -192,6 +196,7 @@ demoList = {
 	'script_demo_VGraph_throughOrAround',  'Decide between going through an obstacle and around it', 'about 20 s';
 	'script_demo_VGraph_sharedCorners',    'Find the corners and sides that touching obstacles share', 'about 30 s';
 	'script_demo_VGraph_lookAhead',        'Judge each move by what is left to go',             'about 25 s';
+	'script_demo_VGraph_movingObstacle',   'Find what can be reached when an obstacle moves, and when to arrive', 'about 60 s';
 	};
 
 if flagShowDemoMenu
@@ -227,7 +232,7 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-%% IVSG BOOTSTRAP v1.7 (2026-12-22) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
 % everything a repo changes is in "Settings for this repo (EDIT HERE)" at
 % the top of this file. A newer version of this block is copied over the
@@ -354,16 +359,21 @@ fcn_INTERNAL_checkWorkingPath(pwd);
 %% Install dependencies
 % The repos this repo needs are listed in dependencies.json at its root.
 % Only direct dependencies are listed there: each library lists its own,
-% and the installer installs those too. DebugTools is never listed: when
-% the list is not empty, the installer installs DebugTools first, then the
-% list. When the list is empty ([]), nothing is installed at all, and the
-% repo runs on its own folders and MATLAB (bootstrap v1.6).
+% and the installer installs those too. When the list is not empty, the
+% installer installs DebugTools first, then the list. When the list is
+% empty ([]), nothing is installed at all, and the repo runs on its own
+% folders and MATLAB (bootstrap v1.6). So a repo whose own code calls
+% DebugTools functions lists DebugTools like any other library, or better,
+% replaces those calls with MATLAB's own functions (bootstrap v1.8).
 [dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(fullfile(pwd,'dependencies.json'));
 if isempty(dependencyNames)
 	fprintf(1,'This %s repo needs no libraries (dependencies.json is empty): nothing to install.\n', repoSettings.RepoShortName);
 else
+	% DebugTools is named first, and only once if it is listed too. It is
+	% known by its URL, as in the installer
+	flagIsDebugTools = contains(dependencyURLs, 'DebugTools', 'IgnoreCase', true);
 	fprintf(1,'This %s repo needs (dependencies.json): %s\n', repoSettings.RepoShortName, ...
-		strjoin([{'DebugTools'}, dependencyNames], ', '));
+		strjoin([{'DebugTools'}, dependencyNames(~flagIsDebugTools)], ', '));
 	fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders);
 end
 
@@ -630,4 +640,4 @@ for ith_repo = 1:length(dependencyList)
 end
 end % Ends fcn_INTERNAL_readDependencyList
 
-%% IVSG BOOTSTRAP v1.7 (2026-12-22) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
