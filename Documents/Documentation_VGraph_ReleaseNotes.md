@@ -42,7 +42,8 @@ A call in the old order stops with an error; it does not give a wrong graph.
 Run `script_demo_VGraph` in the repo, or the main demo of the library you use: the installer fetches the newest release.
 
 ### What may break
-- No result of a function already here changed. In a figure less than 720 pixels tall, a demo's plot is slightly shorter.
+- **A wrong `isConcave` is now an error.** Five functions take only 0, 1 or empty for it: `fcn_VGraph_clearAndBlockedPoints`, `fcn_VGraph_clearAndBlockedPointsGlobal`, `fcn_VGraph_addObstacle`, `fcn_VGraph_removeObstacle` and `fcn_VGraph_selfBlockedPoints`. Before, any other number turned concave mode on without a word. If you see this error, a figure number is probably one position too early, as in `fcn_VGraph_clearAndBlockedPoints(polytopes, start, finish, -1)`. Write `..., finish, [], -1)` instead. A figure number of 1 in that place still counts as `isConcave` = 1: the function cannot tell the two apart.
+- Apart from this error, no result of a function already here changed. In a figure less than 720 pixels tall, a demo's plot is slightly shorter.
 - **Corner numbers, from the MapGen library.** Its releases since MapGenClass_v2026_12_25 turn a clockwise list of corners around in all fields. If your code lists an obstacle clockwise and picks its corners by number, those numbers now mean other corners. List corners counter-clockwise.
 
 ### Good to know
@@ -50,7 +51,7 @@ Run `script_demo_VGraph` in the repo, or the main demo of the library you use: t
 - An obstacle that turns or changes its shape has bent walls. Two triangles per wall are then only close to it, and so is the answer.
 
 ### Tested
-All 21 test scripts (439 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
+All 21 test scripts (444 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
 
 ## VGraph_v2026_12_24b
 

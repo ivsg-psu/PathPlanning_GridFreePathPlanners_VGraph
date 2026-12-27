@@ -593,6 +593,8 @@ determines the points blocked by the obstacle containing testPointData
 %   isConcave: set a 1 for an obstacle with a notch: corners seen across the
 %       notch are then not blocked. To give it, give figNum after it too. A
 %       call with figNum right after the required inputs still works.
+%       Any value but 0, 1 or empty stops with an error, also when
+%       figNum is -1: it is probably a figNum given one position too early
 %
 %   figNum: a figure number to plot results. If set to -1, skips any
 %       input checking or debugging, no figures will be generated, and sets
@@ -749,6 +751,8 @@ The function fcn_VGraph_clearAndBlockedPoints is the core function for this repo
 %       wrong incorrectly may result in suboptimal paths but not
 %       collisions). For what this flag does, see the demo
 %       script_demo_VGraph_concaveObstacle
+%       Any value but 0, 1 or empty stops with an error, also when
+%       figNum is -1: it is probably a figNum given one position too early
 %
 %   figNum: a figure number to plot results. If set to -1, skips any
 %       input checking or debugging, no figures will be generated, and sets
@@ -877,6 +881,8 @@ rather than local intersection truth tables.
 %         which is more conservative (i.e. setting the flag wrong incorrectly may result in
 %         suboptimal paths but not collisions). For what this flag does, see the demo
 %         script_demo_VGraph_concaveObstacle
+%         Any value but 0, 1 or empty stops with an error, also when
+%         figNum is -1: it is probably a figNum given one position too early
 %
 %      figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -953,6 +959,8 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 %     isConcave: set a 1 if the graph was made with isConcave = 1, for
 %         obstacles with a notch. To give it, give figNum after it too. A
 %         call with figNum right after the required inputs still works.
+%         Any value but 0, 1 or empty stops with an error, also when
+%         figNum is -1: it is probably a figNum given one position too early
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -1035,6 +1043,8 @@ See the demo script_demo_VGraph_addObstacle for what changes in the graph.
 %     isConcave: set a 1 if the graph was made with isConcave = 1, for
 %         obstacles with a notch. To give it, give figNum after it too. A
 %         call with figNum right after the required inputs still works.
+%         Any value but 0, 1 or empty stops with an error, also when
+%         figNum is -1: it is probably a figNum given one position too early
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets

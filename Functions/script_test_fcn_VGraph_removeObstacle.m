@@ -60,6 +60,9 @@
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added cases:
 %   % removing on a map with a notch (BUG 90008), both ways to call, random maps
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Test of a wrong isConcave
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -701,6 +704,51 @@ for ith_map = 1:10
 end
 rng(oldRandomState);
 assert(isequal(numDifferent, 0));
+
+%% TEST case: an isConcave other than 0, 1 or empty gives an error
+figNum = 20931;
+fprintf(1,'Figure: %.0f: TEST case, a wrong isConcave\n',figNum);
+
+clear polytopes polytopeToAdd
+polytopes(1).vertices = [0 0; 2 0; 2 2; 0 2; 0 0];
+polytopes(2).vertices = [4 0; 6 0; 6 2; 4 2; 4 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+[pointsWithData, startPointData, finishPointData] = ...
+    fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [-2 1], [8 1], -1);
+vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, ([]), (-1));
+
+calls = {...
+    @(value) fcn_VGraph_removeObstacle(vGraph, pointsWithData, startPointData, finishPointData, polytopes, 2, (value), ([])), ...
+    @(value) fcn_VGraph_removeObstacle(vGraph, pointsWithData, startPointData, finishPointData, polytopes, 2, (value), (-1))};
+
+% For automatic testing only: the check also works with input checks turned
+% off, so turn them off, and put the setting back afterward
+oldCheckFlag = getenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS');
+oldDebugFlag = getenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG');
+errorIDs = {};
+for checkInputs = {'1', '0'}
+    setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',checkInputs{1});
+    setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG','0');
+    for ith_call = 1:length(calls)
+        for badValue = {-1, 2, 0.5, NaN, [1 1], 'text', {1}}
+            thisID = '(no error)';
+            try
+                calls{ith_call}(badValue{1});
+            catch ME
+                thisID = ME.identifier;
+            end
+            errorIDs{end+1} = thisID; %#ok<SAGROW>
+        end
+
+        % These are allowed, and give no error
+        for goodValue = {[], 0, 1, false, true}
+            calls{ith_call}(goodValue{1});
+        end
+    end
+end
+setenv('MATLABFLAG_VGRAPH_FLAG_CHECK_INPUTS',oldCheckFlag);
+setenv('MATLABFLAG_VGRAPH_FLAG_DO_DEBUG',oldDebugFlag);
+assert(all(strcmp(errorIDs, 'VGraph:removeObstacle:badIsConcave')));
 
 %% Fail conditions
 if 1==0

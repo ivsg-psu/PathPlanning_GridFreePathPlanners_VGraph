@@ -55,6 +55,8 @@ function [vGraph, visibilityDetailsEachFromPoint] = ...
 %         which is more conservative (i.e. setting the flag wrong incorrectly may result in
 %         suboptimal paths but not collisions). For what this flag does, see the demo
 %         script_demo_VGraph_concaveObstacle
+%         Any value but 0, 1 or empty stops with an error, also when
+%         figNum is -1: it is probably a figNum given one position too early
 %
 %      figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -129,6 +131,10 @@ function [vGraph, visibilityDetailsEachFromPoint] = ...
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - The check for lines inside an obstacle moved into
 %   % fcn_VGraph_clearAndBlockedPoints. The graphs are the same
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - An isConcave other than 0, 1 or empty gives an error. Before, any other
+%   % number turned concave mode on
 
 % TO-DO:
 % 
@@ -141,7 +147,6 @@ function [vGraph, visibilityDetailsEachFromPoint] = ...
 %   % need the reverse mappping of points to polytopes
 %   % then each point is only represented once
 %   % visibility graph can then be reduced
-% - fix isConcave flag input checking
 
 %% Debugging and Input checks
 % Check if flag_max_speed set. This occurs if the figNum variable input
@@ -202,6 +207,12 @@ isConcave = 0; % Default is 0
 if 4 <= nargin
     temp = varargin{1};
     if ~isempty(temp)
+        % This check is always on. A figNum given one position too early,
+        % such as -1, would otherwise turn concave mode on without a word
+        if ~isequal(temp,0) && ~isequal(temp,1)
+            error('VGraph:clearAndBlockedPointsGlobal:badIsConcave', ...
+                'isConcave must be 0, 1 or empty. If this value was meant as figNum, it is one position too early: give isConcave before it, such as ([]), (-1).');
+        end
         isConcave = temp;
     end
 end

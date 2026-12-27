@@ -49,6 +49,8 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 %         used. To give it, give figNum after it too. A call with figNum
 %         right after the required inputs, as before this input existed,
 %         still works.
+%         Any value but 0, 1 or empty stops with an error, also when
+%         figNum is -1: it is probably a figNum given one position too early
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %         input checking or debugging, no figures will be generated, and sets
@@ -154,6 +156,10 @@ vGraph, pointsWithData, startPointData, finishPointData, polytopes, indexOfPolyt
 % - Faster: checks only the lines that the removed obstacle could have
 %   % blocked, and all lines from one point in one call
 % - Removing the only obstacle works
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - An isConcave other than 0, 1 or empty gives an error. Before, any other
+%   % number turned concave mode on
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -222,6 +228,12 @@ isConcave = 0; % Default is convex mode
 if 8 == nargin
     temp = varargin{1};
     if ~isempty(temp)
+        % This check is always on. A figNum given one position too early,
+        % such as -1, would otherwise turn concave mode on without a word
+        if ~isequal(temp,0) && ~isequal(temp,1)
+            error('VGraph:removeObstacle:badIsConcave', ...
+                'isConcave must be 0, 1 or empty. If this value was meant as figNum, it is one position too early: give isConcave before it, such as ([]), (-1).');
+        end
         isConcave = temp;
     end
 end

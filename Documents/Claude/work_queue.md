@@ -1,5 +1,5 @@
-# Work queue: VGraph   (updated 2026-12-26)
-Next IDs: Q039 · S001 · W039 · D028 · T004 · B007 · L004 · R001
+# Work queue: VGraph   (updated 2026-12-27)
+Next IDs: Q041 · S001 · W039 · D029 · T004 · B007 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -17,21 +17,20 @@ Next IDs: Q039 · S001 · W039 · D028 · T004 · B007 · L004 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: the release VGraph_v2026_12_26 (written 2026-12-26 23:43, just before the merge)*
+*As of: the release VGraph_v2026_12_26 (written 2026-12-27 00:28, just before the merge)*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
 **#1 Ideas that wait in the code's to-do lists** · G1 · Someday · next by Sean
 *Collected on 2026-12-26, when Sean asked for every open item. Each changes names, inputs or speed, so none is in the release VGraph_v2026_12_26.*
 - W036 Names and inputs: group the functions by kind (plot, cost, visibility, modify, support), and give `fcn_VGraph_calculatePointsOnLines` and `fcn_VGraph_clearAndBlockedPoints` one [X Y] matrix in place of separate X and Y. Sean chose on 2026-12-24 to leave these as ideas (Q032 A, D017). Breaks callers in BoundedAStar and Greedy.
-- W037 Refuse an `isConcave` other than 0, 1 or empty. A -1 meant as `figNum` turns concave mode on without a word; BoundedAStar had that mistake once (REQ_VGraph_W024). Can stop a caller that has it unnoticed.
 - W038 Speed and robustness: Lee's algorithm for large maps, and the Path library's way to find crossings in `fcn_VGraph_clearAndBlockedPoints`.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- (none: Q036 to Q038 are answered, D024)
+- (none)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -51,6 +50,7 @@ Next IDs: Q039 · S001 · W039 · D028 · T004 · B007 · L004 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-27 W037 Five functions stop with an error when `isConcave` is not 0, 1 or empty, which catches a `figNum` given one position too early: closed by the release VGraph_v2026_12_26. TEST case 20931 in their five test scripts; without the check, all five cases fail.
 - 2026-12-26 W031 The three 3D visibility functions of REQ_BoundedAStar_W030 are here, with tests, five faults corrected, and demo 13: closed by the release VGraph_v2026_12_26. The receipt to BoundedAStar names the release and the new names.
 - 2026-12-26 T003b Sean looked at panels 8 to 13 of demo 13 (23:35): "It looks good, and nice use of different cost valuations to show that each generates a different path, yet still using essentially the same visibility graph and path-planning tool." The line on A* on panel 13 is replaced, as Sean asked, by "Same graph, same planner: each cost gives a different path."
 - 2026-12-26 W035 Small leftovers, found when Sean asked for every open item: solid lines in the plots of `fcn_VGraph_findEdgeWeights` and `fcn_VGraph_generateDilationRobustnessMatrix`; no unit on the plots of five functions, where PlotRoad and MapGen had put one back (D008); fast mode tests for the two functions that had none, and an answer to check in a test case that had none; to-dos that were done long ago are out; 14 README pictures redrawn.

@@ -1,7 +1,7 @@
 %% script_demo_VGraph_lookAhead
 % Demo: judge each move by what is left to go: once by the straight
-% line to the finish, once by the real route. See how the guess can send a
-% planner the wrong way.
+% line to the finish, once by the real route. See how the straight
+% line, only a lower bound, can send a planner the wrong way.
 %
 % How to run: first run script_demo_VGraph from the repo root (it installs
 % the libraries and puts this repo's folders on the path), then either
@@ -28,6 +28,9 @@
 %
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script, in the style of the Templates repo's demos
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Says "straight line" and "a lower bound" where it said "guess"
 
 % TO-DO:
 %
@@ -79,11 +82,11 @@ isConcave = [];
 vGraph = fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave), (-1));
 
 % The function this demo shows, with the two costs that look ahead
-costByGuess = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement plus distance from finish'), (-1));
+costByStraight = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement plus distance from finish'), (-1));
 costByRoute = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement plus route to finish'), (-1));
 
 % The moves from the start, and the route that is left after each of them
-nextIDs = find(isfinite(costByGuess(startID,:)));
+nextIDs = find(isfinite(costByStraight(startID,:)));
 costOfMoving = fcn_VGraph_costCalculate(vGraph, pointsWithData, ('movement distance'), (-1));
 edgeWeights = costOfMoving;
 edgeWeights(isinf(edgeWeights)) = 0; % digraph reads 0 as "no edge"
@@ -93,9 +96,9 @@ for ith_next = 1:length(nextIDs)
 end
 
 % What a greedy planner does with each cost
-[guessPath, guessLength] = fcn_INTERNAL_walkGreedy(costByGuess, costOfMoving, startID);
+[straightPath, straightLength] = fcn_INTERNAL_walkGreedy(costByStraight, costOfMoving, startID);
 [routePath, routeLength] = fcn_INTERNAL_walkGreedy(costByRoute, costOfMoving, startID);
-numMoves = max(length(guessPath), length(routePath)) - 1;
+numMoves = max(length(straightPath), length(routePath)) - 1;
 
 % What the drawing function needs, in one structure
 sceneData.Polytopes = polytopes;
@@ -103,16 +106,16 @@ sceneData.PointsWithData = pointsWithData;
 sceneData.VGraph = vGraph;
 sceneData.StartID = startID;
 sceneData.NextIDs = nextIDs;
-sceneData.CostLists = {costByGuess(startID,nextIDs), costByRoute(startID,nextIDs)};
+sceneData.CostLists = {costByStraight(startID,nextIDs), costByRoute(startID,nextIDs)};
 sceneData.RoutesLeft = routesLeft;
-sceneData.Paths = {guessPath, routePath};
+sceneData.Paths = {straightPath, routePath};
 
 %% The panels: one per step of the story
 % Each panel's drawing function draws the whole scene up to that panel
 % (its "stage"), from scratch, so any panel can be shown again.
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 closingLine = ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.'];
-[~, bestByGuess] = min(sceneData.CostLists{1});
+[~, bestByStraight] = min(sceneData.CostLists{1});
 [~, bestByRoute] = min(sceneData.CostLists{2});
 panels = [ ...
     fcn_INTERNAL_makePanel({'Panel 1 (goal): a greedy planner always makes the move that looks cheapest. What should "cheapest" count?'}, ...
@@ -120,12 +123,12 @@ panels = [ ...
     fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): from the start, the planner can move to %.0f corners. The second wall can be passed only at its ends.', length(nextIDs))}, ...
     1, secondsPerStep, drawStage(2)); ...
     fcn_INTERNAL_makePanel({'Panel 3: ''movement plus distance from finish'': the move, plus the straight line that is left'; ...
-    sprintf('Corner %.0f looks best, but walls block its straight line.', nextIDs(bestByGuess))}, 1, 2*secondsPerStep, drawStage(3)); ...
+    sprintf('Corner %.0f looks best, but walls block its straight line.', nextIDs(bestByStraight))}, 1, 2*secondsPerStep, drawStage(3)); ...
     fcn_INTERNAL_makePanel({'Panel 4: ''movement plus route to finish'': the move, plus the shortest route that is left'; ...
     sprintf('Now corner %.0f is best.', nextIDs(bestByRoute))}, 1, 2*secondsPerStep, drawStage(4)); ...
     fcn_INTERNAL_makePanel({'Panel 5: the greedy planner at work with each cost, move by move'}, numMoves, secondsPerStep, drawStage(5)); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 6 (summary): the straight-line guess leads to a path %.2f long, the real route to the shortest one, %.2f.', guessLength, routeLength); ...
-    'Notice: the guess is quick to compute. The real route takes Dijkstra''s algorithm first, so the planner has little left to do.'; ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 6 (summary): the straight line leads to a path %.2f long, the real route to the shortest one, %.2f.', straightLength, routeLength); ...
+    'Notice: the straight line is a quick lower bound on the distance left. The real route takes Dijkstra''s algorithm first.'; ...
     closingLine}, 1, secondsPerStep, drawStage(6))];
 
 %% Play the panels
@@ -180,7 +183,7 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 stepLines = {};
 pointsWithData = sceneData.PointsWithData;
 finishXY = pointsWithData(end,1:2);
-guessColor = [0.85 0.33 0.1];
+straightColor = [0.85 0.33 0.1];
 routeColor = [0 0.3 0.9];
 fcn_INTERNAL_setAxes(demoAxes, [-3.5 11.5 -4 8.5]);
 fcn_INTERNAL_drawObstacles(demoAxes, sceneData.Polytopes, [0.6 0.7 0.9], 'Obstacles');
@@ -198,7 +201,7 @@ if 3 == stage || 4 == stage
     for ith_next = 1:length(sceneData.NextIDs)
         if 3 == stage
             leftXY = [pointsWithData(sceneData.NextIDs(ith_next),1:2); finishXY];
-            lineColor = guessColor;
+            lineColor = straightColor;
             lineName = 'Straight on to the finish';
         else
             leftXY = pointsWithData(sceneData.RoutesLeft{ith_next},1:2);
@@ -211,8 +214,8 @@ if 3 == stage || 4 == stage
         end
     end
 elseif stage >= 5
-    pathNames = {'By the straight-line guess', 'By the real route'};
-    pathColors = {guessColor, routeColor};
+    pathNames = {'By the straight line', 'By the real route'};
+    pathColors = {straightColor, routeColor};
     lineWidths = [6 3]; % the paths share a part, so one is drawn inside the other
     lengthsSoFar = zeros(1,2);
     for ith_path = 1:2
@@ -226,7 +229,7 @@ elseif stage >= 5
             'DisplayName', pathNames{ith_path});
     end
     if 5 == stage
-        stepLines = {sprintf('After move %.0f: %.2f so far by the guess, %.2f by the real route', stepIndex, lengthsSoFar)};
+        stepLines = {sprintf('After move %.0f: %.2f so far by the straight line, %.2f by the real route', stepIndex, lengthsSoFar)};
     end
 end
 if stage >= 2

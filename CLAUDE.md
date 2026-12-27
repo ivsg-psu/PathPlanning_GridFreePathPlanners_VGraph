@@ -27,7 +27,7 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-26, 437 of 437 cases; parts 1, 5, 7 and 8 go online).
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; parts 1, 5, 7 and 8 go online).
 - Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Before a release, test with the libraries of a fresh install, not with older copies: `dependencies.json` names no versions, so users get the newest. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
@@ -91,7 +91,7 @@ Running (checked 2026-12-23: neither the demos nor the tests change a tracked fi
 
 Reading the code:
 - Known answers are in the BUG cases and in the TEST cases from 20911 on; most older cases check only types and sizes.
-- `isConcave`: any nonzero value turns concave mode on, not only 1. In `fcn_VGraph_clearAndBlockedPoints` and its global version, a -1 meant as `figNum` does so when `isConcave` is left out: give both, `([]), (-1)`.
+- `isConcave` must be 0, 1 or empty; anything else stops with an error, also when `figNum` is -1 (D028). In `fcn_VGraph_clearAndBlockedPoints` and its global version, a figure number of 1 without `isConcave` before it still counts as `isConcave` = 1: give both, `([]), (1)`.
 - `fcn_VGraph_addObstacle`, `fcn_VGraph_removeObstacle` and `fcn_VGraph_selfBlockedPoints` take `(isConcave), (figNum)` or, in the older way to call, `(figNum)` alone: a single option is always `figNum`. Give `isConcave` = 1 if the graph was made with it.
 - A point's obstacle ID is the index of its polytope; `fcn_VGraph_selfBlockedPoints` relies on it, and a removal renumbers the IDs (W011).
 - `fcn_VGraph_addObstacle` gives an added obstacle's last vertex begin/end code 1, as its header says, where the table builder gives 2. No function here was found to depend on the difference.
