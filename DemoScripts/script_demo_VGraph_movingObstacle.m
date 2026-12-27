@@ -5,6 +5,9 @@
 % Last, one search of the graph finds the cheapest trip and the best time to
 % arrive, by joining all goal points to one virtual point.
 %
+% This example is in meters and seconds: a person walks past a cart that moves.
+% The functions themselves use whatever units a map has.
+%
 % How to run: first run script_demo_VGraph from the repo root (it installs
 % the libraries and puts this repo's folders on the path), then either
 % choose this demo from its menu, or type:
@@ -32,6 +35,7 @@
 % - First write of the script, in the style of the Templates repo's demos
 % - Added panels 8 to 13: the best time to arrive, by one search to a virtual
 %   % goal point (Sean Brennan's idea, 2026-12-26)
+% - Every axis and every number names its unit
 
 % TO-DO:
 %
@@ -69,8 +73,8 @@ else
 end
 
 %% The work: every result the panels show, computed first
-% The obstacle: a box that moves 4 to the right from time 0 to time 10. One row
-% per corner and time: [x y t corner]
+% The obstacle: a box that moves 4 m to the right from 0 s to 10 s. One row per
+% corner and time: [x y t corner], in m and s
 lastTime = 10;
 movement = [4 0];
 boxCorners = [2 2; 5 2; 5 3.5; 2 3.5];
@@ -92,8 +96,8 @@ for thisTime = 0:2:lastTime
 end
 start  = [4.5 0.5 0];
 finish = [repmat([4.5 5.5],4,1) (4:2:lastTime)'];
-speedLimit = 1.2; % distance per time
-pricePerTime = 0.3; % for the third cost of panel 12: what one unit of time costs, as a distance
+speedLimit = 1.2; % in m/s
+pricePerTime = 0.3; % in m per s, for the third cost of panel 12: one second costs as much as 0.3 m of way
 
 % The function this demo shows
 vGraph = fcn_VGraph_3dGraphGlobal(verts, start, finish, allSurfels, speedLimit, timeSpacePolytopes, FigNum=-1);
@@ -173,7 +177,7 @@ closingLine = ['Press the ' char(215) ' button (or q) to end the demo; the arrow
 panels = [ ...
     fcn_INTERNAL_makePanel({'Panel 1 (goal): which points can be reached from the start, while the box moves?'}, ...
     1, secondsPerStep, drawStage(1)); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): the box moves to the right, from time 0 to time %.0f. The speed limit is %.1f.', lastTime, speedLimit)}, ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): the box moves %.0f m to the right, from 0 s to %.0f s. The speed limit is %.1f m/s.', movement(1), lastTime, speedLimit)}, ...
     lastTime+1, secondsPerMove, drawStage(2)); ...
     fcn_INTERNAL_makePanel({'Panel 3: the same with time as the third axis, upward. The moving box is a slanted solid that stands still.'; ...
     'The finish is a column of points: it can be reached at several times.'}, 1, 2*secondsPerStep, drawStage(3)); ...
@@ -192,14 +196,14 @@ panels = [ ...
     fcn_INTERNAL_makePanel({'Panel 9 (the trick): add one virtual point, and link every goal point to it at a cost of 0.'; ...
     'Every way to the virtual point passes a goal point, and the last link adds nothing. So ONE search finds the best goal point.'}, ...
     1, 3*secondsPerStep, drawStage(9)); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 10: cost = distance. One search finds the shortest trip, %.2f long. It arrives at time %.0f.', tripLengths(1), arrivalTimes(1)); ...
-    'Beside each goal point: the lowest cost to get there, from a separate search. The one search finds the lowest of them.'}, ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 10: cost = distance. One search finds the shortest trip, %.2f m long. It arrives at %.0f s.', tripLengths(1), arrivalTimes(1)); ...
+    'Above each goal point: the lowest cost to get there, from a separate search. The one search finds the lowest of them.'}, ...
     1, 3*secondsPerStep, drawStage(10)); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 11: cost = time. The same search finds the earliest arrival, at time %.0f.', arrivalTimes(2)); ...
-    sprintf('That trip is %.2f long, and the shortest one was %.2f.', tripLengths(2), tripLengths(1))}, 1, 3*secondsPerStep, drawStage(11)); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 12: cost = distance + %.1f x time. Now it is best to arrive at time %.0f.', pricePerTime, arrivalTimes(3)); ...
-    sprintf('That trip is %.2f long. The best time need not be the first or the last: the search picks it.', tripLengths(3))}, 1, 3*secondsPerStep, drawStage(12)); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 13 (summary): one graph, one virtual point, and one search per cost: arrive at time %.0f, %.0f or %.0f.', arrivalTimes); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 11: cost = time. The same search finds the earliest arrival, at %.0f s.', arrivalTimes(2)); ...
+    sprintf('That trip is %.2f m long, and the shortest one was %.2f m.', tripLengths(2), tripLengths(1))}, 1, 3*secondsPerStep, drawStage(11)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 12: cost = both: each second counts as much as %.1f m of way, so this cost is in m. Now it is best to arrive at %.0f s.', pricePerTime, arrivalTimes(3)); ...
+    sprintf('That trip is %.2f m long. The best time need not be the first or the last: the search picks it.', tripLengths(3))}, 1, 3*secondsPerStep, drawStage(12)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 13 (summary): one graph, one virtual point, and one search per cost: arrive at %.0f s, %.0f s or %.0f s.', arrivalTimes); ...
     'Notice: this works for any set of goals, such as times, parking places or chargers. The virtual point is nowhere on the map.'; ...
     'So an A* planner must guess the way to the nearest goal point, or use 0.'; ...
     closingLine}, 1, secondsPerStep, drawStage(13))];
@@ -263,9 +267,9 @@ view(demoAxes, [-35 20]);
 xlim(demoAxes, [0 10]);
 ylim(demoAxes, [0 6]);
 zlim(demoAxes, [0 sceneData.LastTime]);
-xlabel(demoAxes, 'x');
-ylabel(demoAxes, 'y');
-zlabel(demoAxes, 'time');
+xlabel(demoAxes, 'x (m)');
+ylabel(demoAxes, 'y (m)');
+zlabel(demoAxes, 'time (s)');
 surfels = sceneData.AllSurfels;
 patch(demoAxes, 'XData', surfels(:,[1 4 7])', 'YData', surfels(:,[2 5 8])', 'ZData', surfels(:,[3 6 9])', ...
     'FaceColor', [0.6 0.7 0.9], 'FaceAlpha', 0.5, 'EdgeColor', 'none', 'DisplayName', 'The box over time');
@@ -309,13 +313,14 @@ function fcn_INTERNAL_drawArrivals(demoAxes, sceneData, stage)
 % (stages 10 to 12) or for each of the three (stage 13)
 points = sceneData.AllPoints;
 goals = points(sceneData.FinishIDs,1:3);
+costUnits = {'m', 's', 'm'};
 virtualPoint = sceneData.VirtualPoint;
 set(demoAxes, 'SortMethod', 'childorder'); % what is drawn last is on top, so the costs stay readable
 isZeroLink = false(size(goals,1)+1); % the goal points, then the virtual point
 isZeroLink(1:end-1,end) = true;
 fcn_INTERNAL_drawEdges(demoAxes, isZeroLink, [goals; virtualPoint], [0.5 0.5 0.5], 1.5, 'Links of cost 0');
 tripColors = {[0 0.3 0.9], [0.85 0.33 0.1], [0.5 0 0.6]};
-tripNames = {'Cost: distance', 'Cost: time', 'Cost: both'};
+tripNames = {'Cost: distance', 'Cost: time', 'Cost: both'}; % one name per unit in costUnits
 if stage <= 12
     shownCosts = stage-9;
 else
@@ -329,7 +334,7 @@ end
 if isscalar(shownCosts) && shownCosts >= 1
     goalCosts = sceneData.CostPerGoal(shownCosts,:);
     for ith_goal = 1:length(goalCosts)
-        costText = sprintf('%.2f', goalCosts(ith_goal));
+        costText = sprintf('%.2f %s', goalCosts(ith_goal), costUnits{shownCosts});
         textWeight = 'normal';
         if isinf(goalCosts(ith_goal))
             costText = 'too early';
@@ -337,8 +342,8 @@ if isscalar(shownCosts) && shownCosts >= 1
             costText = [costText ' (lowest)']; %#ok<AGROW>
             textWeight = 'bold';
         end
-        text(demoAxes, goals(ith_goal,1)+0.35, goals(ith_goal,2), goals(ith_goal,3), costText, ...
-            'FontWeight', textWeight, 'BackgroundColor', 'w', 'Margin', 1);
+        text(demoAxes, goals(ith_goal,1), goals(ith_goal,2), goals(ith_goal,3)+0.25, costText, ...
+            'FontWeight', textWeight, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom');
     end
 end
 plot3(demoAxes, virtualPoint(1), virtualPoint(2), virtualPoint(3), 'p', 'MarkerSize', 16, ...
@@ -354,8 +359,8 @@ grid(demoAxes, 'on');
 axis(demoAxes, 'equal');
 xlim(demoAxes, [0 10]);
 ylim(demoAxes, [0 6]);
-xlabel(demoAxes, 'x');
-ylabel(demoAxes, 'y');
+xlabel(demoAxes, 'x (m)');
+ylabel(demoAxes, 'y (m)');
 patch(demoAxes, 'XData', cornersNow(:,1), 'YData', cornersNow(:,2), 'FaceColor', [0.6 0.7 0.9], 'FaceAlpha', 0.5, ...
     'EdgeColor', [0.3 0.3 0.3], 'LineWidth', 1.5, 'DisplayName', 'The box');
 startXY  = sceneData.AllPoints(sceneData.StartID,1:2);
@@ -364,7 +369,7 @@ plot(demoAxes, startXY(1), startXY(2), 'o', 'MarkerSize', 10, 'MarkerFaceColor',
 plot(demoAxes, finishXY(1), finishXY(2), 's', 'MarkerSize', 10, 'MarkerFaceColor', [0.8 0 0], 'MarkerEdgeColor', 'k', 'DisplayName', 'Finish');
 stepLines = {};
 if 2 == stage
-    stepLines = {sprintf('Time %.0f', thisTime)};
+    stepLines = {sprintf('Time: %.0f s', thisTime)};
 end
 legend(demoAxes);
 end % Ends fcn_INTERNAL_drawMap

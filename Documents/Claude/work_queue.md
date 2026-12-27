@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-26)
-Next IDs: Q039 · S001 · W035 · D026 · T004 · B007 · L004 · R001
+Next IDs: Q039 · S001 · W035 · D027 · T004 · B007 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -32,7 +32,7 @@ Next IDs: Q039 · S001 · W035 · D026 · T004 · B007 · L004 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T003b** Look at the new panels 8 to 13 of demo 13: the best time to arrive, with a virtual goal point (W034). Run `script_demo_VGraph`, choose 13, and press the right arrow key to panel 8. Do panels 8 and 9 explain the idea, and are the three trips and the costs beside the goal points easy to read? Code has checked the numbers; only a person can judge the look.
+- **T003b** Look at the new panels 8 to 13 of demo 13: the best time to arrive, with a virtual goal point (W034). Run `script_demo_VGraph`, choose 13, and press the right arrow key to panel 8. Do panels 8 and 9 explain the idea, and are the three trips and the costs above the goal points easy to read? Code has checked the numbers; only a person can judge the look.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*

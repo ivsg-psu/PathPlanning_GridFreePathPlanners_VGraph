@@ -18,7 +18,7 @@ demoStartPanel = 8; script_demo_VGraph_movingObstacle
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 13 | The goal: a start, a finish, and a box between them | |
-| 2 of 13 (11 steps) | The setup: the box moves to the right, from time 0 to time 10 | |
+| 2 of 13 (11 steps) | The setup: the box moves 4 m to the right, from 0 s to 10 s | The speed limit is 1.2 m/s, about that of a person walking |
 | 3 of 13 | The same with time as the third axis, upward | The moving box is a slanted solid that stands still |
 | 4 of 13 | What the start can reach | Of 28 points, 7 are too far for the time there is, or not later. The box hides 11 more |
 | 5 of 13 | The same for every point: the visibility graph | 224 edges, all upward in time |
@@ -26,10 +26,12 @@ demoStartPanel = 8; script_demo_VGraph_movingObstacle
 | 7 of 13 | The graph so far | The graph is not symmetric |
 | 8 of 13 | The next question: when is it best to arrive? | The finish is one place at several times: a column of goal points |
 | 9 of 13 | One virtual point, linked to every goal point at a cost of 0 | Every way to it passes a goal point |
-| 10 of 13 | Cost = distance: the shortest trip | 5.00 long. It lets the box pass, and arrives at time 10 |
-| 11 of 13 | Cost = time: the earliest arrival | It goes around the box, 6.16 long, and arrives at time 6 |
-| 12 of 13 | Cost = distance + 0.3 x time | Best is time 8: not the first time, and not the last |
+| 10 of 13 | Cost = distance: the shortest trip | 5.00 m long. It lets the box pass, and arrives at 10 s |
+| 11 of 13 | Cost = time: the earliest arrival | It goes around the box, 6.16 m long, and arrives at 6 s |
+| 12 of 13 | Cost = both: each second counts as much as 0.3 m of way | Best is 8 s: not the first time, and not the last |
 | 13 of 13 | The summary: the three trips | One search for each cost |
+
+This example is in meters and seconds. The functions use whatever units a map has, as long as they are the same everywhere.
 
 ## The idea
 
@@ -68,13 +70,15 @@ linksWithVirtual = digraph([fromID; goalIDs], [toID; repmat(virtualID,numGoals,1
 arrivalID = tripIDs(end-1);
 ```
 
-| Lowest cost to arrive at time | 4 | 6 | 8 | 10 |
+| Lowest cost to arrive at | 4 s | 6 s | 8 s | 10 s |
 |---|---|---|---|---|
-| distance | too early | 6.16 | 5.36 | **5.00** |
-| time | too early | **6.00** | 8.00 | 10.00 |
-| distance + 0.3 x time | too early | 7.96 | **7.76** | 8.00 |
+| distance | too early | 6.16 m | 5.36 m | **5.00 m** |
+| time | too early | **6.00 s** | 8.00 s | 10.00 s |
+| both: distance + 0.3 m/s x time | too early | 7.96 m | **7.76 m** | 8.00 m |
 
-The demo also does the separate searches, for the numbers beside the goal points, and stops with an error if the two ways do not agree.
+Meters and seconds cannot be added. The factor 0.3 m/s turns time into distance: it says that one second is worth 0.3 m of way.
+
+The demo also does the separate searches, for the numbers above the goal points, and stops with an error if the two ways do not agree.
 
 **It works for any set of goals,** not only for times: the nearest of several parking places, or the best of several chargers. If some goals are better than others, give their links a cost instead of 0.
 
@@ -88,9 +92,9 @@ The demo also does the separate searches, for the numbers beside the goal points
 
 ## Try this
 
-- Let the box stand still: `movement = [0 0];`. The solid is then upright, and all three costs pick time 6.
-- Lower the speed limit: `speedLimit = 0.6;`. No trip can then reach the finish by time 10, and the demo says so.
-- Make time dearer: `pricePerTime = 0.5;`. The third trip then arrives at time 6. With `pricePerTime = 0.1;` it arrives at time 10.
+- Let the box stand still: `movement = [0 0];`. The solid is then upright, and all three costs pick 6 s.
+- Lower the speed limit: `speedLimit = 0.6;`. No trip can then reach the finish by 10 s, and the demo says so.
+- Make time dearer: `pricePerTime = 0.5;`. The third trip then arrives at 6 s. With `pricePerTime = 0.1;` it arrives at 10 s.
 
 ## Where it is tested
 

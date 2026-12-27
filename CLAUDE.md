@@ -43,7 +43,7 @@ Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the 
 - Coding of the 5-column points table: `fcn_VGraph_polytopesGenerateAllPtsTable`; several scripts still build the table by hand with an older coding (Glossary). (from its lines 261-298)
 
 ## Conventions for this repo
-- Units: any one unit of length per map; plot labels name none (Sean Brennan, D008).
+- Units: any one unit of length per map; plot labels name none (Sean Brennan, D008). Demo 13 is the exception: it mixes distance, time and speed, so it names m and s everywhere (D026).
 - Input checks: MATLAB's own functions, each error with its own ID, `VGraph:<function>:<what>`; never `fcn_DebugTools_checkInputsToFunctions` (D008).
 - Demos draw solid lines only, told apart by color and width, never dotted or dashed (Sean Brennan, D019).
 - Tests write only into `tempdir`, and find data by name through the path (D008).
