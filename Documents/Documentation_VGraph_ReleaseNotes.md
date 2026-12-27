@@ -12,6 +12,7 @@ Visibility graphs for maps whose obstacles move. Three functions come here from 
 - **The check behind both.** `fcn_VGraph_3dEdgesThroughObstacles` tells which straight lines go through an obstacle.
 - **Demo 13** shows them: a box moves between a start and a finish.
 - **Outside code.** `TriangleRayIntersection`, by Jaroslaw Tuszynski, comes with these functions, in its own folder with its own BSD license.
+- **Demos in small windows.** From the lab's template v1.10: a plot's title no longer touches the text above it, and color bars no longer shrink the plot.
 
 ### Fixed, compared with BoundedAStar's versions
 - **Maps with small numbers.** The old functions missed surfaces when coordinates were small, for example a map in kilometers instead of meters. Lines through an obstacle were then in the graph. In a test, this began with a map 2 units wide.
@@ -38,7 +39,7 @@ Nothing in this library: no existing function changed.
 - An obstacle that turns or changes its shape has bent walls. Two triangles per wall are then only close to it, and so is the answer.
 
 ### Tested
-The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
+All 21 test scripts (435 cases) and all thirteen demos pass in MATLAB R2025b. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
 
 ## VGraph_v2026_12_24b
 

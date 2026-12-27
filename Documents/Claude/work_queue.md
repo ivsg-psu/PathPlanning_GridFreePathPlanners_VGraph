@@ -1,5 +1,5 @@
-# Work queue: VGraph   (updated 2026-12-24)
-Next IDs: Q036 · S001 · W031 · D021 · T003 · B003 · L003 · R001
+# Work queue: VGraph   (updated 2026-12-26)
+Next IDs: Q038 · S001 · W034 · D024 · T004 · B006 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -17,21 +17,23 @@ Next IDs: Q036 · S001 · W031 · D021 · T003 · B003 · L003 · R001
 - **RepoCensus**: the repo that keeps track of what the IVSG repos hold.
 
 ## Priorities
-*As of: 2026-12-24 15:13*
+*As of: 2026-12-26 22:20*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 *The order below is Claude's proposal.*
 
-**No open cards once this file is on `main`.** Until then, one step is left, and it is Sean's: merge `claude/2026-12-24-clean-before-merge`, then make the release VGraph_v2026_12_24b (W025, under Finished).
+**#1 Visibility graphs with moving obstacles** · G1 · Waiting · next by Sean
+- W031 The three 3D functions of REQ_BoundedAStar_W030 are here, tested, on branch `claude/2026-12-26-visibility-3d`. Left: T003, Q036 and Q037; then Sean's merge and the release VGraph_v2026_12_26; then Claude adds the Done line, with the release name and the final names, to `Requests\BoundedAStar\RCPT_VGraph_for_BoundedAStar_W030.md`.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- 
+- **Q036** The inputs of the moved 3D functions (W031, D022): may they stay as Claude built them? (A) Yes: the unused `dt` is gone, the obstacles are required, and the figure number is given as `FigNum=`. No call breaks, since the names are new here. (B) No: keep the old order of inputs, with an unused `dt`. BoundedAStar's calls then need only a new name, but the function carries an input that does nothing.
+- **Q037** A test install before the release (W031): may Claude download the lab's libraries once, from GitHub's ivsg-psu, into an empty scratch copy? (A) Yes: it shows that a new user can install this release, with the new setup block. (B) No: the release request then says "not tried". The last such test was on 2026-12-24, with the older block.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- 
+- **T003** Look at the new demo 13, a box that moves, with time as the third axis (W031). Run `script_demo_VGraph`, then choose 13. Is the story clear, and are the 3D pictures readable? Code has checked that it runs; only a person can judge the look.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -41,11 +43,17 @@ Next IDs: Q036 · S001 · W031 · D021 · T003 · B003 · L003 · R001
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L001 (Sean, 2026-12-24 02:47) "please add a rule to leave no uncommitted changes in a branch if it's being merged." → proposed layer: skill `git-workflow` §2 and §3 step 3, for all repos; in force here now (CLAUDE.md, Git). Why: MRG5 was posted while four files from the old main demo were still uncommitted, and Sean had to ask what to do with them.
 - L002 (Sean, 2026-12-24 14:02) "Generally, releases should be done when there's no known bugs and all demos and testing have passed." → proposed layer: skill `git-workflow` §3 step 8, for all repos; in force here now (CLAUDE.md, Git). Why: Claude asked for a release while two new demos had not been seen and a fresh install had not been tested.
+- L003 (Sean, 2026-12-26 21:58) "Please request read access for entire folder, NOT file at a time!" → proposed layer: skill `folder-access`, for all repos; in force here now (CLAUDE.md, Related repos). Why: Claude read BoundedAStar's files one by one, and each file asked Sean. Do: before the first read, ask once for each outside folder the task names.
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-26 W033 The repo follows template v1.10 (before: v1.7): setup block v1.8, installer copy, demo player with its test (D023).
+- 2026-12-26 B005 Fixed: `fcn_VGraph_3dEdgesThroughObstacles` called an edge free that left an obstacle by outlasting it, if the triangles hold its walls only. **Cause:** no surface was met there, so the edge was not cut. **Fix:** edges are also cut at each obstacle's first and last time. **Guard:** BUG case 90002 in its test script.
+- 2026-12-26 B004 Fixed: adding one point, a map of one point, and an empty speed limit stopped the 3D functions with an error. **Guard:** BUG cases 90003 in both graph test scripts.
+- 2026-12-26 B003 Fixed: on maps with small numbers, the 3D graphs held edges through obstacles. Confirmed first with the old functions: on the reference maps in smaller units, from 1 to 122 edges were wrong. **Cause:** `TriangleRayIntersection` has a fixed cutoff of 1e-5 on a volume, which depends on the unit. **Fix:** small pairs are scaled up by a power of 2 first; the outside code is unchanged. **Guard:** BUG cases 90002 (graph) and 90001 (edges).
+- 2026-12-26 W032 Answered REQ__Kit_W118: nothing here plans to take the two functions it names.
 - 2026-12-24 W030 Answered REQ_AStar_W013. AStar found B001 on its own, for obstacles that touch at a corner only; its case is now BUG case 90007. On 150 random maps of touching squares, 0 of 46,912 clear lines run through an obstacle, and both modes agree. The receipt says Taken; once the release is out, it needs its Done line with the release name.
 - 2026-12-24 B002 Fixed: a map without any obstacle, given as `[]`, stopped `fcn_VGraph_clearAndBlockedPoints` and the whole-graph function (reported in REQ_AStar_W013). **Cause:** the code read fields of `[]`. **Fix:** an empty input becomes an empty structure array. **Guard:** BUG cases 90006 (one point) and 90003 (whole graph). Confirmed first by failing tests.
 - 2026-12-24 W025 The merge and release of everything from W021 on. Written before the merge, so that no second merge is needed to record it: if this line is on `main`, the merge is done. The release VGraph_v2026_12_24b follows it; to check it, look for that tag with `git log --tags --oneline`. Until it exists, installers still get VGraph_v2026_12_24, which has the faults of W021 and B001.

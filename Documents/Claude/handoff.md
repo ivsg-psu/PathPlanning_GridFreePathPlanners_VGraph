@@ -1,11 +1,11 @@
-# Handoff — 2026-12-24 15:16 ET
-Was doing: closing the repo for archiving (D015, D017). All cards are finished, no bug is known, and Sean has seen all demos. Everything is on branch `claude/2026-12-24-clean-before-merge`.
+# Handoff — 2026-12-26 22:20 ET
+Was doing: W031, the three 3D visibility functions from BoundedAStar (REQ_BoundedAStar_W030). They are in, corrected (B003 to B005), tested and documented; the repo also moved to template v1.10 (W033). All on branch `claude/2026-12-26-visibility-3d`, started by the Kit's session.
 Files touched (uncommitted): none
 Running now: nothing
-Next step: if this file is on `main`, the merge is done: check that the tag VGraph_v2026_12_24b exists (`git log --tags --oneline`); if not, ask Sean for that release (notes in `Documents/Documentation_VGraph_ReleaseNotes.md`). Then add the Done line with the release name to `Requests\AStar\RCPT_VGraph_for_AStar_W013.md` (W030), if it is not there yet. After that nothing is open; new work starts with a new card.
-Open questions: none. D016, D018 and D020 hold choices Claude made on its default; they stand unless Sean changes them.
-Waiting on the user: the merge, then the release. Nothing waits on another repo: BoundedAStar took REQ_VGraph_W024 as its W018, and its Done receipt will need only a line in `Requests\VGraph\seen.txt`.
-Not checked: BoundedAStar's own tests with the new graphs for touching obstacles (B001). Its planner code was read, not run.
-Gotchas found this session: tests run in scratch copies with `claudeRun_parallel({'claudeRun_suite2(2)', ...})` in `Project_VGraph\scratch\`: parts 2, 3, 4, 6 are the tests, 9, 10, 11, 13 the twelve demos through the menu, 12 the checks before a release; 1, 5, 7, 8 start the main demo, which goes online. The demo scripts are generated from `Project_VGraph\scratch\demos\` by `claudeRun_makeDemos`; edit the sources there, or stop generating and edit the scripts.
+Next step: Sean's answers to Q036 and Q037, and T003 (a look at demo 13). Then the merge request MRG8 (MRG6 is the last number on record; 7 is skipped in case it was used in a chat) and the release request for VGraph_v2026_12_26 (notes in `Documents/Documentation_VGraph_ReleaseNotes.md`). If this file is on `main`, the merge is done: check the tag with `git log --tags --oneline`, then add the Done line to `Requests\BoundedAStar\RCPT_VGraph_for_BoundedAStar_W030.md`.
+Open questions: Q036, Q037. D022 and D023 hold choices Claude made on its default.
+Waiting on the user: Q036, Q037, T003, then the merge and the release.
+Not checked: an install into an empty folder with the new setup block (Q037). BoundedAStar's own tests with the new functions: it compares after the release.
+Gotchas found this session: tests run in scratch copies with `claudeRun_w031suite` in `Project_VGraph\scratch\`: all tests, the thirteen demos through the menu, and the checks before a release, in about 4 minutes. `claudeRun_w031compare` compares the 3D functions with the old ones, `claudeRun_w031mutants` breaks them on purpose. Demo 13 is written by hand; the other twelve are generated from `Project_VGraph\scratch\demos\` by `claudeRun_makeDemos`.
 Commit message ready: none
 Context not carried over: none

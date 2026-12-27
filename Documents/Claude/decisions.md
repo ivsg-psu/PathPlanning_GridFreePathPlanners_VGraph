@@ -109,3 +109,18 @@ Affects: W028, W029.
 (1) Classifying shared edges is a function of its own, `fcn_VGraph_classifySharedEdges`, applied to a finished graph; without it, shared edges stay in the graph, as before. (2) Its default is "not traversable". (3) Dashed lines are made solid too, not only dotted ones.
 Why: (1) no existing call changes. (2) Who calls it wants edges taken out, and a gap of no width is no way for a vehicle.
 Affects: W028, W029.
+
+## D021 · 2026-12-26 21:52 ET · Sean Brennan, in the Kit's chat (its Q353) and passed on by the Kit's session
+"Q353: start both": VGraph takes BoundedAStar's request W030: move the three 3D visibility functions here with tests, and prepare a release. No merge, release or download is approved by this.
+Why: not stated in the message.
+Affects: W031.
+
+## D022 · 2026-12-26 about 22:05 ET · Claude, on its default; Sean may change it before the merge (Q036)
+(1) The names proposed by BoundedAStar are kept: `fcn_VGraph_3dGraphGlobal`, `fcn_VGraph_3dGraphAddPoints`, `fcn_VGraph_3dEdgesThroughObstacles`, a family of three. (2) The unused input `dt` is gone. (3) `timeSpacePolytopes` is required; obstacles without it are an error, also in fast mode. (4) `fcn_VGraph_3dGraphAddPoints` takes the first six inputs of the whole-graph function, in the same order. (5) The figure number is given by name, `FigNum=`. (6) No progress windows.
+Why: the names are new here, so no call exists that could break; BoundedAStar keeps the old names as relay files. A call in the old order always stops with an error (checked, 7 kinds of call). (6) The new functions are faster, and nothing else in this repo opens windows.
+Affects: W031.
+
+## D023 · 2026-12-26 about 22:20 ET · Claude, on its default; Sean may change it before the merge
+The repo moves from template v1.7 to v1.10 in the same release: the setup block, the installer copy, and the demo player with its test. DebugTools is not listed in `dependencies.json`, although the test runner calls it: the installer brings it whenever the list has an entry, and the lab's release check warns when it is listed here.
+Why: a release should hold all known changes (KIT-D082), and the update breaks nothing known.
+Affects: W033.
