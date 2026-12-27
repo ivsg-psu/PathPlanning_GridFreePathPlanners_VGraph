@@ -31,8 +31,11 @@ Visibility graphs for maps whose obstacles move. Three functions come here from 
 
 A call in the old order stops with an error; it does not give a wrong graph.
 
+### How to update
+Run `script_demo_VGraph` in the repo, or the main demo of the library you use: the installer fetches the newest release.
+
 ### What may break
-Nothing in this library: no existing function changed.
+Nothing known. Of the functions already here, only the demo player, `fcn_VGraph_demoPanels`, changed: in a figure less than 720 pixels tall, a demo's plot is slightly shorter.
 
 ### Good to know
 - A line that only grazes an obstacle away from the points of the map, or that needs exactly the speed limit, can be in the graph or not, by rounding. Neither goes through an obstacle.
