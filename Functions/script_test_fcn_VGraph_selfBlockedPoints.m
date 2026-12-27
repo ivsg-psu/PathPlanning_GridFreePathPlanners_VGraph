@@ -34,10 +34,14 @@
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added cases:
 %   % an obstacle with a notch (BUG 90001)
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added FAST mode cases 80001 to 80003
+% - TEST case 20001 now has an answer to check
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
-% - set up fast mode tests
+% - (add items here)
 
 %% Set up the workspace
 close all
@@ -132,6 +136,23 @@ titleString = sprintf('TEST case: zero gap between polytopes');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
+% Two squares that touch along x = 1. By hand: corner 2 of the first square, at
+% (1,0), is hidden by its own square from corner 4 only, at (0,1). Corner 5 of
+% the second square, at the same place, is hidden from corner 7, at (2,1)
+clear polytopes
+polytopes(1).vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+polytopes(2).vertices = [1 0; 2 0; 2 1; 1 1; 1 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+[currentObstacleID, ~, blockedPoints] = fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(2,:), pointsWithData, (figNum));
+assert(isequal(currentObstacleID,1));
+assert(isequal(blockedPoints,pointsWithData(4,:)));
+[currentObstacleID, ~, blockedPoints] = fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(5,:), pointsWithData, (-1));
+assert(isequal(currentObstacleID,2));
+assert(isequal(blockedPoints,pointsWithData(7,:)));
+
+% Make sure plot opened up
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -151,61 +172,70 @@ figure(figNum); clf;
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-%% Basic example - NO FIGURE
+%% FAST mode: an empty figNum gives an answer, and no figure
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%   4---3
+%   |   |      from corner 1, only corner 3 is hidden by the square itself
+%   1---2
+clear polytopes
+polytopes(1).vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+[currentObstacleID, ~, blockedPoints] = fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(1,:), pointsWithData, ([]));
+assert(isequal(currentObstacleID,1));
+assert(isequal(blockedPoints,pointsWithData(3,:)));
+
+% Make sure plot did NOT open up
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% FAST mode: figNum of -1 gives the same answer, and no figure
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+clear polytopes
+polytopes(1).vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+[normalID, normalCost, normalPoints] = fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(1,:), pointsWithData, ([]));
+[fastID, fastCost, fastPoints] = fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(1,:), pointsWithData, (-1));
+assert(isequal(fastID,normalID));
+assert(isequal(fastCost,normalCost));
+assert(isequal(fastPoints,normalPoints));
+
+% Make sure plot did NOT open up
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% FAST mode: compare the speed of normal mode and fast mode
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-figure(figNum);
-close(figNum);
 
-% map_name = "HST 1 100 SQT 0 1 0 1 SMV 0.01 0.001 1e-6 1111";
-% plot_flag = 1; 
-% disp_name = 0; 
-% 
-% line_style = 'r-';
-% line_width = 2;
-% 
-% Niterations = 10;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [polytopes, h_fig] = fcn_MapGen_generatePolysFromName(map_name, plot_flag, disp_name, ([]), (line_style), (line_width));
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [polytopes, h_fig] = fcn_MapGen_generatePolysFromName(map_name, plot_flag, disp_name, (-1), (line_style), (line_width));
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+clear polytopes
+polytopes(1).vertices = [0 0; 1 0; 1 1; 0 1; 0 0];
+polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
+pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, [], [], -1);
+Niterations = 50;
+tic;
+for ith_test = 1:Niterations
+    fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(1,:), pointsWithData, ([]));
+end
+slow_method = toc;
+tic;
+for ith_test = 1:Niterations
+    fcn_VGraph_selfBlockedPoints(polytopes, pointsWithData(1,:), pointsWithData, (-1));
+end
+fast_method = toc;
+
+% Plot results as bar chart. Which one is faster is not checked: it can change
+% by chance on a busy computer
+figure(figNum); clf;
+X = categorical({'Normal mode','Fast mode'});
+X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
+bar(X,[slow_method fast_method]*1000/Niterations)
+ylabel('Execution time (Milliseconds)')
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

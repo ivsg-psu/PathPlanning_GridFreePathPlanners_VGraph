@@ -105,6 +105,9 @@ function [currentObstacleID, selfBlockedCost, pointsWithDataBlockedBySelf] = ...
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added the isConcave input, for obstacles with a notch
 % - Simplified how the two neighbors are found
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Plot labels name no unit: plotting the polytopes had put one back
 
 % TO-DO:
 % 2025_11_03 by Sean Brennan, sbrennan@psu.edu
@@ -275,7 +278,8 @@ if flag_do_plots
 
     % Plot blocked points
     plot(pointsWithDataBlockedBySelf(:,1),pointsWithDataBlockedBySelf(:,2),'rx','MarkerSize',15,'LineWidth',2,'DisplayName','Self-blocked points');
-
+    xlabel('x'); % plotting the polytopes writes a unit there
+    ylabel('y');
 
 end
 

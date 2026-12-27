@@ -114,6 +114,9 @@ function cGraph = ...
 % - Header: 'distance from finish' is measured from the "to" point, not from
 %   % the "from" point. The code always did so
 % - Fixed bug where plotting a graph without any edge stopped with an error
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Plot labels name no unit: PlotRoad's color plot had put one back
 
 % TO-DO:
 % 
@@ -420,6 +423,8 @@ if flag_do_plots
 
         colormap(gca,reducedGreenToRedColorMap);
         fcn_plotRoad_plotXYI([normalizedDataToPlot(:,1) normalizedDataToPlot(:,2) normalizedDataToPlot(:,3)], (plotFormat), (reducedGreenToRedColorMap), (figNum));
+        xlabel('x'); % the call above writes a unit there
+        ylabel('y');
 
         h_colorbar = colorbar;
         Nticks = length(h_colorbar.Ticks);

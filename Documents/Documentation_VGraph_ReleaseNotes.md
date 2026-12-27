@@ -25,6 +25,7 @@ Visibility graphs for maps whose obstacles move. Three functions come here from 
 ### Fixed in this library
 - **Plotting an edge that is not in the graph.** `fcn_VGraph_plotVGraph` now leaves it out, and `fcn_VGraph_generateDilationRobustnessMatrix` names it in a clear error. Both stopped with an unclear one.
 - **An animation of one point.** `fcn_VGraph_plotVGraph` can animate any selected point, not only the first.
+- **Plots.** Five functions still wrote a unit of length on their plots, though a map may use any: the labels now name none. All plots draw solid lines, told apart by color and width. The pictures in the README are redrawn.
 - **One entry less in `dependencies.json`.** PathClass is no longer listed: MapGenClass now asks for it itself.
 
 ### Moving from the BoundedAStar functions
@@ -49,7 +50,7 @@ Run `script_demo_VGraph` in the repo, or the main demo of the library you use: t
 - An obstacle that turns or changes its shape has bent walls. Two triangles per wall are then only close to it, and so is the answer.
 
 ### Tested
-All 21 test scripts (437 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
+All 21 test scripts (439 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
 
 ## VGraph_v2026_12_24b
 

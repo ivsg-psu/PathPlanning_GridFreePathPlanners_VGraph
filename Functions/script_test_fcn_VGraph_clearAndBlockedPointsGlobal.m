@@ -60,8 +60,7 @@
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
-% - set up fast mode tests
-% - bug in assertion checking against hardcoded expected results
+% - (add items here)
 
 %% Set up the workspace
 close all

@@ -143,6 +143,8 @@ function [dilation_robustness_matrix] = fcn_VGraph_generateDilationRobustnessMat
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Selecting an edge to plot that is not in the graph gives a clear error;
 %   % before, it stopped with "Unrecognized function or variable"
+% - Its plots draw solid lines only, and the labels name no unit, since a
+%   % map may use any
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -843,12 +845,12 @@ for ith_edge = loopingRange
             edgeVectors(edgeMinLeft_idx,1),edgeVectors(edgeMinLeft_idx,2),...
             0, '-','Color', [0 0 1],'LineWidth',5); %#ok<NASGU>
 
-        % Put dotted line
+        % Line from the edge to the nearest corner
         leftmostVector = edgeVectors(edgeMinLeft_idx,:);
         thisMagnitude = sum(unitThisEdgeVector.*leftmostVector);
         locationOnThis = thisStartPoint + unitThisEdgeVector*thisMagnitude;
         segmentPoints = [locationOnThis; edgeEndPoints(edgeMinLeft_idx,:)];
-        plot(segmentPoints(:,1),segmentPoints(:,2),'--','Color',0.7*[0 0 1]);
+        plot(segmentPoints(:,1),segmentPoints(:,2),'-','Color',0.7*[0 0 1],'LineWidth',1.5);
         midpoint = mean(segmentPoints,1,'omitmissing');
         text(midpoint(1,1)+addNudge*0.5,midpoint(1,2),sprintf('%.2f',corridor_width_left),'Color',[0 0 1]);
 
@@ -858,12 +860,12 @@ for ith_edge = loopingRange
             edgeVectors(edgeMinRight_idx,1),edgeVectors(edgeMinRight_idx,2),...
             0, '-','Color', [1 0 0],'LineWidth',5); %#ok<NASGU>
 
-        % Put dotted line
+        % Line from the edge to the nearest corner
         rightmostVector = edgeVectors(edgeMinRight_idx,:);
         thisMagnitude = sum(unitThisEdgeVector.*rightmostVector);
         locationOnThis = thisStartPoint + unitThisEdgeVector*thisMagnitude;
         segmentPoints = [locationOnThis; edgeEndPoints(edgeMinRight_idx,:)];
-        plot(segmentPoints(:,1),segmentPoints(:,2),'--','Color',0.7*[1 0 0]);
+        plot(segmentPoints(:,1),segmentPoints(:,2),'-','Color',0.7*[1 0 0],'LineWidth',1.5);
         midpoint = mean(segmentPoints,1,'omitmissing');
         text(midpoint(1,1)+addNudge*0.5,midpoint(1,2),sprintf('%.2f',corridor_width_right),'Color',[1 0 0]);
 
@@ -939,6 +941,8 @@ for ith_edge = loopingRange
 
         colormap(gca,colorMapMatrixOrString);
         fcn_plotRoad_plotXYI([dataToPlot(:,1) dataToPlot(:,2) dataToPlot(:,3)], (plotFormat), (reducedRedToGreenColorMap), (debug_figNum));
+        xlabel('x'); % the call above writes a unit there
+        ylabel('y');
         title('');
 
         if ~isempty(plottingOptions.axis)
@@ -1032,12 +1036,12 @@ if flag_do_plots
             edgeVectors(edgeMinLeft_idx,1),edgeVectors(edgeMinLeft_idx,2),...
             0, '-','Color', [0 0 1],'LineWidth',5); %#ok<NASGU>
 
-        % Put dotted line
+        % Line from the edge to the nearest corner
         leftmostVector = edgeVectors(edgeMinLeft_idx,:);
         thisMagnitude = sum(unitThisEdgeVector.*leftmostVector);
         locationOnThis = thisStartPoint + unitThisEdgeVector*thisMagnitude;
         segmentPoints = [locationOnThis; edgeEndPoints(edgeMinLeft_idx,:)];
-        plot(segmentPoints(:,1),segmentPoints(:,2),'--','Color',0.7*[0 0 1]);
+        plot(segmentPoints(:,1),segmentPoints(:,2),'-','Color',0.7*[0 0 1],'LineWidth',1.5);
         midpoint = mean(segmentPoints,1,'omitmissing');
         text(midpoint(1,1)+addNudge*0.5,midpoint(1,2),sprintf('%.2f',corridor_width_left),'Color',[0 0 1]);
 
@@ -1047,12 +1051,12 @@ if flag_do_plots
             edgeVectors(edgeMinRight_idx,1),edgeVectors(edgeMinRight_idx,2),...
             0, '-','Color', [1 0 0],'LineWidth',5); %#ok<NASGU>
 
-        % Put dotted line
+        % Line from the edge to the nearest corner
         rightmostVector = edgeVectors(edgeMinRight_idx,:);
         thisMagnitude = sum(unitThisEdgeVector.*rightmostVector);
         locationOnThis = thisStartPoint + unitThisEdgeVector*thisMagnitude;
         segmentPoints = [locationOnThis; edgeEndPoints(edgeMinRight_idx,:)];
-        plot(segmentPoints(:,1),segmentPoints(:,2),'--','Color',0.7*[1 0 0]);
+        plot(segmentPoints(:,1),segmentPoints(:,2),'-','Color',0.7*[1 0 0],'LineWidth',1.5);
         midpoint = mean(segmentPoints,1,'omitmissing');
         text(midpoint(1,1)+addNudge*0.5,midpoint(1,2),sprintf('%.2f',corridor_width_right),'Color',[1 0 0]);
 
@@ -1113,6 +1117,8 @@ if flag_do_plots
 
         colormap(gca,reducedRedToGreenColorMap);
         fcn_plotRoad_plotXYI([dataToPlot(:,1) dataToPlot(:,2) dataToPlot(:,3)], (plotFormat), (reducedRedToGreenColorMap), (figNum));
+        xlabel('x'); % the call above writes a unit there
+        ylabel('y');
         title('');
 
         Nticks = 5;
@@ -1121,7 +1127,7 @@ if flag_do_plots
         colorbarValues   = round(linspace(0, adjustedMax, Nticks),2);
         h_colorbar.TickLabels = num2cell(colorbarValues) ;    % Replace the labels of ticks with numbers
         h_colorbar.TickLabels{end} = 'inf'; % Top number is reserved for infinity
-        h_colorbar.Label.String = 'Width (m)';
+        h_colorbar.Label.String = 'Width';
 
 
     end

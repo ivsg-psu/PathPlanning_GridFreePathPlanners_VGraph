@@ -175,6 +175,9 @@ function [clear_pts,blocked_pts,D,di,dj,num_int,xiP,yiP,xiQ,yiQ,xjP,yjP,xjQ,yjQ]
 %   % between them, or a corner in the same place, in one direction or both
 % - A map without any obstacle can be given as []. Before, that stopped with
 %   % an error
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Plot labels name no unit: plotting the polytopes had put one back
 
 % TO-DO:
 % 
@@ -400,6 +403,8 @@ if flag_do_plots
     % Plot results
     plot(clear_pts(:,1),clear_pts(:,2),'go','linewidth',1)
     plot(blocked_pts(:,1),blocked_pts(:,2),'rx','linewidth',1)
+    xlabel('x'); % plotting the polytopes writes a unit there
+    ylabel('y');
 end % Ends plotting
 
 if flag_do_debug

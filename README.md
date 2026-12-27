@@ -552,7 +552,7 @@ See the demo script_demo_VGraph_throughOrAround. If no obstacle may be entered, 
 
 <pre align="center">
 <img src=".\Images\fcn_VGraph_findEdgeWeights.png" alt="fcn_VGraph_findEdgeWeights picture" width="400" height="300">
-<figcaption>The function fcn_VGraph_findEdgeWeights gives free lines (green) their length as cost, and lines through an obstacle (dashed) a higher cost, written on the line.</figcaption>
+<figcaption>The function fcn_VGraph_findEdgeWeights gives free lines (green) their length as cost, and lines through an obstacle (orange) a higher cost, written on the line.</figcaption>
 </pre>
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>

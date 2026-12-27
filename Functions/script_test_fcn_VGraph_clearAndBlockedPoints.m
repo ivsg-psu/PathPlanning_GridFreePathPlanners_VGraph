@@ -49,7 +49,7 @@
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
-% - set up fast mode tests
+% - (add items here)
 
 %% Set up the workspace
 close all

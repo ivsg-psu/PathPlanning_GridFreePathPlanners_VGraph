@@ -1,4 +1,4 @@
-# Handoff — 2026-12-26 23:07 ET
+# Handoff — 2026-12-26 23:38 ET
 Was doing: W031, the three 3D visibility functions from BoundedAStar (REQ_BoundedAStar_W030). They are in, corrected (B003 to B005), tested and documented; the repo also moved to template v1.10 (W033). A fresh install, allowed by Sean (Q037), showed that the newest MapGen changes corner numbers; the tests and two plots are corrected (B006). After Sean's look, demo 13 also shows the best time to arrive, with a virtual goal point (W034, D025). All on branch `claude/2026-12-26-visibility-3d`, started by the Kit's session.
 Files touched (uncommitted): none
 Running now: nothing
