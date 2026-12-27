@@ -4,7 +4,7 @@ Newest first. The release in progress is written in the header of `script_demo_V
 
 ## VGraph_v2026_12_26
 
-Visibility graphs for maps whose obstacles move. Three functions come here from the BoundedAStar library, with five faults corrected. The functions for maps that stand still did not change.
+Visibility graphs for maps whose obstacles move. Three functions come here from the BoundedAStar library, with five faults corrected. The functions for maps that stand still give the same results as before.
 
 ### What's new
 - **Moving obstacles.** `fcn_VGraph_3dGraphGlobal` makes the visibility graph with time as the third dimension: which points can be reached from which, forward in time, below a speed limit, and not through an obstacle. Without a speed limit, the third dimension can be anything, such as height.
