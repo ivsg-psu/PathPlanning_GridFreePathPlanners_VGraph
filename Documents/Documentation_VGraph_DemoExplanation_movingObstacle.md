@@ -29,7 +29,7 @@ demoStartPanel = 8; script_demo_VGraph_movingObstacle
 | 10 of 13 | Cost = distance: the shortest trip | 5.00 m long. It lets the box pass, and arrives at 10 s |
 | 11 of 13 | Cost = time: the earliest arrival | It goes around the box, 6.16 m long, and arrives at 6 s |
 | 12 of 13 | Cost = both: each second counts as much as 0.3 m of way | Best is 8 s: not the first time, and not the last |
-| 13 of 13 | The summary: the three trips | One search for each cost |
+| 13 of 13 | The summary: the three trips | Same graph, same planner: each cost gives a different path |
 
 This example is in meters and seconds. The functions use whatever units a map has, as long as they are the same everywhere.
 
@@ -84,7 +84,7 @@ The demo also does the separate searches, for the numbers above the goal points,
 
 **Two traps:**
 - *Links of cost 0 can get lost.* In a matrix of costs, MATLAB's `digraph` reads 0 as "no link". Give the links as lists, as above.
-- *A\* needs care.* It guesses the cost that is left, often by the straight line to the goal. The virtual point has no place on the map; in the demo it is drawn beside the finish only to be seen. Guess the way to the nearest goal point, or use 0, which makes A\* the same as Dijkstra's algorithm.
+- *The heuristic of A\*.* A\* uses a heuristic: a lower bound on the cost that remains, often the straight-line distance to the goal. The virtual point has no position on the map; in the demo it is drawn beside the finish only to be seen. So the heuristic must be computed to the nearest goal point, or set to 0. With 0, A\* is the same as Dijkstra's algorithm, which the demo uses.
 
 ## The last panel
 

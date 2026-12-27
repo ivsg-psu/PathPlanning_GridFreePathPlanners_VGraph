@@ -140,3 +140,7 @@ Affects: W034, T003b. Claude's choices: the first seven panels stay; three costs
 Demo 13 names a unit on every axis and every number: meters and seconds. Sean, 23:02: "Avoid dotted lines in demos" (as D019 here), and a distance without a unit was hard to understand there.
 Why: D008 (plot labels name no unit) stays for the functions and for demos 1 to 12, whose maps may be in any unit. Demo 13 mixes distance, time and speed, so its numbers need units.
 Affects: W034, T003b.
+
+## D027 · 2026-12-26 23:35 ET · Sean Brennan, in the Kit's chat (answer to T003b) and passed on by the Kit's session
+"It looks good, and nice use of different cost valuations to show that each generates a different path, yet still using essentially the same visibility graph and path-planning tool. The only issue is one line: "So an A* planner must guess the way to the nearest goal point, or use 0" This makes little sense - there's no guessing involved at all, it's all mechanistic. A better closing line: "Each different cost valuation generates a different path, while using the same visibility graph and path-planning tool." (feel free to reword, especially to get it shorter)"  ← T003b
+Affects: demo 13, and its explanation, which now says what A*'s heuristic is: a lower bound. The README and the help of `fcn_VGraph_costCalculate` say so too, in place of "guess". Demos 7 and 12 still use the word on screen.

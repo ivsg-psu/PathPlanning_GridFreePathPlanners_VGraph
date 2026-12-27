@@ -1359,8 +1359,8 @@ The function fcn_VGraph_costCalculate calculates a cost graph given the visibili
 %          to classic path planners.
 %
 %          'movement plus distance from finish': the sum of the two above.
-%          It is a guess of the whole way to the finish by this edge, since
-%          obstacles can block the straight line. The guess is never too long.
+%          It is a lower bound on the length of the whole way to the finish by
+%          this edge: obstacles can make the way longer, never shorter.
 %
 %          'movement plus route to finish': the length of the edge, plus the
 %          length of the shortest route along the graph from its "to" point
