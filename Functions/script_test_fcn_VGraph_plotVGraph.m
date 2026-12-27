@@ -40,6 +40,11 @@
 % - Checks that a case's own figure has a plot, not that it is the current
 %   % figure, which fails at random in hidden runs
 % - Writes its animations into the temporary folder, not into the repo
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Lists all corners counter-clockwise: since MapGenClass_v2026_12_25, MapGen
+%   % turns a clockwise list around, which gave the corners other numbers
+% - Added BUG cases 90001 and 90002
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -237,7 +242,7 @@ plot(pointsWithData(1:end-2,1), pointsWithData(1:end-2,2),'LineStyle','none','Ma
 text(pointsWithData(1:end-2,1)+addNudge,pointsWithData(1:end-2,2)+addNudge,string(pointsWithData(1:end-2,3)));
 
 % Call plotting function
-selectedFromToIndices = [1 6];
+selectedFromToIndices = [1 8];
 saveFile = [];
 h_plot = fcn_VGraph_plotVGraph(vGraph, pointsWithData, 'g-', (selectedFromToIndices), (saveFile), (figNum));
 axis(goodAxis);
@@ -556,7 +561,31 @@ ylabel('Execution time (Milliseconds)')
 
 % close all;
 
-%% BUG
+%% BUG case: plotting an edge that is not in the graph (B006)
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case, plotting an edge that is not in the graph\n',figNum);
+figure(figNum); clf;
+
+% Before, this stopped with "Index in position 2 exceeds array bounds"
+vGraph = [1 1 0; 1 1 0; 0 0 1];
+pointsWithData = [0 0 1 -1 1; 1 0 2 -1 0; 2 0 3 -1 2]; % [x y point_id obs_id beg_end]
+h_plot = fcn_VGraph_plotVGraph(vGraph, pointsWithData, 'g-', ([1 3]), ([]), (figNum));
+assert(isgraphics(h_plot));
+assert(all(isnan(h_plot.XData)));
+
+%% BUG case: an animation of one point other than the first (B006)
+figNum = 90002;
+fprintf(1,'Figure %.0f: BUG case, an animation of one point other than the first\n',figNum);
+figure(figNum); clf;
+
+% Before, this stopped with "Index exceeds the number of array elements"
+vGraph = [1 1 0; 1 1 0; 0 0 1];
+pointsWithData = [0 0 1 -1 1; 1 0 2 -1 0; 2 0 3 -1 2]; % [x y point_id obs_id beg_end]
+saveFile = [tempname '.gif'];
+h_plot = fcn_VGraph_plotVGraph(vGraph, pointsWithData, 'g-', (2), (saveFile), (figNum));
+assert(isequal(1,length(h_plot)));
+assert(isfile(saveFile));
+delete(saveFile); % made by this case, in the temporary folder
 
 %% Fail conditions
 if 1==0
@@ -608,7 +637,7 @@ if test_case_idx == 1
     % Two polytopes with clear space right down middle
     clear polytopes
     polytopes(1).vertices = [0 0; 4,0; 4 2; 2 2.5; 0 0];
-    polytopes(2).vertices = [0 -1; 4 -1; 5 -2; 3 -3; 0 -1];
+    polytopes(2).vertices = [0 -1; 3 -3; 5 -2; 4 -1; 0 -1]; % counter-clockwise, or MapGen turns the order around
     polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(polytopes);
     goodAxis = [-3 7 -4 4];
     startXY = [-2 -0.5];

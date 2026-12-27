@@ -124,3 +124,10 @@ Affects: W031.
 The repo moves from template v1.7 to v1.10 in the same release: the setup block, the installer copy, and the demo player with its test. DebugTools is not listed in `dependencies.json`, although the test runner calls it: the installer brings it whenever the list has an entry, and the lab's release check warns when it is listed here.
 Why: a release should hold all known changes (KIT-D082), and the update breaks nothing known.
 Affects: W033.
+
+## D024 · 2026-12-26 between 22:33 and 22:36 ET · Sean Brennan (clicked)
+- The moved 3D functions keep the inputs Claude gave them (D022).  ← Q036 A, clicked in the Kit's chat and passed on
+- One fresh install that downloads the lab's libraries into an empty scratch copy: "Yes, once".  ← Q037 A, also clicked in VGraph's session
+- VGraph's sessions may always read BoundedAStar's folder, read only; it is recorded in `CLAUDE.local.md`.  ← Q038 A, also clicked in VGraph's session
+Why: not stated.
+Affects: W031.

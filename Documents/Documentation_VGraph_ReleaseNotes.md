@@ -21,6 +21,11 @@ Visibility graphs for maps whose obstacles move. Three functions come here from 
 - **No speed limit.** The help offered it, but it stopped with an error.
 - **Obstacles left out.** Without the obstacles' corners (`timeSpacePolytopes`), the old functions gave an unsafe graph, with a warning or with none. That is now an error.
 
+### Fixed in this library
+- **Plotting an edge that is not in the graph.** `fcn_VGraph_plotVGraph` now leaves it out, and `fcn_VGraph_generateDilationRobustnessMatrix` names it in a clear error. Both stopped with an unclear one.
+- **An animation of one point.** `fcn_VGraph_plotVGraph` can animate any selected point, not only the first.
+- **One entry less in `dependencies.json`.** PathClass is no longer listed: MapGenClass now asks for it itself.
+
 ### Moving from the BoundedAStar functions
 
 | Old name | New name | Other inputs |
@@ -35,14 +40,15 @@ A call in the old order stops with an error; it does not give a wrong graph.
 Run `script_demo_VGraph` in the repo, or the main demo of the library you use: the installer fetches the newest release.
 
 ### What may break
-Nothing known. Of the functions already here, only the demo player, `fcn_VGraph_demoPanels`, changed: in a figure less than 720 pixels tall, a demo's plot is slightly shorter.
+- No result of a function already here changed. In a figure less than 720 pixels tall, a demo's plot is slightly shorter.
+- **Corner numbers, from the MapGen library.** Its releases since MapGenClass_v2026_12_25 turn a clockwise list of corners around in all fields. If your code lists an obstacle clockwise and picks its corners by number, those numbers now mean other corners. List corners counter-clockwise.
 
 ### Good to know
 - A line that only grazes an obstacle away from the points of the map, or that needs exactly the speed limit, can be in the graph or not, by rounding. Neither goes through an obstacle.
 - An obstacle that turns or changes its shape has bent walls. Two triangles per wall are then only close to it, and so is the answer.
 
 ### Tested
-All 21 test scripts (435 cases) and all thirteen demos pass in MATLAB R2025b. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
+All 21 test scripts (436 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
 
 ## VGraph_v2026_12_24b
 

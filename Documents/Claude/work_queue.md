@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-26)
-Next IDs: Q039 · S001 · W034 · D024 · T004 · B006 · L004 · R001
+Next IDs: Q039 · S001 · W034 · D024 · T004 · B007 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -22,15 +22,13 @@ Next IDs: Q039 · S001 · W034 · D024 · T004 · B006 · L004 · R001
 *The order below is Claude's proposal.*
 
 **#1 Visibility graphs with moving obstacles** · G1 · Waiting · next by Sean
-- W031 The three 3D functions of REQ_BoundedAStar_W030 are here, tested, on branch `claude/2026-12-26-visibility-3d`. Left: T003, Q036 and Q037; then Sean's merge and the release VGraph_v2026_12_26; then Claude adds the Done line, with the release name and the final names, to `Requests\BoundedAStar\RCPT_VGraph_for_BoundedAStar_W030.md`.
+- W031 The three 3D functions of REQ_BoundedAStar_W030 are here, tested, on branch `claude/2026-12-26-visibility-3d`. Left: T003, asked in the Kit's chat; then Sean's merge and the release VGraph_v2026_12_26; then Claude adds the Done line, with the release name and the final names, to `Requests\BoundedAStar\RCPT_VGraph_for_BoundedAStar_W030.md`.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q036** The inputs of the moved 3D functions (W031, D022): may they stay as Claude built them? (A) Yes: the unused `dt` is gone, the obstacles are required, and the figure number is given as `FigNum=`. No call breaks, since the names are new here. (B) No: keep the old order of inputs, with an unused `dt`. BoundedAStar's calls then need only a new name, but the function carries an input that does nothing.
-- **Q037** A test install before the release (W031): may Claude download the lab's libraries once, from GitHub's ivsg-psu, into an empty scratch copy? (A) Yes: it shows that a new user can install this release, with the new setup block. (B) No: the release request then says "not tried". The last such test was on 2026-12-24, with the older block.
-- **Q038** May VGraph's sessions always read BoundedAStar's folder, read only? (asked for by the Kit's session) (A) Yes: Claude records the folder under Approved folders in `CLAUDE.local.md`, and one kit update, run by Sean, makes the rule; no more prompts for it. (B) No: each session that needs it asks once for the whole folder.
+- (none: Q036 to Q038 are answered, D024)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -50,6 +48,8 @@ Next IDs: Q039 · S001 · W034 · D024 · T004 · B006 · L004 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-26 B006 Fixed: plotting an edge that is not in the graph stopped `fcn_VGraph_plotVGraph` and `fcn_VGraph_generateDilationRobustnessMatrix` with an unclear error, and so did an animation of one point other than the first. Found by the fresh install of Q037: with MapGenClass_v2026_12_26, 6 test cases failed that pass with the release of 2025. **Cause of the failures:** the tests listed some obstacles clockwise; MapGen now turns such a list around in all its fields, so the corners got other numbers. The graphs were right. **Fix:** the tests list corners counter-clockwise, which gives the same numbers with both releases of MapGen; the distances they expect did not change. The plot leaves out a missing edge, and the room function names it in an error. **Guard:** BUG cases 90001 and 90002 (plot) and 90001 (room).
+- 2026-12-26 Q037's install: seven libraries at their newest releases, 364 MB, into an empty scratch copy; demos 1 and 13 then played. MapGen now lists its own dependencies, so `Path` is gone from `dependencies.json`.
 - 2026-12-26 W033 The repo follows template v1.10 (before: v1.7): setup block v1.8, installer copy, demo player with its test (D023).
 - 2026-12-26 B005 Fixed: `fcn_VGraph_3dEdgesThroughObstacles` called an edge free that left an obstacle by outlasting it, if the triangles hold its walls only. **Cause:** no surface was met there, so the edge was not cut. **Fix:** edges are also cut at each obstacle's first and last time. **Guard:** BUG case 90002 in its test script.
 - 2026-12-26 B004 Fixed: adding one point, a map of one point, and an empty speed limit stopped the 3D functions with an error. **Guard:** BUG cases 90003 in both graph test scripts.

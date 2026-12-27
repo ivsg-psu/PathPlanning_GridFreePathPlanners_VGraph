@@ -102,6 +102,12 @@ function h_plot = fcn_VGraph_plotVGraph(vGraph, pointsWithData,  styleString, va
 %
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Took out an input check that was commented out
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed bug: plotting stopped with an error when the selected points do not
+%   % see each other. Now the line is simply not there
+% - Fixed bug: an animation of one selected "from" point other than the first
+%   % stopped with an error
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -236,9 +242,12 @@ for ith_fromIndex = fromRange
             thisFromPointsToPlot = [thisFromPointsToPlot; [pointsWithData(ith_fromIndex,1:2); pointsWithData(jth_toIndex,1:2); nan(1,2)]]; %#ok<AGROW>
         end
     end
+    if isempty(thisFromPointsToPlot)
+        thisFromPointsToPlot = nan(1,2); % nothing to see from here: draws nothing
+    end
     allPointsToPlot = [allPointsToPlot; thisFromPointsToPlot]; %#ok<AGROW>
     allThisFromPointsToPlot{ith_fromIndex,1} = thisFromPointsToPlot;
-    
+
 end
 
 
@@ -282,7 +291,7 @@ if flag_do_plots
         loopCount = Inf; % Loop indefinitely (0 for no loop)
 
         h_plot = zeros(length(fromRange),1);
-        for ith_fromIndex = fromRange
+        for ith_fromIndex = 1:length(fromRange)
             % Grab the index we should plot
             thisIndex = fromRange(ith_fromIndex);
 

@@ -139,6 +139,10 @@ function [dilation_robustness_matrix] = fcn_VGraph_generateDilationRobustnessMat
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Plot labels no longer name a unit: maps may use any one unit
 % - Header points to the demo of this function, not to slides
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Selecting an edge to plot that is not in the graph gives a clear error;
+%   % before, it stopped with "Unrecognized function or variable"
 
 % TO-DO:
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
@@ -307,6 +311,11 @@ if ~isempty(plottingOptions.selectedFromToToPlot)
     iterationForPlotting = intersect(...
         find(edge_start_idx==plottingOptions.selectedFromToToPlot(1)),...
         find(edge_end_idx==plottingOptions.selectedFromToToPlot(2)));
+    if isempty(iterationForPlotting) && flag_do_plots
+        error('VGraph:generateDilationRobustnessMatrix:badSelectedEdge', ...
+            'The edge to plot, from point %.0f to point %.0f, is not in the visibility graph.', ...
+            plottingOptions.selectedFromToToPlot(1), plottingOptions.selectedFromToToPlot(2));
+    end
     loopingRange = iterationForPlotting:iterationForPlotting;
 else
     loopingRange = 1:num_edges;

@@ -27,8 +27,8 @@ MATLAB functions that compute the visibility graph of a 2D map of polytope obsta
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-26, 435 of 435 cases; parts 1, 5, 7 and 8 go online).
-- Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
+Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the parts of `claudeRun_suite2`, in `Project_VGraph\scratch\` (parts explained in its first lines; last pass 2026-12-26, 436 of 436 cases; parts 1, 5, 7 and 8 go online).
+- Demos: `script_demo_VGraph` from the repo root. It also downloads the dependencies into `Utilities/` and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Before a release, test with the libraries of a fresh install, not with older copies: `dependencies.json` names no versions, so users get the newest. Under `matlab -batch` the menu needs its answers in `MATLABFLAG_VGRAPH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_VGraph.m:189-224)
 - Full test suite: after the demo, `script_test_all_functions` with the repo root as current folder, since it finds `Functions` through `pwd`. (from Functions/script_test_all_functions.m:47,149)
 - One function: its own script, such as `script_test_fcn_VGraph_addObstacle`. (from README.md)
 
@@ -62,7 +62,7 @@ Claude runs them in scratch copies, side by side: `claudeRun_parallel` with the 
 - PathPlanning_MapTools_MapGenClassLibrary: makes and plots the polytopes; used by nearly every function and test.
 - FieldDataCollection_VisualizingFieldData_PlotRoad: color maps. (from Functions/fcn_VGraph_costCalculate.m:285)
 - PathPlanning_GeomTools_GeomClassLibrary: polytope orientation. (from Functions/fcn_VGraph_generateDilationRobustnessMatrix.m:1346)
-- PathPlanning_PathTools_PathClassLibrary: installed because MapGen's release lists no dependencies of its own; no code in this repo calls it directly. (from a search for `fcn_Path`)
+- PathPlanning_PathTools_PathClassLibrary and VertexSkeleton: installed because MapGen needs them (its own `dependencies.json`, since MapGenClass_v2026_12_26); not listed here, as no code in this repo calls them. (from a search for `fcn_Path`)
 - Which repos call this one (RepoCensus, 2026-12-23; `fcn_VGraph_` in front of each name; 204 repos on this computer could not be checked):
   - BoundedAStar: calculatePointsOnLines, clearAndBlockedPoints, clearAndBlockedPointsGlobal, generateDilationRobustnessMatrix, polytopesGenerateAllPtsTable, selfBlockedPoints.
   - Greedy: clearAndBlockedPointsGlobal, costCalculate, helperFillPolytopesFromPointData, polytopesGenerateAllPtsTable.
@@ -83,6 +83,7 @@ Running (checked 2026-12-23: neither the demos nor the tests change a tracked fi
 - `TriangleRayIntersection` misses a triangle when a volume made of it and the edge is below 1e-5, so on maps with small numbers (B003). Call it through `fcn_INTERNAL_meetSurfels` of `fcn_VGraph_3dEdgesThroughObstacles` only.
 - In the 3D graphs, an edge that needs exactly the speed limit, or grazes a surface away from the points, can flip with rounding. Compare graphs on the same numbers, or scale by a power of 2.
 - The suite appends to `script_test_fcn_VGraph_all_stdout.txt`, which git ignores. (Functions/script_test_all_functions.m:47)
+- MapGen (since MapGenClass_v2026_12_25) turns a clockwise list of corners around in all fields, so corner numbers change: list corners counter-clockwise in tests (B006).
 - MapGen refuses a concave polytope unless its non-convex input is set: `fcn_MapGen_polytopesFillFieldsFromVertices(polytopes, 1)`.
 - A line inside an obstacle crosses no side. `fcn_VGraph_clearAndBlockedPoints` marks it by adding 1 to its whole row of `D`; the whole-graph function relies on that.
 - In convex mode, a point inside an obstacle sees its corners, on purpose: BoundedAStar's bounded planner lets a path start inside. (TEST case 20921 of `fcn_VGraph_clearAndBlockedPoints`)

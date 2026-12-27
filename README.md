@@ -174,13 +174,11 @@ The list that the installer reads is in dependencies.json, at the root of this r
 
 * [PathPlanning_MapTools_MapGenClassLibrary](https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary) - The MapGenClass repo is used to create polytope-defined maps representing open space and keep-out areas. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary>
 
-* [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - no function of this library calls it directly; it is installed because the MapGenClass repo does not list its own dependencies yet. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary>
-
 * [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - the PlotRoad library contains advanced plotting tools such as color layering. The repo can be found at: <https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad>
 
 * [PathPlanning_GeomTools_GeomClassLibrary](https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary) - the GeomClassLibrary is used by fcn_VGraph_generateDilationRobustnessMatrix. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary>
 
-Note that the main demo script uses an Installer function that automatically updates the codes for each dependency above to their respective latest versions. It also installs libraries that these need, such as GPSClass for PlotRoad.
+Note that the main demo script uses an Installer function that automatically updates the codes for each dependency above to their respective latest versions. It also installs libraries that these need, such as PathClass for MapGenClass, and GPSClass for PlotRoad.
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
