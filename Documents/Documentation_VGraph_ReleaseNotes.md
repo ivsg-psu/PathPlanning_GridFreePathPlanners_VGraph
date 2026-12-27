@@ -2,6 +2,44 @@
 
 Newest first. The release in progress is written in the header of `script_demo_VGraph.m` until it is released.
 
+## VGraph_v2026_12_26
+
+Visibility graphs for maps whose obstacles move. Three functions come here from the BoundedAStar library, with five faults corrected. The functions for maps that stand still did not change.
+
+### What's new
+- **Moving obstacles.** `fcn_VGraph_3dGraphGlobal` makes the visibility graph with time as the third dimension: which points can be reached from which, forward in time, below a speed limit, and not through an obstacle. Without a speed limit, the third dimension can be anything, such as height.
+- **Adding points.** `fcn_VGraph_3dGraphAddPoints` adds points to such a graph without starting over.
+- **The check behind both.** `fcn_VGraph_3dEdgesThroughObstacles` tells which straight lines go through an obstacle.
+- **Demo 13** shows them: a box moves between a start and a finish.
+- **Outside code.** `TriangleRayIntersection`, by Jaroslaw Tuszynski, comes with these functions, in its own folder with its own BSD license.
+
+### Fixed, compared with BoundedAStar's versions
+- **Maps with small numbers.** The old functions missed surfaces when coordinates were small, for example a map in kilometers instead of meters. Lines through an obstacle were then in the graph. In a test, this began with a map 2 units wide.
+- **Obstacles given by their walls only.** The old check called a line free when it was inside an obstacle and left it by outlasting it.
+- **One added point.** Adding a single point stopped with an error.
+- **No speed limit.** The help offered it, but it stopped with an error.
+- **Obstacles left out.** Without the obstacles' corners (`timeSpacePolytopes`), the old functions gave an unsafe graph, with a warning or with none. That is now an error.
+
+### Moving from the BoundedAStar functions
+
+| Old name | New name | Other inputs |
+|---|---|---|
+| `fcn_Visibility_3dGraphGlobal` | `fcn_VGraph_3dGraphGlobal` | `dt`, which was not used, is gone. The figure number is given as `FigNum=figNum` |
+| `fcn_Visibility_3dGraphAddPoints` | `fcn_VGraph_3dGraphAddPoints` | the same first six inputs as the function above, then the new points and the old graph. `timeSpacePolytopes` is required. The figure number is given as `FigNum=figNum` |
+| `fcn_Visibility_3dEdgesThroughObstacles` | `fcn_VGraph_3dEdgesThroughObstacles` | the same |
+
+A call in the old order stops with an error; it does not give a wrong graph.
+
+### What may break
+Nothing in this library: no existing function changed.
+
+### Good to know
+- A line that only grazes an obstacle away from the points of the map, or that needs exactly the speed limit, can be in the graph or not, by rounding. Neither goes through an obstacle.
+- An obstacle that turns or changes its shape has bent walls. Two triangles per wall are then only close to it, and so is the answer.
+
+### Tested
+The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
+
 ## VGraph_v2026_12_24b
 
 Corrects wrong visibility graphs where obstacles touch, and after adding or removing obstacles with a notch. Path planners can now choose whether to pass between touching obstacles, and weigh going through an obstacle against going around it. Everyone whose maps have touching obstacles should update.

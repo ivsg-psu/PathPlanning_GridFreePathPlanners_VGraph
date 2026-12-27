@@ -45,6 +45,10 @@
 % - Touching obstacles, adding and removing with notches, costs through
 %   % obstacles, costs that look ahead, release VGraph_v2026_12_24b: see
 %   % Documents/Documentation_VGraph_ReleaseNotes.md
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Visibility graphs with moving obstacles, release VGraph_v2026_12_26: see
+%   % Documents/Documentation_VGraph_ReleaseNotes.md
 
 % TO-DO:
 %
@@ -192,6 +196,7 @@ demoList = {
 	'script_demo_VGraph_throughOrAround',  'Decide between going through an obstacle and around it', 'about 20 s';
 	'script_demo_VGraph_sharedCorners',    'Find the corners and sides that touching obstacles share', 'about 30 s';
 	'script_demo_VGraph_lookAhead',        'Judge each move by what is left to go',             'about 25 s';
+	'script_demo_VGraph_movingObstacle',   'Find what can be reached when an obstacle moves',   'about 30 s';
 	};
 
 if flagShowDemoMenu

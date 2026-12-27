@@ -78,6 +78,12 @@ Search for this, and you will find!
           <li><a href="#fcn_vgraph_removeobstacle">fcn_VGraph_removeObstacle  - Calculates visibility graph update if an obstacle is removed</li>
           <li><a href="#fcn_vgraph_generatedilationrobustnessmatrix">fcn_VGraph_generateDilationRobustnessMatrix  - Estimates edge clearances around each edge in a visibility matrix</li>
         </ul>
+        <li><a href="#moving-obstacles">Moving Obstacles</li>
+        <ul>
+          <li><a href="#fcn_vgraph_3dgraphglobal">fcn_VGraph_3dGraphGlobal - Calculates the visibility graph of a map with moving obstacles, with time as the third dimension</li>
+          <li><a href="#fcn_vgraph_3dgraphaddpoints">fcn_VGraph_3dGraphAddPoints - Adds points to such a graph without starting over</li>
+          <li><a href="#fcn_vgraph_3dedgesthroughobstacles">fcn_VGraph_3dEdgesThroughObstacles - Finds the edges that go through an obstacle</li>
+        </ul>
         <li><a href="#cost-functions">Cost Functions</li>
         <ul>
           <li><a href="#fcn_vgraph_costcalculate">fcn_VGraph_costCalculate - Calculates cost graph given the visibility graph, the point data, and optional user-specified cost criteria.
@@ -148,7 +154,7 @@ To get a local copy up and running follow these simple steps.
 The following are the top level directories within the repository:
 <ul>
  <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository.</li>
- <li>/Functions folder: All functions of this library, each with its test script.</li>
+ <li>/Functions folder: All functions of this library, each with its test script. The subfolder TriangleRayIntersection holds a function by another author, with its own license.</li>
  <li>/DemoScripts folder: The demos that the menu of script_demo_VGraph opens, one script each.</li>
  <li>/Data folder: This is the location where example data is stored.</li>
  <li>/Images folder: The images of this README and of the files in /Documents.</li>
@@ -1143,6 +1149,160 @@ structure. See the demo script_demo_VGraph_roomToGrow for what the numbers mean.
 
 ***
 
+### Moving Obstacles
+
+These functions make a visibility graph for a map whose obstacles move. Time is the third dimension: a moving obstacle is then a solid that stands still, and a trip at a steady speed is a straight line. See the demo script_demo_VGraph_movingObstacle.
+
+They do not use the points table or the polytopes of the functions above. Each point is a row [x y t]. The obstacles are given twice: as the triangles of their walls (allSurfels), and by their corners over time (timeSpacePolytopes).
+
+#### fcn_VGraph_3dGraphGlobal
+
+Makes the visibility graph of all points. One point is visible from another if the straight line between them goes through no obstacle, does not go back in time, and is slower than the speed limit. Without a speed limit, the third dimension can be anything, such as height.
+
+<pre align="center">
+  <img src=".\Images\fcn_VGraph_3dGraphGlobal.png" alt="fcn_VGraph_3dGraphGlobal picture" width="400" height="300">
+  <figcaption>The function fcn_VGraph_3dGraphGlobal finds the visibility graph around a box that moves. Time goes upward.</figcaption>
+</pre>
+
+ **FORMAT:**
+
+```Matlab
+% FORMAT:
+%
+%    vGraph = fcn_VGraph_3dGraphGlobal(...
+%        verts, start, finish, allSurfels, speedLimit, timeSpacePolytopes, ...
+%        (FigNum=figNum))
+%
+% INPUTS:
+%
+%    verts: Vx3 matrix, the corners of all obstacles (x,y,t), at each time that
+%       a path may use them. Empty if there is no obstacle
+%
+%    start: the start points (x,y,t), one per row, often only one. Can be empty
+%
+%    finish: the finish points (x,y,t), one per row. A finish that can be
+%       reached at several times has one row for each. Can be empty
+%
+%    allSurfels: Mx9 matrix, the triangles ("surfels") of all obstacle
+%       surfaces, one per row: x1 y1 t1 x2 y2 t2 x3 y3 t3. Give every wall.
+%       Floors and ceilings may be left out. Empty if there is no obstacle
+%
+%    speedLimit: the speed limit, in the units of the map: distance in x and y
+%       divided by t. A line that needs this speed or more is not in the graph.
+%       Inf means any speed, but only forward in time. Empty ([]) means no
+%       limit at all, also not on the direction
+%
+%    timeSpacePolytopes: a structure array of the obstacles, with the field
+%       vertices, one row per corner and time: x, y, t, corner number. The
+%       corners are numbered in order around the obstacle, and each corner is
+%       listed once at every time of its obstacle. Cannot be empty if
+%       allSurfels has obstacles
+%
+%    (optional inputs, Name=Value)
+%
+%    FigNum: a figure number to plot the obstacles and the graph. If empty
+%       (default), no figure. If -1, no figure and no input checks, for speed
+%
+% OUTPUTS:
+%
+%    vGraph: the visibility graph, an NxN matrix, where N is the number of all
+%       points: first verts, then start, then finish. A 1 is in position i,j if
+%       point j is visible from point i, 0 otherwise
+```
+
+<a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
+
+***
+
+#### fcn_VGraph_3dGraphAddPoints
+
+Adds points to a graph made by fcn_VGraph_3dGraphGlobal. Only the edges to and from the new points are checked. The result is the same as starting over with all points.
+
+<pre align="center">
+  <img src=".\Images\fcn_VGraph_3dGraphAddPoints.png" alt="fcn_VGraph_3dGraphAddPoints picture" width="400" height="300">
+  <figcaption>The function fcn_VGraph_3dGraphAddPoints adds two points to the graph (black), with their edges (orange).</figcaption>
+</pre>
+
+ **FORMAT:**
+
+```Matlab
+% FORMAT:
+%
+%    newVGraph = fcn_VGraph_3dGraphAddPoints(...
+%        verts, start, finish, allSurfels, speedLimit, timeSpacePolytopes, ...
+%        newPoints, oldVGraph, (FigNum=figNum))
+%
+% INPUTS:
+%
+%    verts, start, finish, allSurfels, speedLimit, timeSpacePolytopes: the six
+%       inputs that fcn_VGraph_3dGraphGlobal made the graph from, in the same
+%       order
+%
+%    newPoints: the points to add (x,y,t), one per row
+%
+%    oldVGraph: the visibility graph so far, an NxN matrix, where N is the
+%       number of points in verts, start and finish together
+%
+%    (optional inputs, Name=Value)
+%
+%    FigNum: a figure number to plot the graph before and after. If empty
+%       (default), no figure. If -1, no figure and no input checks, for speed
+%
+% OUTPUTS:
+%
+%    newVGraph: the visibility graph with the new points, whose rows and
+%       columns come last, in the order of newPoints
+```
+
+<a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
+
+***
+
+#### fcn_VGraph_3dEdgesThroughObstacles
+
+Finds the edges that have a part inside an obstacle. The two functions above use it. Touching an obstacle at a corner, or along a wall, is allowed.
+
+<pre align="center">
+  <img src=".\Images\fcn_VGraph_3dEdgesThroughObstacles.png" alt="fcn_VGraph_3dEdgesThroughObstacles picture" width="400" height="300">
+  <figcaption>The function fcn_VGraph_3dEdgesThroughObstacles tells free edges (green) from those that go through an obstacle (red).</figcaption>
+</pre>
+
+ **FORMAT:**
+
+```Matlab
+% FORMAT:
+%
+%    isThrough = fcn_VGraph_3dEdgesThroughObstacles(...
+%        edgeStarts, edgeEnds, allSurfels, timeSpacePolytopes, ...
+%        (MeetOnlyAt=allowedPoints), (FigNum=figNum))
+%
+% INPUTS:
+%
+%    edgeStarts: Nx3 matrix, the start (x,y,t) of each edge
+%
+%    edgeEnds: Nx3 matrix, the end (x,y,t) of each edge
+%
+%    allSurfels, timeSpacePolytopes: the obstacles, as for
+%       fcn_VGraph_3dGraphGlobal
+%
+%    (optional inputs, Name=Value)
+%
+%    MeetOnlyAt: Px3 matrix of points (x,y,t). If given, an edge that meets a
+%       surface anywhere but at one of these points counts as through as well
+%
+%    FigNum: a figure number to plot the edges: green is free, red goes
+%       through. If empty (default), no figure. If -1, no figure and no input
+%       checks, for speed
+%
+% OUTPUTS:
+%
+%    isThrough: Nx1 logical, true for each edge with a part inside an obstacle
+```
+
+<a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
+
+***
+
 ### Cost Functions
 
 #### fcn_VGraph_costCalculate
@@ -1314,7 +1474,7 @@ for any function to view function details.
 
 ### Demos
 
-Running script_demo_VGraph opens a menu of twelve demos. Each plays as a few panels in one figure: the arrow keys step through them, and q ends the demo. Click a demo in the menu, type its number, or press Enter for the next one not yet shown.
+Running script_demo_VGraph opens a menu of thirteen demos. Each plays as a few panels in one figure: the arrow keys step through them, and q ends the demo. Click a demo in the menu, type its number, or press Enter for the next one not yet shown.
 
 | # | Demo | Script | Explained in |
 |---|---|---|---|
@@ -1330,6 +1490,7 @@ Running script_demo_VGraph opens a menu of twelve demos. Each plays as a few pan
 | 10 | Decide between going through an obstacle and around it | script_demo_VGraph_throughOrAround | [throughOrAround](Documents/Documentation_VGraph_DemoExplanation_throughOrAround.md) |
 | 11 | Find the corners and sides that touching obstacles share | script_demo_VGraph_sharedCorners | [sharedCorners](Documents/Documentation_VGraph_DemoExplanation_sharedCorners.md) |
 | 12 | Judge each move by what is left to go | script_demo_VGraph_lookAhead | [lookAhead](Documents/Documentation_VGraph_DemoExplanation_lookAhead.md) |
+| 13 | Find what can be reached when an obstacle moves | script_demo_VGraph_movingObstacle | [movingObstacle](Documents/Documentation_VGraph_DemoExplanation_movingObstacle.md) |
 
 Once script_demo_VGraph has run, each demo can also be started by its name.
 
@@ -1356,6 +1517,8 @@ Once script_demo_VGraph has run, each demo can also be started by its name.
 ## License
 
 Distributed under the MIT License. See `LICENSE` for more information.
+
+One function is by another author and has its own license (BSD): TriangleRayIntersection, by Jaroslaw Tuszynski, in `Functions/TriangleRayIntersection`. Its `license.txt` must stay with it.
 
 <a href="#pathplanning_gridfreepathplanners_vgraph">Back to top</a>
 
