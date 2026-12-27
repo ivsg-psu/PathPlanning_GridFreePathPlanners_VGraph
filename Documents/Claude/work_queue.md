@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-26)
-Next IDs: Q038 · S001 · W034 · D024 · T004 · B006 · L004 · R001
+Next IDs: Q039 · S001 · W034 · D024 · T004 · B006 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -30,6 +30,7 @@ Next IDs: Q038 · S001 · W034 · D024 · T004 · B006 · L004 · R001
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - **Q036** The inputs of the moved 3D functions (W031, D022): may they stay as Claude built them? (A) Yes: the unused `dt` is gone, the obstacles are required, and the figure number is given as `FigNum=`. No call breaks, since the names are new here. (B) No: keep the old order of inputs, with an unused `dt`. BoundedAStar's calls then need only a new name, but the function carries an input that does nothing.
 - **Q037** A test install before the release (W031): may Claude download the lab's libraries once, from GitHub's ivsg-psu, into an empty scratch copy? (A) Yes: it shows that a new user can install this release, with the new setup block. (B) No: the release request then says "not tried". The last such test was on 2026-12-24, with the older block.
+- **Q038** May VGraph's sessions always read BoundedAStar's folder, read only? (asked for by the Kit's session) (A) Yes: Claude records the folder under Approved folders in `CLAUDE.local.md`, and one kit update, run by Sean, makes the rule; no more prompts for it. (B) No: each session that needs it asks once for the whole folder.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
