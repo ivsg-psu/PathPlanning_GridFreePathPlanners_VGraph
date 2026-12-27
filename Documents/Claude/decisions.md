@@ -131,3 +131,7 @@ Affects: W033.
 - VGraph's sessions may always read BoundedAStar's folder, read only; it is recorded in `CLAUDE.local.md`.  ← Q038 A, also clicked in VGraph's session
 Why: not stated.
 Affects: W031.
+
+## D025 · 2026-12-26 22:41 ET · Sean Brennan, in the Kit's chat (answer to T003) and passed on by the Kit's session
+"For Vgraph demo 13, suggest showing after last panel the method wherein someone can use the possible paths to perform minimum cost calculations This consists of creating a virtual point that is connected to all the final endpoints time valued locations with a 0 cost for that last connection. A path planner is then called to go from the start point to the virtual point with a minimum cost specification. The resulting path is thus the one that minimizes the cost over all possible interception trajectories. And the point in time that it passes through the goal point is the point that minimizes the cost. This use of a virtual goal point that is connected to an entire sequence of points is a very powerful tool that is likely to be reused in many different forms hereafter. And this demo is a very good place to start exposing this idea."  ← T003
+Affects: W034, T003b. Claude's choices: the first seven panels stay; three costs are shown (distance, time, and a mix that picks a time in between); MATLAB's own `shortestpath` is the planner; the method stays inside the demo for now, as `fcn_INTERNAL_findBestArrival`.

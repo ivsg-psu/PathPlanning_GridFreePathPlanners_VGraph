@@ -11,6 +11,7 @@ Visibility graphs for maps whose obstacles move. Three functions come here from 
 - **Adding points.** `fcn_VGraph_3dGraphAddPoints` adds points to such a graph without starting over.
 - **The check behind both.** `fcn_VGraph_3dEdgesThroughObstacles` tells which straight lines go through an obstacle.
 - **Demo 13** shows them: a box moves between a start and a finish.
+- **When is it best to arrive?** Demo 13 also answers this with one search: every goal point, here one place at several times, is linked at a cost of 0 to one virtual point, and the search goes there. It works for any set of goals and any cost.
 - **Outside code.** `TriangleRayIntersection`, by Jaroslaw Tuszynski, comes with these functions, in its own folder with its own BSD license.
 - **Demos in small windows.** From the lab's template v1.10: a plot's title no longer touches the text above it, and color bars no longer shrink the plot.
 
@@ -48,7 +49,7 @@ Run `script_demo_VGraph` in the repo, or the main demo of the library you use: t
 - An obstacle that turns or changes its shape has bent walls. Two triangles per wall are then only close to it, and so is the answer.
 
 ### Tested
-All 21 test scripts (436 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
+All 21 test scripts (437 cases) and all thirteen demos pass in MATLAB R2025b, with the newest releases of the libraries, and an install from an empty folder works. The new functions give the same answers as the old ones on three reference maps and on 31 random maps, and agree with a second method that uses no triangles.
 
 ## VGraph_v2026_12_24b
 

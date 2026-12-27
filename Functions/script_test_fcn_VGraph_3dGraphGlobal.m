@@ -214,6 +214,44 @@ wallsOnly = fcn_VGraph_3dGraphGlobal(verts, [0 50 0], finish, walls, 50, box);
 allSides  = fcn_VGraph_3dGraphGlobal(verts, [0 50 0], finish, [walls; floorAndCeiling], 50, box);
 assert(isequal(wallsOnly, allSides));
 
+%% TEST case: one search to a virtual goal point finds the best time to arrive
+figNum = 20006;
+fprintf(1,'Figure: %.0f: TEST case, one search to a virtual goal point\n',figNum);
+
+% The map and the method of panels 8 to 13 of script_demo_VGraph_movingObstacle.
+% The finish can be reached at times 4, 6, 8 and 10. Each of them is linked, at a
+% cost of 0, to one virtual point
+[box, surfels, verts] = fcn_INTERNAL_makeObstacle([2 2; 5 2; 5 3.5; 2 3.5], [4 0], 0:2:10);
+finish = [repmat([4.5 5.5],4,1) (4:2:10)'];
+vGraph = fcn_VGraph_3dGraphGlobal(verts, [4.5 0.5 0], finish, surfels, 1.2, box);
+allPoints = [verts; 4.5 0.5 0; finish];
+numPoints = size(allPoints,1);
+startID = size(verts,1)+1;
+goalIDs = startID+(1:4)';
+isLink = vGraph==1 & ~eye(numPoints);
+isLink(goalIDs,:) = false; % a trip ends at the finish
+[fromID, toID] = find(isLink);
+linkDistances = vecnorm(allPoints(toID,1:2)-allPoints(fromID,1:2),2,2);
+linkTimes = allPoints(toID,3)-allPoints(fromID,3);
+pricesPerTime = [0 1 0.3];            % of one unit of time
+weightsOfDistance = [1 0 1];
+arrivalTimes = zeros(1,3);
+for ith_cost = 1:3
+    linkCosts = weightsOfDistance(ith_cost)*linkDistances + pricesPerTime(ith_cost)*linkTimes;
+    withVirtual = digraph([fromID; goalIDs], [toID; repmat(numPoints+1,4,1)], [linkCosts; zeros(4,1)], numPoints+1);
+    assert(isequal(4, indegree(withVirtual,numPoints+1))); % the links of cost 0 are there
+    [tripIDs, bestCost] = shortestpath(withVirtual, startID, numPoints+1);
+    arrivalTimes(ith_cost) = allPoints(tripIDs(end-1),3);
+
+    % The same with one search per arrival time, without a virtual point
+    costPerGoal = distances(digraph(fromID, toID, linkCosts, numPoints), startID, goalIDs);
+    [lowestCost, bestGoal] = min(costPerGoal);
+    assert(abs(bestCost-lowestCost)<1e-9);
+    assert(isequal(arrivalTimes(ith_cost), finish(bestGoal,3)));
+end
+% Shortest: wait, and arrive last. Fastest: arrive first. Both: in between
+assert(isequal(arrivalTimes, [10 6 8]));
+
 %% TEST case: inputs of the wrong kind give this function's own error
 figNum = 20901;
 fprintf(1,'Figure: %.0f: TEST case, inputs of the wrong kind\n',figNum);

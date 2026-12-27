@@ -196,7 +196,7 @@ demoList = {
 	'script_demo_VGraph_throughOrAround',  'Decide between going through an obstacle and around it', 'about 20 s';
 	'script_demo_VGraph_sharedCorners',    'Find the corners and sides that touching obstacles share', 'about 30 s';
 	'script_demo_VGraph_lookAhead',        'Judge each move by what is left to go',             'about 25 s';
-	'script_demo_VGraph_movingObstacle',   'Find what can be reached when an obstacle moves',   'about 30 s';
+	'script_demo_VGraph_movingObstacle',   'Find what can be reached when an obstacle moves, and when to arrive', 'about 60 s';
 	};
 
 if flagShowDemoMenu

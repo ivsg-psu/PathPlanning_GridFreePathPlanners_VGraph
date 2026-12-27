@@ -1149,7 +1149,7 @@ structure. See the demo script_demo_VGraph_roomToGrow for what the numbers mean.
 
 ### Moving Obstacles
 
-These functions make a visibility graph for a map whose obstacles move. Time is the third dimension: a moving obstacle is then a solid that stands still, and a trip at a steady speed is a straight line. See the demo script_demo_VGraph_movingObstacle.
+These functions make a visibility graph for a map whose obstacles move. Time is the third dimension: a moving obstacle is then a solid that stands still, and a trip at a steady speed is a straight line. See the demo script_demo_VGraph_movingObstacle. It also shows how one search of the graph finds the best time to arrive, with a virtual goal point.
 
 They do not use the points table or the polytopes of the functions above. Each point is a row [x y t]. The obstacles are given twice: as the triangles of their walls (allSurfels), and by their corners over time (timeSpacePolytopes).
 
@@ -1488,7 +1488,7 @@ Running script_demo_VGraph opens a menu of thirteen demos. Each plays as a few p
 | 10 | Decide between going through an obstacle and around it | script_demo_VGraph_throughOrAround | [throughOrAround](Documents/Documentation_VGraph_DemoExplanation_throughOrAround.md) |
 | 11 | Find the corners and sides that touching obstacles share | script_demo_VGraph_sharedCorners | [sharedCorners](Documents/Documentation_VGraph_DemoExplanation_sharedCorners.md) |
 | 12 | Judge each move by what is left to go | script_demo_VGraph_lookAhead | [lookAhead](Documents/Documentation_VGraph_DemoExplanation_lookAhead.md) |
-| 13 | Find what can be reached when an obstacle moves | script_demo_VGraph_movingObstacle | [movingObstacle](Documents/Documentation_VGraph_DemoExplanation_movingObstacle.md) |
+| 13 | Find what can be reached when an obstacle moves, and when to arrive | script_demo_VGraph_movingObstacle | [movingObstacle](Documents/Documentation_VGraph_DemoExplanation_movingObstacle.md) |
 
 Once script_demo_VGraph has run, each demo can also be started by its name.
 

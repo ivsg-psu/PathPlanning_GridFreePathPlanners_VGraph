@@ -1,5 +1,5 @@
 # Work queue: VGraph   (updated 2026-12-26)
-Next IDs: Q039 · S001 · W034 · D024 · T004 · B007 · L004 · R001
+Next IDs: Q039 · S001 · W035 · D026 · T004 · B007 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -22,7 +22,7 @@ Next IDs: Q039 · S001 · W034 · D024 · T004 · B007 · L004 · R001
 *The order below is Claude's proposal.*
 
 **#1 Visibility graphs with moving obstacles** · G1 · Waiting · next by Sean
-- W031 The three 3D functions of REQ_BoundedAStar_W030 are here, tested, on branch `claude/2026-12-26-visibility-3d`. Left: T003, asked in the Kit's chat; then Sean's merge and the release VGraph_v2026_12_26; then Claude adds the Done line, with the release name and the final names, to `Requests\BoundedAStar\RCPT_VGraph_for_BoundedAStar_W030.md`.
+- W031 The three 3D functions of REQ_BoundedAStar_W030 are here, tested, on branch `claude/2026-12-26-visibility-3d`. Left: T003b, asked in the Kit's chat; then Sean's merge and the release VGraph_v2026_12_26; then Claude adds the Done line, with the release name and the final names, to `Requests\BoundedAStar\RCPT_VGraph_for_BoundedAStar_W030.md`.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -32,7 +32,7 @@ Next IDs: Q039 · S001 · W034 · D024 · T004 · B007 · L004 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T003** Look at the new demo 13, a box that moves, with time as the third axis (W031). Run `script_demo_VGraph`, then choose 13. Is the story clear, and are the 3D pictures readable? Code has checked that it runs; only a person can judge the look.
+- **T003b** Look at the new panels 8 to 13 of demo 13: the best time to arrive, with a virtual goal point (W034). Run `script_demo_VGraph`, choose 13, and press the right arrow key to panel 8. Do panels 8 and 9 explain the idea, and are the three trips and the costs beside the goal points easy to read? Code has checked the numbers; only a person can judge the look.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -48,6 +48,8 @@ Next IDs: Q039 · S001 · W034 · D024 · T004 · B007 · L004 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 
 ## Finished (newest first)
+- 2026-12-26 W034 Demo 13 has six more panels: when is it best to arrive? One search to a virtual goal point answers it (D025). Guard: TEST case 20006 of `script_test_fcn_VGraph_3dGraphGlobal` compares it with one search per arrival time. The look is T003b.
+- 2026-12-26 T003 Sean looked at demo 13, and suggested the addition of W034 (22:41).
 - 2026-12-26 B006 Fixed: plotting an edge that is not in the graph stopped `fcn_VGraph_plotVGraph` and `fcn_VGraph_generateDilationRobustnessMatrix` with an unclear error, and so did an animation of one point other than the first. Found by the fresh install of Q037: with MapGenClass_v2026_12_26, 6 test cases failed that pass with the release of 2025. **Cause of the failures:** the tests listed some obstacles clockwise; MapGen now turns such a list around in all its fields, so the corners got other numbers. The graphs were right. **Fix:** the tests list corners counter-clockwise, which gives the same numbers with both releases of MapGen; the distances they expect did not change. The plot leaves out a missing edge, and the room function names it in an error. **Guard:** BUG cases 90001 and 90002 (plot) and 90001 (room).
 - 2026-12-26 Q037's install: seven libraries at their newest releases, 364 MB, into an empty scratch copy; demos 1 and 13 then played. MapGen now lists its own dependencies, so `Path` is gone from `dependencies.json`.
 - 2026-12-26 W033 The repo follows template v1.10 (before: v1.7): setup block v1.8, installer copy, demo player with its test (D023).
